@@ -53,7 +53,11 @@ export const F: Formula[] = [
     d: "Weight relative to height. A quick screen for under- and overweight in adults.",
     src: "WHO adult BMI classification",
     lim: "For adults only. It does not separate muscle from fat, and some populations use different cut-offs.",
-    math: { label: "BMI", numerator: "Weight (kg)", denominator: "Height (m)²" },
+    math: {
+      label: "BMI",
+      numerator: "Weight (kg)",
+      denominator: "Height (m)²",
+    },
     in: [
       { id: "w", l: "Weight", d: "mass", min: 2, max: 500 },
       { id: "h", l: "Height", d: "len", min: 50, max: 250 },
@@ -153,7 +157,11 @@ export const F: Formula[] = [
     d: "QT interval corrected for heart rate, to judge risk of arrhythmia.",
     src: "Bazett HC. Heart 1920",
     lim: "Bazett over-corrects at fast heart rates and under-corrects at slow ones. Consider another correction formula outside 60 to 100 bpm.",
-    math: { label: "QTc", numerator: "QT interval", denominator: "√RR interval" },
+    math: {
+      label: "QTc",
+      numerator: "QT interval",
+      denominator: "√RR interval",
+    },
     in: [
       { id: "qt", l: "QT interval", d: "time", min: 200, max: 800, u: "ms" },
       { id: "hr", l: "Heart rate", d: "bpm", min: 30, max: 220 },
@@ -186,7 +194,11 @@ export const F: Formula[] = [
     d: "Compares arterial oxygen with the oxygen fraction delivered. Used to grade lung injury.",
     src: "ARDS Definition Task Force, Berlin definition, JAMA 2012",
     lim: "The Berlin definition also needs PEEP of 5 cmH₂O or more and a compatible clinical picture.",
-    math: { label: "P/F ratio", numerator: "PaO₂ (mmHg)", denominator: "FiO₂ (as a fraction)" },
+    math: {
+      label: "P/F ratio",
+      numerator: "PaO₂ (mmHg)",
+      denominator: "FiO₂ (as a fraction)",
+    },
     in: [
       { id: "pa", l: "PaO₂", d: "press", min: 10, max: 700 },
       { id: "fi", l: "FiO₂", d: "pct", min: 21, max: 100 },
@@ -219,7 +231,12 @@ export const F: Formula[] = [
     d: "Estimates kidney function from serum creatinine. Commonly used to adjust drug doses.",
     src: "Cockcroft DW, Gault MH. Nephron 1976",
     lim: "Uses actual body weight; it can overestimate clearance in obesity and oedema. Not validated in unstable kidney function.",
-    math: { label: "CrCl", numerator: "(140 − Age) × Weight (kg)", denominator: "72 × Serum creatinine (mg/dL)", rhs: "× 0.85 if female" },
+    math: {
+      label: "CrCl",
+      numerator: "(140 − Age) × Weight (kg)",
+      denominator: "72 × Serum creatinine (mg/dL)",
+      rhs: "× 0.85 if female",
+    },
     in: [
       { id: "a", l: "Age", d: "yr", min: 18, max: 110 },
       { id: "w", l: "Weight", d: "mass", min: 20, max: 300 },
@@ -318,30 +335,51 @@ export const F: Formula[] = [
       };
     },
   },
+
   {
     id: "fl",
     n: "Maintenance fluids (4-2-1 rule)",
     al: "fluids paediatric maintenance holliday segar iv",
     s: "Paediatrics",
-    d: "Hourly maintenance IV fluid for a child by body weight.",
+    d: "Hourly maintenance IV fluid requirement for children using the Holliday–Segar 4-2-1 rule (excludes neonates and premature infants.)",
     src: "Holliday MA, Segar WE. Pediatrics 1957",
-    math: { label: "4–2–1 rule", rhs: "4 mL/kg/hr (first 10 kg) + 2 mL/kg/hr (next 10 kg) + 1 mL/kg/hr (each kg above 20)" },
-    in: [{ id: "w", l: "Weight", d: "mass", min: 2, max: 80 }],
+    math: {
+      label: "4–2–1 rule",
+      rhs: "4 mL/kg/hr (first 10 kg) + 2 mL/kg/hr (next 10 kg) + 1 mL/kg/hr (each kg above 20)",
+    },
+    in: [
+      {
+        id: "w",
+        l: "Weight",
+        d: "mass",
+        min: 3,
+        max: 60,
+      },
+    ],
     out: "rate",
     dg: 0,
     f: (v) => {
-      const w = v.w,
-        h = w <= 10 ? 4 * w : w <= 20 ? 40 + 2 * (w - 10) : 60 + (w - 20);
+      const w = v.w;
+
+      const calculatedRate =
+        w <= 10 ? 4 * w : w <= 20 ? 40 + 2 * (w - 10) : 60 + (w - 20);
+
+      const h = Math.min(calculatedRate, 100);
+
       return {
         val: h,
         steps: [
           `First 10 kg at 4 mL/kg/hr, next 10 kg at 2, then 1 per kg after`,
           `Weight = ${r(w, 1)} kg`,
-          `Rate = ${r(h, 0)} mL/hr`,
+          `Calculated rate = ${r(calculatedRate, 0)} mL/hr`,
+          calculatedRate > 100
+            ? `Rate capped at 100 mL/hr for routine paediatric maintenance`
+            : `Maintenance rate = ${r(h, 0)} mL/hr`,
         ],
       };
     },
   },
+
   {
     id: "parkland",
     n: "Parkland burn fluid estimate",
@@ -352,11 +390,20 @@ export const F: Formula[] = [
     lim: "This historical estimate is not a fluid prescription. Use current burn-service/local guidance and titrate to clinical endpoints. Count the first 8 hours from the time of injury; children and special burn populations may need additional or different management.",
     in: [
       { id: "weight", l: "Body weight", d: "mass", min: 1, max: 500 },
-      { id: "tbsa", l: "Burn size (% total body surface area)", d: "pct", min: 1, max: 100 },
+      {
+        id: "tbsa",
+        l: "Burn size (% total body surface area)",
+        d: "pct",
+        min: 1,
+        max: 100,
+      },
     ],
     out: "vol",
     dg: 0,
-    math: { label: "Traditional Parkland estimate", rhs: "4 mL × body weight (kg) × burn size (%TBSA)" },
+    math: {
+      label: "Traditional Parkland estimate",
+      rhs: "4 mL × body weight (kg) × burn size (%TBSA)",
+    },
     departments: ["Burns", "Emergency Medicine", "Surgery"],
     f: (v) => {
       const total = 4 * v.weight * v.tbsa;
@@ -454,7 +501,10 @@ export const F: Formula[] = [
     f: (v) => {
       const today = Math.floor(Date.now() / 86400000);
       const days = today - v.lmp;
-      if (days < 0) return { err: "The last menstrual period date cannot be in the future." };
+      if (days < 0)
+        return {
+          err: "The last menstrual period date cannot be in the future.",
+        };
       const weeks = Math.floor(days / 7);
       const remainingDays = days % 7;
       return {
@@ -485,17 +535,38 @@ export const F: Formula[] = [
       {
         id: "v",
         l: "Verbal response",
-        o: ["1 — None", "2 — Incomprehensible", "3 — Inappropriate", "4 — Confused", "5 — Orientated"],
+        o: [
+          "1 — None",
+          "2 — Incomprehensible",
+          "3 — Inappropriate",
+          "4 — Confused",
+          "5 — Orientated",
+        ],
       },
       {
         id: "m",
         l: "Motor response",
-        o: ["1 — None", "2 — Extension", "3 — Abnormal flexion", "4 — Normal flexion", "5 — Localises", "6 — Obeys commands"],
+        o: [
+          "1 — None",
+          "2 — Extension",
+          "3 — Abnormal flexion",
+          "4 — Normal flexion",
+          "5 — Localises",
+          "6 — Obeys commands",
+        ],
       },
     ],
     out: "pts",
-    math: { label: "GCS", rhs: "Eye response + Verbal response + Motor response" },
-    departments: ["Neurology", "Emergency Medicine", "Intensive Care", "Surgery"],
+    math: {
+      label: "GCS",
+      rhs: "Eye response + Verbal response + Motor response",
+    },
+    departments: [
+      "Neurology",
+      "Emergency Medicine",
+      "Intensive Care",
+      "Surgery",
+    ],
     f: (v) => {
       const eye = v.e + 1;
       const verbal = v.v + 1;
@@ -530,12 +601,22 @@ export const F: Formula[] = [
       {
         id: "i",
         l: "Little interest or pleasure in doing things",
-        o: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"],
+        o: [
+          "Not at all (0)",
+          "Several days (1)",
+          "More than half the days (2)",
+          "Nearly every day (3)",
+        ],
       },
       {
         id: "d",
         l: "Feeling down, depressed or hopeless",
-        o: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"],
+        o: [
+          "Not at all (0)",
+          "Several days (1)",
+          "More than half the days (2)",
+          "Nearly every day (3)",
+        ],
       },
     ],
     out: "pts",
@@ -600,7 +681,10 @@ export const F: Formula[] = [
     in: [{ id: "t", l: "TUG time", d: "sec", min: 0.1, max: 300 }],
     out: "sec",
     dg: 1,
-    math: { label: "TUG score", rhs: "Time to complete the standardised test (seconds)" },
+    math: {
+      label: "TUG score",
+      rhs: "Time to complete the standardised test (seconds)",
+    },
     kind: "outcome-measure",
     departments: ["Physiotherapy", "Rehabilitation Medicine"],
     more: [
@@ -650,7 +734,11 @@ export const F: Formula[] = [
     in: [
       { id: "b", l: "Baseline score", d: "score", min: 0, max: 1000 },
       { id: "f", l: "Follow-up score", d: "score", min: 0, max: 1000 },
-      { id: "direction", l: "Score direction", o: ["Lower score is better", "Higher score is better"] },
+      {
+        id: "direction",
+        l: "Score direction",
+        o: ["Lower score is better", "Higher score is better"],
+      },
     ],
     out: "pct",
     dg: 1,
@@ -668,7 +756,9 @@ export const F: Formula[] = [
     ],
     f: (v) => {
       if (v.b <= 0)
-        return { err: "Baseline score must be greater than zero to calculate percentage change." };
+        return {
+          err: "Baseline score must be greater than zero to calculate percentage change.",
+        };
       const improvement = v.direction === 0 ? v.b - v.f : v.f - v.b;
       const change = (improvement / v.b) * 100;
       return {
@@ -695,12 +785,22 @@ export const F: Formula[] = [
     src: "Standard distance ÷ time calculation used with gait-speed assessments",
     lim: "Use a consistent protocol, including the timed distance, pace instructions and assistive device. Interpret against the relevant population and test protocol.",
     in: [
-      { id: "d", l: "Timed walking distance", d: "walkDist", min: 0.1, max: 1000 },
+      {
+        id: "d",
+        l: "Timed walking distance",
+        d: "walkDist",
+        min: 0.1,
+        max: 1000,
+      },
       { id: "t", l: "Time taken", d: "sec", min: 0.1, max: 3600 },
     ],
     out: "vel",
     dg: 2,
-    math: { label: "Gait speed", numerator: "Distance walked (m)", denominator: "Time (s)" },
+    math: {
+      label: "Gait speed",
+      numerator: "Distance walked (m)",
+      denominator: "Time (s)",
+    },
     kind: "outcome-measure",
     departments: ["Physiotherapy", "Rehabilitation Medicine"],
     more: [
@@ -726,10 +826,15 @@ export const F: Formula[] = [
     d: "Records the number of full stands completed during a standardised 30-second chair stand test.",
     src: "Jones CJ, Rikli RE, Beam WC. Research Quarterly for Exercise and Sport 1999",
     lim: "Use the standardised chair, instructions and safety precautions. Reference values depend on age, sex and protocol; the repetition count alone is not a diagnosis.",
-    in: [{ id: "reps", l: "Full stands completed", d: "count", min: 0, max: 100 }],
+    in: [
+      { id: "reps", l: "Full stands completed", d: "count", min: 0, max: 100 },
+    ],
     out: "count",
     dg: 0,
-    math: { label: "30-second chair stand", rhs: "Number of full stands in 30 seconds" },
+    math: {
+      label: "30-second chair stand",
+      rhs: "Number of full stands in 30 seconds",
+    },
     kind: "outcome-measure",
     departments: ["Physiotherapy", "Rehabilitation Medicine"],
     more: [
@@ -752,11 +857,19 @@ export const F: Formula[] = [
     in: [
       { id: "v", l: "Volume to infuse", d: "vol", min: 1, max: 10000 },
       { id: "t", l: "Infusion time", d: "min", min: 1, max: 100000 },
-      { id: "g", l: "Giving set drop factor", o: ["10 gtt/mL", "15 gtt/mL", "20 gtt/mL", "60 gtt/mL"] },
+      {
+        id: "g",
+        l: "Giving set drop factor",
+        o: ["10 gtt/mL", "15 gtt/mL", "20 gtt/mL", "60 gtt/mL"],
+      },
     ],
     out: "gtt",
     dg: 0,
-    math: { label: "Drip rate", numerator: "Volume (mL) × Drop factor (gtt/mL)", denominator: "Time (minutes)" },
+    math: {
+      label: "Drip rate",
+      numerator: "Volume (mL) × Drop factor (gtt/mL)",
+      denominator: "Time (minutes)",
+    },
     departments: ["Medicine", "Surgery", "Paediatrics", "Emergency Medicine"],
     f: (v) => {
       const dropFactor = [10, 15, 20, 60][v.g];
@@ -785,7 +898,10 @@ export const F: Formula[] = [
     ],
     out: "egfr",
     dg: 0,
-    math: { label: "eGFR", rhs: "142 × min(Scr/κ, 1)^α × max(Scr/κ, 1)^−1.200 × 0.9938^Age × 1.012 (if female)" },
+    math: {
+      label: "eGFR",
+      rhs: "142 × min(Scr/κ, 1)^α × max(Scr/κ, 1)^−1.200 × 0.9938^Age × 1.012 (if female)",
+    },
     departments: ["Medicine", "Nephrology"],
     more: "The 2021 CKD-EPI creatinine equation estimates eGFR in mL/min/1.73 m² without a race coefficient. The sex-specific constants are κ = 0.7 and α = −0.241 for females, and κ = 0.9 and α = −0.302 for males. eGFR is an estimate, not a direct measurement, and creatinine-based estimates can be misleading when kidney function is changing rapidly or muscle mass is atypical. Interpret with clinical context and current local guidance.",
     f: (v) => {
@@ -859,7 +975,12 @@ export const F: Formula[] = [
     ],
     out: "pct",
     dg: 2,
-    math: { label: "FENa (%)", numerator: "Urine Na × Serum creatinine", denominator: "Serum Na × Urine creatinine", rhs: "× 100" },
+    math: {
+      label: "FENa (%)",
+      numerator: "Urine Na × Serum creatinine",
+      denominator: "Serum Na × Urine creatinine",
+      rhs: "× 100",
+    },
     departments: ["Nephrology", "Emergency Medicine"],
     f: (v) => {
       const value = ((v.un * v.sc) / (v.sn * v.uc)) * 100;
@@ -892,13 +1013,28 @@ export const F: Formula[] = [
       { id: "f", l: "Heart failure", o: ["No", "Yes"] },
     ],
     out: "pts",
-    math: { label: "GBS", rhs: "Urea points + Haemoglobin points + Blood pressure points + Other clinical points" },
+    math: {
+      label: "GBS",
+      rhs: "Urea points + Haemoglobin points + Blood pressure points + Other clinical points",
+    },
     departments: ["Gastroenterology", "Emergency Medicine", "Surgery"],
     f: (v) => {
-      const urea = v.u < 6.5 ? 0 : v.u < 8 ? 2 : v.u < 10 ? 3 : v.u < 25 ? 4 : 6;
-      const hb = v.x === 0
-        ? v.h >= 13 ? 0 : v.h >= 12 ? 1 : v.h >= 10 ? 3 : 6
-        : v.h >= 12 ? 0 : v.h >= 10 ? 1 : 6;
+      const urea =
+        v.u < 6.5 ? 0 : v.u < 8 ? 2 : v.u < 10 ? 3 : v.u < 25 ? 4 : 6;
+      const hb =
+        v.x === 0
+          ? v.h >= 13
+            ? 0
+            : v.h >= 12
+              ? 1
+              : v.h >= 10
+                ? 3
+                : 6
+          : v.h >= 12
+            ? 0
+            : v.h >= 10
+              ? 1
+              : 6;
       const pressure = v.s >= 110 ? 0 : v.s >= 100 ? 1 : v.s >= 90 ? 2 : 3;
       const pulse = v.p >= 100 ? 1 : 0;
       const score =
@@ -935,7 +1071,13 @@ export const F: Formula[] = [
         o: ["Scale 1 (most patients)", "Scale 2 (clinician-prescribed)"],
       },
       { id: "oxygen", l: "Supplemental oxygen", o: ["No", "Yes"] },
-      { id: "sbp", l: "Systolic blood pressure", d: "press", min: 30, max: 300 },
+      {
+        id: "sbp",
+        l: "Systolic blood pressure",
+        d: "press",
+        min: 30,
+        max: 300,
+      },
       { id: "hr", l: "Heart rate", d: "bpm", min: 0, max: 300 },
       { id: "temp", l: "Temperature", d: "temp", min: 30, max: 45 },
       {
@@ -950,7 +1092,14 @@ export const F: Formula[] = [
       rhs: "Respiratory rate + SpO₂ + supplemental oxygen + systolic BP + pulse + consciousness + temperature",
     },
     f: (v) => {
-      const rr = v.rr <= 8 || v.rr >= 25 ? 3 : v.rr >= 21 ? 2 : v.rr >= 9 && v.rr <= 11 ? 1 : 0;
+      const rr =
+        v.rr <= 8 || v.rr >= 25
+          ? 3
+          : v.rr >= 21
+            ? 2
+            : v.rr >= 9 && v.rr <= 11
+              ? 1
+              : 0;
       const spo2 =
         v.scale === 0
           ? v.sp <= 91
@@ -972,7 +1121,15 @@ export const F: Formula[] = [
                     : 3
                   : 0;
       const sbp =
-        v.sbp <= 90 ? 3 : v.sbp <= 100 ? 2 : v.sbp <= 110 ? 1 : v.sbp >= 220 ? 3 : 0;
+        v.sbp <= 90
+          ? 3
+          : v.sbp <= 100
+            ? 2
+            : v.sbp <= 110
+              ? 1
+              : v.sbp >= 220
+                ? 3
+                : 0;
       const hr =
         v.hr <= 40 || v.hr >= 131
           ? 3
@@ -1017,7 +1174,10 @@ export const F: Formula[] = [
       return {
         val: score,
         steps: [
-          ...parts.map(([label, points]) => `${label}: ${points} point${points === 1 ? "" : "s"}`),
+          ...parts.map(
+            ([label, points]) =>
+              `${label}: ${points} point${points === 1 ? "" : "s"}`,
+          ),
           `NEWS2 total = ${score} points`,
         ],
         note: `${risk}. Use the appropriate local response pathway; a low score does not rule out serious illness.`,
@@ -1032,14 +1192,27 @@ export const F: Formula[] = [
     d: "Estimates expected respiratory compensation in metabolic acidosis from the serum bicarbonate.",
     src: "Winter RW. Clinical and metabolic aspects of acid-base balance. 1967.",
     lim: "Use only when assessing metabolic acidosis alongside a blood gas and clinical context. The expected range is approximate; this is not a diagnosis.",
-    in: [{ id: "hco3", l: "Serum bicarbonate (HCO₃⁻)", d: "mmol", min: 1, max: 60 }],
+    in: [
+      {
+        id: "hco3",
+        l: "Serum bicarbonate (HCO₃⁻)",
+        d: "mmol",
+        min: 1,
+        max: 60,
+      },
+    ],
     out: "press",
     dg: 0,
     math: {
       label: "Expected PaCO₂",
       rhs: "1.5 × HCO₃⁻ + 8 (expected range ± 2 mmHg)",
     },
-    departments: ["Medicine", "Emergency Medicine", "Intensive Care", "Nephrology"],
+    departments: [
+      "Medicine",
+      "Emergency Medicine",
+      "Intensive Care",
+      "Nephrology",
+    ],
     f: (v) => {
       const expected = 1.5 * v.hco3 + 8;
       return {
@@ -1074,7 +1247,12 @@ export const F: Formula[] = [
       denominator: "5.6",
       suffix: "]",
     },
-    departments: ["Endocrinology", "Medicine", "Emergency Medicine", "Intensive Care"],
+    departments: [
+      "Endocrinology",
+      "Medicine",
+      "Emergency Medicine",
+      "Intensive Care",
+    ],
     f: (v) => {
       const rise = v.glucose - 5.6;
       const correction = (1.6 * rise) / 5.6;
@@ -1101,7 +1279,13 @@ export const F: Formula[] = [
     in: [
       { id: "w", l: "Body weight", d: "mass", min: 2, max: 300 },
       { id: "k", l: "Measured serum potassium", d: "mmol", min: 1, max: 8 },
-      { id: "target", l: "Selected target potassium", d: "mmol", min: 3.5, max: 5.5 },
+      {
+        id: "target",
+        l: "Selected target potassium",
+        d: "mmol",
+        min: 3.5,
+        max: 5.5,
+      },
     ],
     out: "mmolAmount",
     dg: 0,
@@ -1118,9 +1302,10 @@ export const F: Formula[] = [
           `Potassium gap = max(0, ${r(v.target, 1)} − ${r(v.k, 1)}) = ${r(gap, 1)} mmol/L`,
           `Estimated deficit = ${r(gap, 1)} × ${r(v.w, 1)} × 0.4 = ${r(deficit, 0)} mmol`,
         ],
-        note: gap === 0
-          ? "No deficit is estimated relative to the selected target."
-          : "Approximate estimate only; it must not be used as a potassium replacement dose.",
+        note:
+          gap === 0
+            ? "No deficit is estimated relative to the selected target."
+            : "Approximate estimate only; it must not be used as a potassium replacement dose.",
       };
     },
   },
@@ -1139,8 +1324,16 @@ export const F: Formula[] = [
     ],
     out: "osmol",
     dg: 0,
-    math: { label: "Calculated osmolality", rhs: "2 × Na⁺ + glucose + urea (all in mmol/L)" },
-    departments: ["Medicine", "Nephrology", "Emergency Medicine", "Intensive Care"],
+    math: {
+      label: "Calculated osmolality",
+      rhs: "2 × Na⁺ + glucose + urea (all in mmol/L)",
+    },
+    departments: [
+      "Medicine",
+      "Nephrology",
+      "Emergency Medicine",
+      "Intensive Care",
+    ],
     f: (v) => {
       const value = 2 * v.na + v.glucose + v.urea;
       return {
@@ -1161,15 +1354,29 @@ export const F: Formula[] = [
     src: "Standard osmolar gap calculation",
     lim: "A normal gap does not exclude toxic alcohol poisoning, and an elevated gap is not specific. Calculated osmolality should include sodium, glucose and urea in mmol/L; interpret urgently with clinical context and local toxicology guidance.",
     in: [
-      { id: "measured", l: "Measured serum osmolality", d: "osmol", min: 100, max: 500 },
+      {
+        id: "measured",
+        l: "Measured serum osmolality",
+        d: "osmol",
+        min: 100,
+        max: 500,
+      },
       { id: "na", l: "Serum sodium", d: "mmol", min: 80, max: 200 },
       { id: "glucose", l: "Serum glucose", d: "glucose", min: 0.1, max: 100 },
       { id: "urea", l: "Serum urea", d: "urea", min: 0.1, max: 100 },
     ],
     out: "osmol",
     dg: 0,
-    math: { label: "Osmolar gap", rhs: "Measured osmolality − (2 × Na⁺ + glucose + urea)" },
-    departments: ["Emergency Medicine", "Intensive Care", "Nephrology", "Medicine"],
+    math: {
+      label: "Osmolar gap",
+      rhs: "Measured osmolality − (2 × Na⁺ + glucose + urea)",
+    },
+    departments: [
+      "Emergency Medicine",
+      "Intensive Care",
+      "Nephrology",
+      "Medicine",
+    ],
     f: (v) => {
       const calculated = 2 * v.na + v.glucose + v.urea;
       const gap = v.measured - calculated;
@@ -1193,14 +1400,26 @@ export const F: Formula[] = [
     lim: "An estimate, not a fluid prescription. Total-body-water fractions are approximate; correction rate, ongoing losses, comorbidities and local protocols require clinical assessment.",
     in: [
       { id: "w", l: "Body weight", d: "mass", min: 2, max: 300 },
-      { id: "fraction", l: "Estimated total-body-water fraction", o: ["Adult male (0.6)", "Adult female (0.5)", "Older adult (0.45)"] },
+      {
+        id: "fraction",
+        l: "Estimated total-body-water fraction",
+        o: ["Adult male (0.6)", "Adult female (0.5)", "Older adult (0.45)"],
+      },
       { id: "na", l: "Measured serum sodium", d: "mmol", min: 100, max: 200 },
       { id: "target", l: "Reference sodium", d: "mmol", min: 135, max: 145 },
     ],
     out: "vol",
     dg: 0,
-    math: { label: "Free water deficit", rhs: "Weight × TBW fraction × (measured Na⁺ / reference Na⁺ − 1)" },
-    departments: ["Medicine", "Nephrology", "Emergency Medicine", "Intensive Care"],
+    math: {
+      label: "Free water deficit",
+      rhs: "Weight × TBW fraction × (measured Na⁺ / reference Na⁺ − 1)",
+    },
+    departments: [
+      "Medicine",
+      "Nephrology",
+      "Emergency Medicine",
+      "Intensive Care",
+    ],
     f: (v) => {
       const fraction = [0.6, 0.5, 0.45][v.fraction];
       const liters = v.w * fraction * (v.na / v.target - 1);
@@ -1224,13 +1443,27 @@ export const F: Formula[] = [
     src: "Figge J et al. Crit Care Med 1998",
     lim: "The correction is an estimate; laboratory reference ranges and clinical context matter. This does not replace blood-gas interpretation.",
     in: [
-      { id: "ag", l: "Measured anion gap (without potassium)", d: "mmol", min: 0, max: 60 },
+      {
+        id: "ag",
+        l: "Measured anion gap (without potassium)",
+        d: "mmol",
+        min: 0,
+        max: 60,
+      },
       { id: "albumin", l: "Serum albumin", d: "alb", min: 0.1, max: 8 },
     ],
     out: "mmol",
     dg: 1,
-    math: { label: "Corrected anion gap", rhs: "Measured anion gap + 2.5 × (4.0 − albumin in g/dL)" },
-    departments: ["Medicine", "Nephrology", "Emergency Medicine", "Intensive Care"],
+    math: {
+      label: "Corrected anion gap",
+      rhs: "Measured anion gap + 2.5 × (4.0 − albumin in g/dL)",
+    },
+    departments: [
+      "Medicine",
+      "Nephrology",
+      "Emergency Medicine",
+      "Intensive Care",
+    ],
     f: (v) => {
       const correction = 2.5 * (4 - v.albumin);
       const value = v.ag + correction;
@@ -1253,17 +1486,34 @@ export const F: Formula[] = [
     src: "Standard delta-ratio calculation",
     lim: "Use in the context of a confirmed metabolic acidosis and local reference ranges. This heuristic does not diagnose a mixed disorder.",
     in: [
-      { id: "ag", l: "Anion gap (without potassium)", d: "mmol", min: 12.1, max: 60 },
+      {
+        id: "ag",
+        l: "Anion gap (without potassium)",
+        d: "mmol",
+        min: 12.1,
+        max: 60,
+      },
       { id: "hco3", l: "Serum bicarbonate", d: "mmol", min: 0, max: 46 },
     ],
     out: "ratioIndex",
     dg: 2,
-    math: { label: "Delta ratio", numerator: "Anion gap − 12", denominator: "24 − bicarbonate" },
-    departments: ["Medicine", "Nephrology", "Emergency Medicine", "Intensive Care"],
+    math: {
+      label: "Delta ratio",
+      numerator: "Anion gap − 12",
+      denominator: "24 − bicarbonate",
+    },
+    departments: [
+      "Medicine",
+      "Nephrology",
+      "Emergency Medicine",
+      "Intensive Care",
+    ],
     f: (v) => {
       const denominator = 24 - v.hco3;
       if (v.ag <= 12 || denominator <= 0)
-        return { err: "Use an elevated anion gap and bicarbonate below 24 mmol/L." };
+        return {
+          err: "Use an elevated anion gap and bicarbonate below 24 mmol/L.",
+        };
       const value = (v.ag - 12) / denominator;
       return {
         val: value,
@@ -1290,8 +1540,16 @@ export const F: Formula[] = [
     ],
     out: "mass",
     dg: 1,
-    math: { label: "IBW", rhs: "50 kg (male) or 45.5 kg (female) + 2.3 kg per inch over 5 feet" },
-    departments: ["Medicine", "Anaesthesia", "Respiratory Medicine", "Nutrition"],
+    math: {
+      label: "IBW",
+      rhs: "50 kg (male) or 45.5 kg (female) + 2.3 kg per inch over 5 feet",
+    },
+    departments: [
+      "Medicine",
+      "Anaesthesia",
+      "Respiratory Medicine",
+      "Nutrition",
+    ],
     f: (v) => {
       const inchesOverFiveFeet = v.h / 2.54 - 60;
       const base = v.sex === 0 ? 50 : 45.5;
@@ -1319,7 +1577,10 @@ export const F: Formula[] = [
     ],
     out: "mass",
     dg: 1,
-    math: { label: "Adjusted body weight", rhs: "Ideal body weight + 0.4 × (actual body weight − ideal body weight)" },
+    math: {
+      label: "Adjusted body weight",
+      rhs: "Ideal body weight + 0.4 × (actual body weight − ideal body weight)",
+    },
     departments: ["Medicine", "Anaesthesia", "Pharmacy", "Nutrition"],
     f: (v) => {
       const difference = v.actual - v.ideal;
@@ -1348,7 +1609,10 @@ export const F: Formula[] = [
       { id: "mentation", l: "Altered mentation", o: ["No", "Yes"] },
     ],
     out: "pts",
-    math: { label: "qSOFA", rhs: "One point each: respiratory rate ≥22, systolic BP ≤100, altered mentation" },
+    math: {
+      label: "qSOFA",
+      rhs: "One point each: respiratory rate ≥22, systolic BP ≤100, altered mentation",
+    },
     departments: ["Emergency Medicine", "Medicine", "Intensive Care"],
     f: (v) => {
       const score = v.rr + v.sbp + v.mentation;
@@ -1376,11 +1640,18 @@ export const F: Formula[] = [
       { id: "confusion", l: "New confusion", o: ["No", "Yes"] },
       { id: "urea", l: "Blood urea >7 mmol/L", o: ["No", "Yes"] },
       { id: "rr", l: "Respiratory rate ≥30/min", o: ["No", "Yes"] },
-      { id: "bp", l: "Systolic BP <90 or diastolic BP ≤60 mmHg", o: ["No", "Yes"] },
+      {
+        id: "bp",
+        l: "Systolic BP <90 or diastolic BP ≤60 mmHg",
+        o: ["No", "Yes"],
+      },
       { id: "age", l: "Age ≥65 years", o: ["No", "Yes"] },
     ],
     out: "pts",
-    math: { label: "CURB-65", rhs: "One point each: confusion, urea >7, RR ≥30, low blood pressure, age ≥65" },
+    math: {
+      label: "CURB-65",
+      rhs: "One point each: confusion, urea >7, RR ≥30, low blood pressure, age ≥65",
+    },
     departments: ["Respiratory Medicine", "Emergency Medicine", "Medicine"],
     f: (v) => {
       const score = v.confusion + v.urea + v.rr + v.bp + v.age;
@@ -1404,20 +1675,38 @@ export const F: Formula[] = [
     src: "Pugh RN et al. Br J Surg 1973; Child CG, Turcotte JG 1964",
     lim: "Clinical features and laboratory thresholds require judgment; this score does not establish a diagnosis or determine treatment by itself.",
     in: [
-      { id: "bilirubin", l: "Total bilirubin", d: "bilirubin", min: 0.1, max: 60 },
+      {
+        id: "bilirubin",
+        l: "Total bilirubin",
+        d: "bilirubin",
+        min: 0.1,
+        max: 60,
+      },
       { id: "albumin", l: "Albumin", d: "alb", min: 0.1, max: 8 },
       { id: "inr", l: "INR", d: "inr", min: 0.5, max: 10 },
-      { id: "ascites", l: "Ascites", o: ["None", "Mild / controlled", "Moderate to severe"] },
-      { id: "encephalopathy", l: "Encephalopathy", o: ["None", "Grade I–II", "Grade III–IV"] },
+      {
+        id: "ascites",
+        l: "Ascites",
+        o: ["None", "Mild / controlled", "Moderate to severe"],
+      },
+      {
+        id: "encephalopathy",
+        l: "Encephalopathy",
+        o: ["None", "Grade I–II", "Grade III–IV"],
+      },
     ],
     out: "pts",
-    math: { label: "Child-Pugh", rhs: "Bilirubin + albumin + INR + ascites + encephalopathy points" },
+    math: {
+      label: "Child-Pugh",
+      rhs: "Bilirubin + albumin + INR + ascites + encephalopathy points",
+    },
     departments: ["Gastroenterology", "Medicine", "Surgery"],
     f: (v) => {
       const bilirubin = v.bilirubin < 2 ? 1 : v.bilirubin <= 3 ? 2 : 3;
       const albumin = v.albumin > 3.5 ? 1 : v.albumin >= 2.8 ? 2 : 3;
       const inr = v.inr < 1.7 ? 1 : v.inr <= 2.3 ? 2 : 3;
-      const score = bilirubin + albumin + inr + v.ascites + 1 + v.encephalopathy + 1;
+      const score =
+        bilirubin + albumin + inr + v.ascites + 1 + v.encephalopathy + 1;
       return {
         val: score,
         steps: [
@@ -1425,7 +1714,12 @@ export const F: Formula[] = [
           `Ascites points = ${v.ascites + 1}; encephalopathy points = ${v.encephalopathy + 1}`,
           `Child-Pugh total = ${score} / 15`,
         ],
-        note: score <= 6 ? "Class A (5–6 points)." : score <= 9 ? "Class B (7–9 points)." : "Class C (10–15 points).",
+        note:
+          score <= 6
+            ? "Class A (5–6 points)."
+            : score <= 9
+              ? "Class B (7–9 points)."
+              : "Class C (10–15 points).",
       };
     },
   },
@@ -1439,16 +1733,33 @@ export const F: Formula[] = [
     lim: "Developed and validated primarily in chronic hepatitis C; accuracy and decision thresholds vary by disease and population. Use the laboratory-specific AST upper limit and interpret with other clinical data; APRI is not a diagnosis.",
     in: [
       { id: "ast", l: "AST", d: "ast", min: 0, max: 2000 },
-      { id: "uln", l: "AST upper limit of normal", d: "ast", min: 1, max: 1000 },
-      { id: "platelets", l: "Platelet count", d: "wbc", min: 1, max: 2000, u: "×10⁹/L" },
+      {
+        id: "uln",
+        l: "AST upper limit of normal",
+        d: "ast",
+        min: 1,
+        max: 1000,
+      },
+      {
+        id: "platelets",
+        l: "Platelet count",
+        d: "wbc",
+        min: 1,
+        max: 2000,
+        u: "×10⁹/L",
+      },
     ],
     out: "ratioIndex",
     dg: 2,
-    math: { label: "APRI", numerator: "(AST ÷ AST upper limit of normal) × 100", denominator: "Platelet count (×10⁹/L)" },
+    math: {
+      label: "APRI",
+      numerator: "(AST ÷ AST upper limit of normal) × 100",
+      denominator: "Platelet count (×10⁹/L)",
+    },
     departments: ["Gastroenterology", "Medicine"],
     f: (v) => {
       const normalizedAst = v.ast / v.uln;
-      const value = normalizedAst * 100 / v.platelets;
+      const value = (normalizedAst * 100) / v.platelets;
       return {
         val: value,
         steps: [
@@ -1468,17 +1779,45 @@ export const F: Formula[] = [
     src: "American Academy of Pediatrics and American College of Obstetricians and Gynecologists. The Apgar Score",
     lim: "The score describes the newborn's condition and response to resuscitation; it does not predict an individual outcome or determine whether resuscitation should begin.",
     in: [
-      { id: "appearance", l: "Appearance (colour)", o: ["0 — Blue or pale", "1 — Body pink, extremities blue", "2 — Completely pink"] },
-      { id: "pulse", l: "Pulse", o: ["0 — Absent", "1 — Below 100/min", "2 — 100/min or more"] },
-      { id: "grimace", l: "Grimace (reflex response)", o: ["0 — No response", "1 — Grimace", "2 — Cry, cough or sneeze"] },
-      { id: "activity", l: "Activity (muscle tone)", o: ["0 — Limp", "1 — Some flexion", "2 — Active motion"] },
-      { id: "respiration", l: "Respiration", o: ["0 — Absent", "1 — Slow or irregular", "2 — Good effort / crying"] },
+      {
+        id: "appearance",
+        l: "Appearance (colour)",
+        o: [
+          "0 — Blue or pale",
+          "1 — Body pink, extremities blue",
+          "2 — Completely pink",
+        ],
+      },
+      {
+        id: "pulse",
+        l: "Pulse",
+        o: ["0 — Absent", "1 — Below 100/min", "2 — 100/min or more"],
+      },
+      {
+        id: "grimace",
+        l: "Grimace (reflex response)",
+        o: ["0 — No response", "1 — Grimace", "2 — Cry, cough or sneeze"],
+      },
+      {
+        id: "activity",
+        l: "Activity (muscle tone)",
+        o: ["0 — Limp", "1 — Some flexion", "2 — Active motion"],
+      },
+      {
+        id: "respiration",
+        l: "Respiration",
+        o: ["0 — Absent", "1 — Slow or irregular", "2 — Good effort / crying"],
+      },
     ],
     out: "pts",
-    math: { label: "Apgar", rhs: "Appearance + Pulse + Grimace + Activity + Respiration (each 0–2)" },
+    math: {
+      label: "Apgar",
+      rhs: "Appearance + Pulse + Grimace + Activity + Respiration (each 0–2)",
+    },
     departments: ["Paediatrics", "Neonatology", "Obstetrics & Gynaecology"],
     f: (v) => {
-      const score = v.appearance + v.pulse + v.grimace + v.activity + v.respiration;
+      const score =
+        v.appearance + v.pulse + v.grimace + v.activity + v.respiration;
       return {
         val: score,
         steps: [
@@ -1499,17 +1838,41 @@ export const F: Formula[] = [
     src: "Bishop EH. Obstet Gynecol 1964",
     lim: "The score supports assessment of cervical favourability but does not determine whether or how to induce labour. Follow obstetric guidance and consider the full clinical context.",
     in: [
-      { id: "dilation", l: "Cervical dilation", o: ["Closed (0)", "1–2 cm (1)", "3–4 cm (2)", "≥5 cm (3)"] },
-      { id: "effacement", l: "Cervical effacement", o: ["0–30% (0)", "40–50% (1)", "60–70% (2)", "≥80% (3)"] },
-      { id: "station", l: "Fetal station", o: ["−3 (0)", "−2 (1)", "−1 or 0 (2)", "+1 or +2 (3)"] },
-      { id: "consistency", l: "Cervical consistency", o: ["Firm (0)", "Medium (1)", "Soft (2)"] },
-      { id: "position", l: "Cervical position", o: ["Posterior (0)", "Mid-position (1)", "Anterior (2)"] },
+      {
+        id: "dilation",
+        l: "Cervical dilation",
+        o: ["Closed (0)", "1–2 cm (1)", "3–4 cm (2)", "≥5 cm (3)"],
+      },
+      {
+        id: "effacement",
+        l: "Cervical effacement",
+        o: ["0–30% (0)", "40–50% (1)", "60–70% (2)", "≥80% (3)"],
+      },
+      {
+        id: "station",
+        l: "Fetal station",
+        o: ["−3 (0)", "−2 (1)", "−1 or 0 (2)", "+1 or +2 (3)"],
+      },
+      {
+        id: "consistency",
+        l: "Cervical consistency",
+        o: ["Firm (0)", "Medium (1)", "Soft (2)"],
+      },
+      {
+        id: "position",
+        l: "Cervical position",
+        o: ["Posterior (0)", "Mid-position (1)", "Anterior (2)"],
+      },
     ],
     out: "pts",
-    math: { label: "Bishop score", rhs: "Dilation + effacement + station + consistency + position points" },
+    math: {
+      label: "Bishop score",
+      rhs: "Dilation + effacement + station + consistency + position points",
+    },
     departments: ["Obstetrics & Gynaecology", "Paediatrics"],
     f: (v) => {
-      const score = v.dilation + v.effacement + v.station + v.consistency + v.position;
+      const score =
+        v.dilation + v.effacement + v.station + v.consistency + v.position;
       return {
         val: score,
         steps: [
@@ -1532,15 +1895,23 @@ export const F: Formula[] = [
     in: [
       { id: "retic", l: "Reticulocytes", d: "pct", min: 0, max: 100 },
       { id: "hct", l: "Patient haematocrit", d: "pct", min: 1, max: 80 },
-      { id: "sex", l: "Reference haematocrit", o: ["Male (45%)", "Female (42%)"] },
+      {
+        id: "sex",
+        l: "Reference haematocrit",
+        o: ["Male (45%)", "Female (42%)"],
+      },
     ],
     out: "pct",
     dg: 2,
-    math: { label: "Corrected reticulocyte count", numerator: "Reticulocyte % × patient haematocrit", denominator: "Reference haematocrit" },
+    math: {
+      label: "Corrected reticulocyte count",
+      numerator: "Reticulocyte % × patient haematocrit",
+      denominator: "Reference haematocrit",
+    },
     departments: ["Haematology", "Medicine"],
     f: (v) => {
       const reference = v.sex === 0 ? 45 : 42;
-      const value = v.retic * v.hct / reference;
+      const value = (v.retic * v.hct) / reference;
       return {
         val: value,
         steps: [
@@ -1561,17 +1932,28 @@ export const F: Formula[] = [
     in: [
       { id: "retic", l: "Reticulocytes", d: "pct", min: 0, max: 100 },
       { id: "hct", l: "Patient haematocrit", d: "pct", min: 1, max: 80 },
-      { id: "sex", l: "Reference haematocrit", o: ["Male (45%)", "Female (42%)"] },
-      { id: "maturation", l: "Maturation correction", o: ["1.0", "1.5", "2.0", "2.5"] },
+      {
+        id: "sex",
+        l: "Reference haematocrit",
+        o: ["Male (45%)", "Female (42%)"],
+      },
+      {
+        id: "maturation",
+        l: "Maturation correction",
+        o: ["1.0", "1.5", "2.0", "2.5"],
+      },
     ],
     out: "ratioIndex",
     dg: 2,
-    math: { label: "RPI", rhs: "(Reticulocyte % × patient Hct / reference Hct) ÷ maturation correction" },
+    math: {
+      label: "RPI",
+      rhs: "(Reticulocyte % × patient Hct / reference Hct) ÷ maturation correction",
+    },
     departments: ["Haematology", "Medicine"],
     f: (v) => {
       const reference = v.sex === 0 ? 45 : 42;
       const factor = [1, 1.5, 2, 2.5][v.maturation];
-      const corrected = v.retic * v.hct / reference;
+      const corrected = (v.retic * v.hct) / reference;
       const value = corrected / factor;
       return {
         val: value,
@@ -1597,10 +1979,13 @@ export const F: Formula[] = [
     ],
     out: "egfr",
     dg: 0,
-    math: { label: "eGFR", rhs: "0.413 × height (cm) ÷ serum creatinine (mg/dL)" },
+    math: {
+      label: "eGFR",
+      rhs: "0.413 × height (cm) ÷ serum creatinine (mg/dL)",
+    },
     departments: ["Paediatrics", "Nephrology", "Medicine"],
     f: (v) => {
-      const value = 0.413 * v.h / v.cr;
+      const value = (0.413 * v.h) / v.cr;
       return {
         val: value,
         steps: [
@@ -1626,10 +2011,15 @@ export const F: Formula[] = [
     ],
     out: "pct",
     dg: 2,
-    math: { label: "FEUrea (%)", numerator: "Urine urea × Serum creatinine", denominator: "Serum urea × Urine creatinine", rhs: "× 100" },
+    math: {
+      label: "FEUrea (%)",
+      numerator: "Urine urea × Serum creatinine",
+      denominator: "Serum urea × Urine creatinine",
+      rhs: "× 100",
+    },
     departments: ["Nephrology", "Emergency Medicine", "Medicine"],
     f: (v) => {
-      const value = v.uu * v.sc / (v.su * v.uc) * 100;
+      const value = ((v.uu * v.sc) / (v.su * v.uc)) * 100;
       return {
         val: value,
         steps: [
@@ -1653,10 +2043,14 @@ export const F: Formula[] = [
     ],
     out: "ratioIndex",
     dg: 2,
-    math: { label: "HOMA-IR", numerator: "Fasting glucose (mmol/L) × fasting insulin (µU/mL)", denominator: "22.5" },
+    math: {
+      label: "HOMA-IR",
+      numerator: "Fasting glucose (mmol/L) × fasting insulin (µU/mL)",
+      denominator: "22.5",
+    },
     departments: ["Endocrinology", "Medicine", "Primary Care"],
     f: (v) => {
-      const value = v.glucose * v.insulin / 22.5;
+      const value = (v.glucose * v.insulin) / 22.5;
       return {
         val: value,
         steps: [
@@ -1676,12 +2070,28 @@ export const F: Formula[] = [
     src: "KDIGO Clinical Practice Guideline for the Evaluation and Management of CKD",
     lim: "Use the same urine sample and the units reported by the laboratory. ACR varies biologically; confirm abnormal results and interpret using current local guidance.",
     in: [
-      { id: "albumin", l: "Urine albumin", d: "urineAlbumin", min: 0, max: 10000 },
-      { id: "creatinine", l: "Urine creatinine", d: "urineCreatinine", min: 0.01, max: 100 },
+      {
+        id: "albumin",
+        l: "Urine albumin",
+        d: "urineAlbumin",
+        min: 0,
+        max: 10000,
+      },
+      {
+        id: "creatinine",
+        l: "Urine creatinine",
+        d: "urineCreatinine",
+        min: 0.01,
+        max: 100,
+      },
     ],
     out: "acr",
     dg: 1,
-    math: { label: "Urine ACR", numerator: "Urine albumin (mg/L)", denominator: "Urine creatinine (mmol/L)" },
+    math: {
+      label: "Urine ACR",
+      numerator: "Urine albumin (mg/L)",
+      denominator: "Urine creatinine (mmol/L)",
+    },
     departments: ["Nephrology", "Medicine", "Primary Care", "Endocrinology"],
     f: (v) => {
       const value = v.albumin / v.creatinine;
@@ -1691,11 +2101,12 @@ export const F: Formula[] = [
           `Urine ACR = ${r(v.albumin, 1)} mg/L ÷ ${r(v.creatinine, 2)} mmol/L`,
           `Urine ACR = ${r(value, 1)} mg/mmol`,
         ],
-        note: value < 3
-          ? "Below 3 mg/mmol; interpret with the full clinical picture."
-          : value <= 30
-            ? "3–30 mg/mmol range; confirmation and clinical context are important."
-            : "Above 30 mg/mmol; confirmation and clinical context are important.",
+        note:
+          value < 3
+            ? "Below 3 mg/mmol; interpret with the full clinical picture."
+            : value <= 30
+              ? "3–30 mg/mmol range; confirmation and clinical context are important."
+              : "Above 30 mg/mmol; confirmation and clinical context are important.",
       };
     },
   },
@@ -1708,18 +2119,36 @@ export const F: Formula[] = [
     src: "Standard clinical epidemiology calculations",
     lim: "Use comparable populations, time periods and outcomes. NNT/NNH depends on baseline risk and follow-up duration; this calculation does not establish causality.",
     in: [
-      { id: "control", l: "Control group event risk", d: "pct", min: 0, max: 100 },
-      { id: "treatment", l: "Treatment group event risk", d: "pct", min: 0, max: 99 },
+      {
+        id: "control",
+        l: "Control group event risk",
+        d: "pct",
+        min: 0,
+        max: 100,
+      },
+      {
+        id: "treatment",
+        l: "Treatment group event risk",
+        d: "pct",
+        min: 0,
+        max: 99,
+      },
     ],
     out: "count",
     dg: 0,
-    math: { label: "Absolute risk difference", rhs: "Control risk − treatment risk; NNT/NNH = 1 ÷ absolute risk difference" },
+    math: {
+      label: "Absolute risk difference",
+      rhs: "Control risk − treatment risk; NNT/NNH = 1 ÷ absolute risk difference",
+    },
     departments: ["Medicine", "Primary Care", "Public Health"],
     f: (v) => {
       const difference = v.control - v.treatment;
-      if (difference === 0) return { err: "There is no risk difference, so NNT/NNH is not finite." };
+      if (difference === 0)
+        return {
+          err: "There is no risk difference, so NNT/NNH is not finite.",
+        };
       const value = Math.ceil(100 / Math.abs(difference));
-      const relative = v.control > 0 ? difference / v.control * 100 : 0;
+      const relative = v.control > 0 ? (difference / v.control) * 100 : 0;
       return {
         val: value,
         steps: [
@@ -1727,7 +2156,10 @@ export const F: Formula[] = [
           `Relative risk reduction = ${r(relative, 1)}%`,
           `Number needed = round up(100 ÷ ${r(Math.abs(difference), 1)}) = ${value}`,
         ],
-        note: difference > 0 ? `NNT = ${value} over the stated follow-up period.` : `NNH = ${value} over the stated follow-up period.`,
+        note:
+          difference > 0
+            ? `NNT = ${value} over the stated follow-up period.`
+            : `NNH = ${value} over the stated follow-up period.`,
       };
     },
   },
@@ -1742,7 +2174,10 @@ export const F: Formula[] = [
     in: [{ id: "a1c", l: "HbA1c", d: "pct", min: 3, max: 20 }],
     out: "glucose",
     dg: 1,
-    math: { label: "Estimated average glucose", rhs: "28.7 × HbA1c (%) − 46.7 (mg/dL)" },
+    math: {
+      label: "Estimated average glucose",
+      rhs: "28.7 × HbA1c (%) − 46.7 (mg/dL)",
+    },
     departments: ["Endocrinology", "Medicine", "Primary Care"],
     f: (v) => {
       const mgdl = 28.7 * v.a1c - 46.7;
@@ -1918,7 +2353,13 @@ export const F: Formula[] = [
         min: 0.000001,
         max: 100000,
       },
-      { id: "duration", l: "Infusion duration", d: "timeHours", min: 0.01, max: 10000 },
+      {
+        id: "duration",
+        l: "Infusion duration",
+        d: "timeHours",
+        min: 0.01,
+        max: 10000,
+      },
     ],
     out: "rate",
     dg: 2,
@@ -1926,7 +2367,12 @@ export const F: Formula[] = [
       label: "Infusion volume rate",
       rhs: "Dose rate × weight ÷ concentration; total dose = dose rate × weight × duration",
     },
-    departments: ["Pharmacy", "Medicine", "Emergency Medicine", "Intensive Care"],
+    departments: [
+      "Pharmacy",
+      "Medicine",
+      "Emergency Medicine",
+      "Intensive Care",
+    ],
     more: "The result is a mathematical conversion, not an infusion order. Independently check pump units, concentration, line setup, and local monitoring requirements.",
     f: (v) => {
       const doseMgPerHour = (v.rate * v.weight * 60) / 1000;
@@ -1968,7 +2414,13 @@ export const F: Formula[] = [
         min: 0.001,
         max: 100000,
       },
-      { id: "bioavailability", l: "Bioavailability", d: "pct", min: 0.01, max: 100 },
+      {
+        id: "bioavailability",
+        l: "Bioavailability",
+        d: "pct",
+        min: 0.01,
+        max: 100,
+      },
     ],
     out: "doseMass",
     dg: 2,
@@ -2013,8 +2465,20 @@ export const F: Formula[] = [
         min: 0.001,
         max: 100000,
       },
-      { id: "interval", l: "Dosing interval", d: "doseInterval", min: 0.01, max: 10000 },
-      { id: "bioavailability", l: "Bioavailability", d: "pct", min: 0.01, max: 100 },
+      {
+        id: "interval",
+        l: "Dosing interval",
+        d: "doseInterval",
+        min: 0.01,
+        max: 10000,
+      },
+      {
+        id: "bioavailability",
+        l: "Bioavailability",
+        d: "pct",
+        min: 0.01,
+        max: 100,
+      },
     ],
     out: "doseMass",
     dg: 2,
@@ -2178,7 +2642,7 @@ export const IC: Record<string, string> = {
   Paediatrics: "paediatrics",
   Reproductive: "paediatrics",
   Nervous: "ecg",
-  "Gastrointestinal": "droplet",
+  Gastrointestinal: "droplet",
   Rehabilitation: "scale",
   Haematology: "droplet",
   Ophthalmology: "target",
@@ -2234,7 +2698,7 @@ const departmentsByTopic: Record<string, string[]> = {
   Nervous: ["Neurology", "Emergency Medicine"],
   Rehabilitation: ["Physiotherapy", "Rehabilitation Medicine"],
   Haematology: ["Haematology", "Medicine"],
-  "Ophthalmology": ["Ophthalmology"],
+  Ophthalmology: ["Ophthalmology"],
 };
 const departmentsByFormula: Record<string, string[]> = {
   bmi: ["Medicine", "Physiotherapy"],
@@ -2262,13 +2726,48 @@ const departmentsByFormula: Record<string, string[]> = {
   rcri: ["Surgery", "Medicine"],
   news2: ["Medicine", "Emergency Medicine", "Surgery", "Intensive Care"],
   winters: ["Medicine", "Emergency Medicine", "Intensive Care", "Nephrology"],
-  "corrected-na": ["Endocrinology", "Medicine", "Emergency Medicine", "Intensive Care"],
-  "potassium-deficit": ["Nephrology", "Emergency Medicine", "Medicine", "Intensive Care"],
-  "serum-osmolality": ["Medicine", "Nephrology", "Emergency Medicine", "Intensive Care"],
-  "osmolar-gap": ["Emergency Medicine", "Intensive Care", "Nephrology", "Medicine"],
-  "free-water-deficit": ["Medicine", "Nephrology", "Emergency Medicine", "Intensive Care"],
-  "albumin-corrected-ag": ["Medicine", "Nephrology", "Emergency Medicine", "Intensive Care"],
-  "delta-ratio": ["Medicine", "Nephrology", "Emergency Medicine", "Intensive Care"],
+  "corrected-na": [
+    "Endocrinology",
+    "Medicine",
+    "Emergency Medicine",
+    "Intensive Care",
+  ],
+  "potassium-deficit": [
+    "Nephrology",
+    "Emergency Medicine",
+    "Medicine",
+    "Intensive Care",
+  ],
+  "serum-osmolality": [
+    "Medicine",
+    "Nephrology",
+    "Emergency Medicine",
+    "Intensive Care",
+  ],
+  "osmolar-gap": [
+    "Emergency Medicine",
+    "Intensive Care",
+    "Nephrology",
+    "Medicine",
+  ],
+  "free-water-deficit": [
+    "Medicine",
+    "Nephrology",
+    "Emergency Medicine",
+    "Intensive Care",
+  ],
+  "albumin-corrected-ag": [
+    "Medicine",
+    "Nephrology",
+    "Emergency Medicine",
+    "Intensive Care",
+  ],
+  "delta-ratio": [
+    "Medicine",
+    "Nephrology",
+    "Emergency Medicine",
+    "Intensive Care",
+  ],
   ibw: ["Medicine", "Anaesthesia", "Respiratory Medicine", "Nutrition"],
   "adjusted-weight": ["Medicine", "Anaesthesia", "Pharmacy", "Nutrition"],
   qsofa: ["Emergency Medicine", "Medicine", "Intensive Care"],
@@ -2288,7 +2787,12 @@ const departmentsByFormula: Record<string, string[]> = {
   "dose-weight": ["Pharmacy", "Medicine", "Paediatrics"],
   "dose-bsa": ["Pharmacy", "Medicine", "Oncology"],
   "dose-volume": ["Pharmacy", "Medicine", "Paediatrics", "Nursing"],
-  "dose-infusion": ["Pharmacy", "Medicine", "Emergency Medicine", "Intensive Care"],
+  "dose-infusion": [
+    "Pharmacy",
+    "Medicine",
+    "Emergency Medicine",
+    "Intensive Care",
+  ],
   "dose-loading": ["Pharmacy", "Medicine"],
   "dose-maintenance": ["Pharmacy", "Medicine"],
   "dose-pediatric-cap": ["Pharmacy", "Paediatrics"],
@@ -2322,15 +2826,47 @@ const departmentsByFormula: Record<string, string[]> = {
 };
 const mathByFormula: Record<string, FormulaMath> = {
   pp: { label: "Pulse pressure", rhs: "Systolic BP − Diastolic BP" },
-  si: { label: "Shock index", numerator: "Heart rate (beats/min)", denominator: "Systolic BP (mmHg)" },
-  sv: { label: "Stroke volume", rhs: "End-diastolic volume − End-systolic volume" },
+  si: {
+    label: "Shock index",
+    numerator: "Heart rate (beats/min)",
+    denominator: "Systolic BP (mmHg)",
+  },
+  sv: {
+    label: "Stroke volume",
+    rhs: "End-diastolic volume − End-systolic volume",
+  },
   co: { label: "Cardiac output", rhs: "Heart rate × Stroke volume" },
-  ci: { label: "Cardiac index", numerator: "Cardiac output", denominator: "Body surface area" },
-  svr: { label: "SVR", numerator: "80 × (Mean arterial pressure − Central venous pressure)", denominator: "Cardiac output" },
-  pvr: { label: "PVR", numerator: "80 × (Mean pulmonary artery pressure − Wedge pressure)", denominator: "Cardiac output" },
-  do2: { label: "Oxygen delivery", rhs: "Cardiac output × Arterial oxygen content × 10" },
-  ef: { label: "Ejection fraction (%)", numerator: "End-diastolic volume − End-systolic volume", denominator: "End-diastolic volume", rhs: "× 100" },
-  fs: { label: "Fractional shortening (%)", numerator: "LVIDd − LVIDs", denominator: "LVIDd", rhs: "× 100" },
+  ci: {
+    label: "Cardiac index",
+    numerator: "Cardiac output",
+    denominator: "Body surface area",
+  },
+  svr: {
+    label: "SVR",
+    numerator: "80 × (Mean arterial pressure − Central venous pressure)",
+    denominator: "Cardiac output",
+  },
+  pvr: {
+    label: "PVR",
+    numerator: "80 × (Mean pulmonary artery pressure − Wedge pressure)",
+    denominator: "Cardiac output",
+  },
+  do2: {
+    label: "Oxygen delivery",
+    rhs: "Cardiac output × Arterial oxygen content × 10",
+  },
+  ef: {
+    label: "Ejection fraction (%)",
+    numerator: "End-diastolic volume − End-systolic volume",
+    denominator: "End-diastolic volume",
+    rhs: "× 100",
+  },
+  fs: {
+    label: "Fractional shortening (%)",
+    numerator: "LVIDd − LVIDs",
+    denominator: "LVIDd",
+    rhs: "× 100",
+  },
   grad: { label: "Pressure gradient", rhs: "4 × (Peak velocity)²" },
   ava: {
     label: "Aortic valve area",
@@ -2338,7 +2874,11 @@ const mathByFormula: Record<string, FormulaMath> = {
     denominator: "Aortic valve VTI",
   },
   rvsp: { label: "RVSP", rhs: "4 × (TR velocity)² + Right atrial pressure" },
-  qtcf: { label: "QTc (Fridericia)", numerator: "QT interval", denominator: "RR interval^(1/3)" },
+  qtcf: {
+    label: "QTc (Fridericia)",
+    numerator: "QT interval",
+    denominator: "RR interval^(1/3)",
+  },
   qtck: { label: "QTc (Framingham)", rhs: "QT + 154 × (1 − RR interval)" },
   qtch: { label: "QTc (Hodges)", rhs: "QT + 1.75 × (Heart rate − 60)" },
   hrs: {
@@ -2346,14 +2886,35 @@ const mathByFormula: Record<string, FormulaMath> = {
     numerator: "300",
     denominator: "Number of large ECG boxes between R waves",
   },
-  cha: { label: "CHA₂DS₂-VASc", rhs: "Sum of points for each applicable risk factor" },
-  bled: { label: "HAS-BLED", rhs: "Sum of points for each applicable risk factor" },
-  heart: { label: "HEART score", rhs: "History + ECG + Age + Risk factors + Troponin points" },
-  timi: { label: "TIMI score", rhs: "Sum of points for each applicable criterion" },
-  wpe: { label: "Wells score (PE)", rhs: "Sum of points for each applicable criterion" },
-  wdvt: { label: "Wells score (DVT)", rhs: "Sum of points for each applicable criterion" },
+  cha: {
+    label: "CHA₂DS₂-VASc",
+    rhs: "Sum of points for each applicable risk factor",
+  },
+  bled: {
+    label: "HAS-BLED",
+    rhs: "Sum of points for each applicable risk factor",
+  },
+  heart: {
+    label: "HEART score",
+    rhs: "History + ECG + Age + Risk factors + Troponin points",
+  },
+  timi: {
+    label: "TIMI score",
+    rhs: "Sum of points for each applicable criterion",
+  },
+  wpe: {
+    label: "Wells score (PE)",
+    rhs: "Sum of points for each applicable criterion",
+  },
+  wdvt: {
+    label: "Wells score (DVT)",
+    rhs: "Sum of points for each applicable criterion",
+  },
   rcri: { label: "RCRI", rhs: "Sum of points for each applicable risk factor" },
-  duke: { label: "Duke treadmill score", rhs: "Exercise time − 5 × ST deviation − 4 × angina index" },
+  duke: {
+    label: "Duke treadmill score",
+    rhs: "Exercise time − 5 × ST deviation − 4 × angina index",
+  },
   ldl: {
     label: "LDL cholesterol",
     prefix: "Total cholesterol − HDL cholesterol − (",
@@ -2361,7 +2922,10 @@ const mathByFormula: Record<string, FormulaMath> = {
     denominator: "5",
     suffix: ")",
   },
-  nhdl: { label: "Non-HDL cholesterol", rhs: "Total cholesterol − HDL cholesterol" },
+  nhdl: {
+    label: "Non-HDL cholesterol",
+    rhs: "Total cholesterol − HDL cholesterol",
+  },
 };
 for (const formula of F) {
   formula.systems = [systemByTopic[formula.s] ?? formula.s];

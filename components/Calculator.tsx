@@ -153,7 +153,13 @@ type Props = {
   onBack: () => void;
 };
 
-export default function Calculator({ f, theme, seed, onResult, onBack }: Props) {
+export default function Calculator({
+  f,
+  theme,
+  seed,
+  onResult,
+  onBack,
+}: Props) {
   const [vals, setVals] = useState<Record<string, string>>(seed?.vals ?? {});
   const [units, setUnits] = useState<Record<string, string>>(seed?.units ?? {});
   const [draftReady, setDraftReady] = useState(false);
@@ -252,7 +258,8 @@ export default function Calculator({ f, theme, seed, onResult, onBack }: Props) 
         }).format(new Date(value * 86400000))
       : r(value / k, dp);
   const animatedValue = useCount(res ? res.val / k : 0, dp);
-  const shown = f.out === "date" ? (res ? resultValue(res.val) : "") : animatedValue;
+  const shown =
+    f.out === "date" ? (res ? resultValue(res.val) : "") : animatedValue;
   const text =
     res && outU
       ? `${resultValue(res.val)}${f.out === "date" ? "" : ` ${outU}`}`
@@ -269,17 +276,14 @@ export default function Calculator({ f, theme, seed, onResult, onBack }: Props) 
       !calculationStarted.current
     )
       return;
-    const id = setTimeout(
-      () => {
-        onResult({ fid: f.id, n: f.n, t: text, vals, units });
-        if (calculationStarted.current)
-          track("calculation_completed", {
-            formulaId: f.id,
-            category: f.systems?.[0] ?? f.s,
-          });
-      },
-      1500,
-    );
+    const id = setTimeout(() => {
+      onResult({ fid: f.id, n: f.n, t: text, vals, units });
+      if (calculationStarted.current)
+        track("calculation_completed", {
+          formulaId: f.id,
+          category: f.systems?.[0] ?? f.s,
+        });
+    }, 1500);
     return () => clearTimeout(id);
   }, [selectionOnly, text, f.id, f.n, f.s, f.systems, vals, units, onResult]);
 
@@ -309,7 +313,11 @@ export default function Calculator({ f, theme, seed, onResult, onBack }: Props) 
     setSubmitted(false);
   };
   useEffect(() => {
-    if (!res?.note || (selectionOnly && !submitted) || interpretationTracked.current)
+    if (
+      !res?.note ||
+      (selectionOnly && !submitted) ||
+      interpretationTracked.current
+    )
       return;
     track("interpretation_viewed", {
       formulaId: f.id,
@@ -548,7 +556,7 @@ export default function Calculator({ f, theme, seed, onResult, onBack }: Props) 
                   ? f.more
                   : [
                       f.more ??
-                        `${f.d} This calculator applies the stated formula to the values entered. Check the limitation(s) below before interpreting the result.`,
+                        `${f.d} This calculator applies the stated formula to the values entered. Check if there are any limitation(s) below before interpreting the result.`,
                     ]
                 ).map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>

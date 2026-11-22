@@ -17,6 +17,16 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       "Verify every value, unit, dose limit, and protocol with a qualified clinician.",
     ],
     date: "Nov 15, 2026",
-    action: { label: "Check it out", formulaId: "dose-weight" },
+    action: { label: "Try it out", formulaId: "dose-weight" },
   },
+  {
+  id: "2026-11-paediatric-maintenance-fluids-update",
+  title: "Paediatric maintenance fluids",
+  body: [
+    "The 4-2-1 maintenance fluid calculator has been updated with a defined weight range of 3–60 kg and a maximum calculated routine maintenance rate of 100 mL/hr.",
+    "Neonates and premature infants are excluded. Always assess individual fluid requirements and verify calculations against appropriate clinical guidelines."
+  ],
+  date: "Nov 21, 2026",
+  action: { label: "Try it out", formulaId: "fl" },
+},
 ];
