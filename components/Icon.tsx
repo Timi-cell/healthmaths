@@ -32,6 +32,21 @@ export default function Icon({
         </>
       );
       break;
+    case "menu":
+      shape = (
+        <>
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </>
+      );
+      break;
+    case "shield":
+      shape = (
+        <>
+          <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" />
+          <path d="m9 12 2 2 4-4" />
+        </>
+      );
+      break;
     case "all":
     case "formulas":
       shape = (

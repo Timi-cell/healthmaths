@@ -11,9 +11,11 @@ import {
 import { F, HU, type Formula } from "@/lib/formulas";
 import AboutDialog from "./AboutDialog";
 import Calculator from "./Calculator";
+import { AnimatedListEntry } from "./AnimatedListEntry";
 import FeedbackDialog from "./FeedbackDialog";
 import Icon from "./Icon";
 import InstallPrompt from "./InstallPrompt";
+import NavDrawer from "./NavDrawer";
 import ProfileDialog from "./ProfileDialog";
 import type { ProfileShareResult } from "./ProfileDialog";
 import SystemSheet from "./SystemSheet";
@@ -45,8 +47,17 @@ import {
   load,
   save,
   type Entry,
+  type Theme,
   type Used,
 } from "@/lib/store";
+
+const THEME_OPTIONS: [Theme, string][] = [
+  ["light", "HealthMaths Light"],
+  ["dark", "HealthMaths Dark"],
+  ["green", "HealthMaths Green"],
+];
+const X_URL = process.env.NEXT_PUBLIC_X_URL || "https://x.com/usehealthmaths";
+const BUILDER_URL = "https://x.com/thecrackdev";
 
 const ECG =
   "M0 40H150l10-4 8 4h14l8-8 12 52 12-70 12 26h12l10-6 14 6H420l10-4 8 4h14l8-8 12 52 12-70 12 26h12l10-6 14 6H600";
@@ -85,7 +96,7 @@ export default function App() {
   const [cur, setCur] = useState(F[0]);
   const [open, setOpen] = useState(false); // mobile: calculator full screen
   const [tab, setTab] = useState<Tab>("all");
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<Theme>("light");
   const [formulaOpened, setFormulaOpened] = useState(false);
   const [hist, setHist] = useState<Entry[]>([]);
   const [used, setUsed] = useState<Used>({});
@@ -101,6 +112,7 @@ export default function App() {
   );
   const [introComplete, setIntroComplete] = useState(false);
   const [privacyChoicesOpen, setPrivacyChoicesOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [seed, setSeed] = useState<{
     key: number;
     vals: Record<string, string>;
@@ -230,10 +242,11 @@ export default function App() {
     }
   }, [ready, introComplete]);
   useEffect(() => {
-    const savedTheme = load<"light" | "dark">(KEYS.theme, "light");
-    setTheme(savedTheme === "dark" ? "dark" : "light");
-    document.documentElement.dataset.theme =
-      savedTheme === "dark" ? "dark" : "light";
+    const savedTheme = load<Theme>(KEYS.theme, "light");
+    const valid: Theme =
+      savedTheme === "dark" || savedTheme === "green" ? savedTheme : "light";
+    setTheme(valid);
+    document.documentElement.dataset.theme = valid;
   }, []);
   useEffect(() => {
     if (ready) save(KEYS.history, hist);
@@ -496,8 +509,8 @@ export default function App() {
       ],
     }));
   };
-  const toggleTheme = () => {
-    const next = theme === "light" ? "dark" : "light";
+  const selectTheme = (next: Theme) => {
+    if (next === theme) return;
     track("theme_changed", { theme: next });
     const root = document.documentElement;
     const applyTheme = () => {
@@ -665,6 +678,14 @@ export default function App() {
             HealthMaths
           </div>
           <div className="topr">
+            <nav className="headernav" aria-label="Primary">
+              <a href={BUILDER_URL} target="_blank" rel="noopener noreferrer">
+                Meet The Founder
+              </a>
+              <a href={X_URL} target="_blank" rel="noopener noreferrer">
+                Follow HealthMaths
+              </a>
+            </nav>
             <span
               className={`connection-status ${online ? "online" : "offline"}`}
               role="status"
@@ -672,6 +693,15 @@ export default function App() {
               aria-label={online ? "Online" : "Offline"}
               title={online ? "Online" : "Offline"}
             />
+            {/* <button
+              className="menu-btn"
+              type="button"
+              aria-label="Open menu"
+              aria-haspopup="dialog"
+              onClick={() => setDrawerOpen(true)}
+            >
+              <Icon name="menu" />
+            </button> */}
             {/* <span className="pill">v1.0</span> */}
             <div
               className={`profile-anchor${greetingName ? " has-greeting" : ""}`}
@@ -701,18 +731,32 @@ export default function App() {
               )}
             </div>
             <button
-              className="tg"
+              className="menu-btn"
               type="button"
-              onClick={toggleTheme}
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-              title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+              aria-label="Open menu"
+              aria-haspopup="dialog"
+              onClick={() => setDrawerOpen(true)}
             >
-              <Icon
-                key={theme}
-                name={theme === "light" ? "moon" : "sun"}
-              />
-              {/* <span>Theme</span> */}
+              <Icon name="menu" />
             </button>
+            <div className="theme-picker" role="radiogroup" aria-label="Theme">
+              {THEME_OPTIONS.map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={theme === value}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => selectTheme(value)}
+                >
+                  <span
+                    className={`theme-swatch swatch-${value}`}
+                    aria-hidden="true"
+                  />
+                </button>
+              ))}
+            </div>
           </div>
         </div>
         <div className="hero">
@@ -885,10 +929,16 @@ export default function App() {
           <nav className="list" aria-label="Formulas">
             {tab === "all" &&
               (shown.length ? (
-                shown.map((f) => formulaBtn(f))
+                shown.map((f, index) => (
+                  <AnimatedListEntry key={formulaKey(f)} index={index}>
+                    {formulaBtn(f)}
+                  </AnimatedListEntry>
+                ))
               ) : (
                 <div className="empty">
-                  Formula not found! <br/> <br /> Try another word or request for the formula by clicking the "Send Feedback" button. We'll add it promptly.
+                  Formula not found! <br /> <br /> Try another word or request
+                  for the formula by clicking the "Send Feedback" button. We'll
+                  add it promptly.
                 </div>
               ))}
             {tab === "used" &&
@@ -904,20 +954,22 @@ export default function App() {
                       Clear all
                     </button>
                   </div>
-                  {usedList.map(({ f, count, last }) => (
-                    <div className="item-row" key={f.id}>
-                      {formulaBtn(f, `Used ${count}× · ${ago(last)}`)}
-                      <button
-                        className="remove-btn"
-                        aria-label={`Remove ${f.n} from Used`}
-                        title="Remove from Used"
-                        onClick={() =>
-                          setPendingDeletion({ type: "used-item", id: f.id })
-                        }
-                      >
-                        ×
-                      </button>
-                    </div>
+                  {usedList.map(({ f, count, last }, index) => (
+                    <AnimatedListEntry key={f.id} index={index}>
+                      <div className="item-row">
+                        {formulaBtn(f, `Used ${count}× · ${ago(last)}`)}
+                        <button
+                          className="remove-btn"
+                          aria-label={`Remove ${f.n} from Used`}
+                          title="Remove from Used"
+                          onClick={() =>
+                            setPendingDeletion({ type: "used-item", id: f.id })
+                          }
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </AnimatedListEntry>
                   ))}
                 </>
               ) : (
@@ -940,37 +992,39 @@ export default function App() {
                       Clear all
                     </button>
                   </div>
-                  {hist.map((e) => {
+                  {hist.map((e, index) => {
                     const f = F.find((x) => x.id === e.fid);
                     return (
-                      <div className="item-row" key={e.id}>
-                        <button
-                          className="item"
-                          style={hue(f)}
-                          onMouseMove={spot}
-                          onClick={() => openEntry(e)}
-                        >
-                          <div>
-                            <b>{e.t}</b>
-                            <span>
-                              {e.n} · {ago(e.at)}
-                            </span>
-                          </div>
-                        </button>
-                        <button
-                          className="remove-btn"
-                          aria-label={`Delete ${e.t} from history`}
-                          title="Delete from History"
-                          onClick={() =>
-                            setPendingDeletion({
-                              type: "history-item",
-                              id: e.id,
-                            })
-                          }
-                        >
-                          ×
-                        </button>
-                      </div>
+                      <AnimatedListEntry key={e.id} index={index}>
+                        <div className="item-row">
+                          <button
+                            className="item"
+                            style={hue(f)}
+                            onMouseMove={spot}
+                            onClick={() => openEntry(e)}
+                          >
+                            <div>
+                              <b>{e.t}</b>
+                              <span>
+                                {e.n} · {ago(e.at)}
+                              </span>
+                            </div>
+                          </button>
+                          <button
+                            className="remove-btn"
+                            aria-label={`Delete ${e.t} from history`}
+                            title="Delete from History"
+                            onClick={() =>
+                              setPendingDeletion({
+                                type: "history-item",
+                                id: e.id,
+                              })
+                            }
+                          >
+                            ×
+                          </button>
+                        </div>
+                      </AnimatedListEntry>
                     );
                   })}
                 </>
@@ -1000,29 +1054,15 @@ export default function App() {
           clinical judgment. Always check results against your local protocol.
         </span>
         <div className="footer-links">
-          {process.env.NEXT_PUBLIC_X_URL && (
-            <a
-              className="x-follow"
-              href={process.env.NEXT_PUBLIC_X_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+          <div className="footer-privacy">
+            <button
+              className="linkbtn"
+              type="button"
+              onClick={() => setPrivacyChoicesOpen(true)}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M18.9 1.15h3.68l-8.04 9.2L24 22.85h-7.41l-5.8-7.57-6.64 7.57H.47l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.66h2.04L6.49 3.08H4.3z"
-                />
-              </svg>
-              Follow us on X
-            </a>
-          )}
-          <button
-            className="linkbtn"
-            type="button"
-            onClick={() => setPrivacyChoicesOpen(true)}
-          >
-            Privacy choices
-          </button>
+              Privacy choices
+            </button>
+          </div>
         </div>
         {/* <button className="linkbtn" onClick={() => setFb(true)}>
           Request a formula or send feedback
@@ -1083,7 +1123,7 @@ export default function App() {
         }}
       >
         <div className="privacy-dialog-heading">
-       <div className="logo">
+          <div className="logo">
             <img
               className="logo-mark"
               src="/icon-192.png"
@@ -1104,9 +1144,9 @@ export default function App() {
         {/* <span className="eyebrow">Your choice, your control</span> */}
         <h2 id="analytics-consent-title">Analytics are on by default</h2>
         <p id="analytics-consent-description" className="privacy-lead">
-          HealthMaths uses limited usage events to understand which formulas
-          and features are useful. You can turn analytics off now or any time
-          in Privacy choices.
+          HealthMaths uses limited usage events to understand which formulas and
+          features are useful. You can turn analytics off now or any time in
+          Privacy choices.
         </p>
         {/* <div className="privacy-choice-card">
           <strong>What is collected</strong>
@@ -1127,15 +1167,16 @@ export default function App() {
         </div> */}
         {!isAnalyticsConfigured() && (
           <p className="privacy-config-note" role="status">
-            Analytics is not connected in this app build yet, so nothing can
-            be sent. It will be available soon.
-             {/* It will be available after the PostHog project settings
+            Analytics is not connected in this app build yet, so nothing can be
+            sent. It will be available soon.
+            {/* It will be available after the PostHog project settings
             are configured and the app is redeployed. */}
           </p>
         )}
         {analyticsConsent !== null && (
           <p className="privacy-status" role="status">
-            Current choice: {analyticsConsent ? "Analytics On" : "Analytics Off"}.
+            Current choice:{" "}
+            {analyticsConsent ? "Analytics On" : "Analytics Off"}.
           </p>
         )}
         <div className="privacy-dialog-actions">
@@ -1159,6 +1200,13 @@ export default function App() {
           You can change this at any time using Privacy Choices in the footer.
         </p>
       </dialog>
+      <NavDrawer
+        open={drawerOpen}
+        theme={theme}
+        onClose={() => setDrawerOpen(false)}
+        onSelectTheme={selectTheme}
+        onPrivacy={() => setPrivacyChoicesOpen(true)}
+      />
       <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <WhatsNewDialog
         open={whatsNewOpen}
@@ -1236,23 +1284,15 @@ export default function App() {
       {/* Phone navigation, in the thumb zone */}
       <nav className="bnav" aria-label="Main">
         {TABS.map(([k, icon, l]) => (
-          <button
-            key={k}
-            aria-current={tab === k}
-            onClick={() => goTab(k)}
-          >
+          <button key={k} aria-current={tab === k} onClick={() => goTab(k)}>
             <Icon
               key={`${k}-${animatedTab === k ? iconAnimation : "idle"}`}
               name={icon}
               className={
-                animatedTab === k && k !== "whatsNew"
-                  ? "nav-icon-animated"
-                  : ""
+                animatedTab === k && k !== "whatsNew" ? "nav-icon-animated" : ""
               }
             />
-            <span>
-              {navigationLabel(k, l)}
-            </span>
+            <span>{navigationLabel(k, l)}</span>
           </button>
         ))}
       </nav>

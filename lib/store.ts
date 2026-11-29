@@ -9,6 +9,7 @@ export type Entry = {
   units: Record<string, string>;
 };
 export type Used = Record<string, { count: number; last: number }>;
+export type Theme = "light" | "dark" | "green";
 
 export const KEYS = {
   history: "healthmaths:v1:history",
@@ -16,6 +17,7 @@ export const KEYS = {
   theme: "healthmaths:v1:theme",
   whatsNew: "healthmaths:v1:whats-new",
   formulaOpened: "healthmaths:v1:formula-opened",
+  profileReminded: "healthmaths:v1:profile-reminded",
 };
 export const MAX_HISTORY = 50;
 

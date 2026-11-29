@@ -1,4 +1,4 @@
-import { load, save } from "./store";
+import { load, save, type Theme } from "./store";
 import { getProfileDataConsent, setProfileDataConsent } from "./profile";
 
 export type AnalyticsEvent =
@@ -29,7 +29,7 @@ export type AnalyticsMetadata = {
   formulaId?: string;
   category?: string;
   resultCount?: number;
-  theme?: "light" | "dark";
+  theme?: Theme;
 };
 type ProfileDetails = {
   username: string;
@@ -207,7 +207,11 @@ function makeEvent(
     Number.isFinite(metadata.resultCount)
   )
     safeMetadata.resultCount = metadata.resultCount;
-  if (metadata.theme === "light" || metadata.theme === "dark")
+  if (
+    metadata.theme === "light" ||
+    metadata.theme === "dark" ||
+    metadata.theme === "green"
+  )
     safeMetadata.theme = metadata.theme;
   return {
     id: newId(),

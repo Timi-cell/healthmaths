@@ -48,6 +48,7 @@ export default function ProfileDialog({
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<LocalProfile>(emptyProfile);
+  const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [otherInstitution, setOtherInstitution] = useState("");
@@ -62,6 +63,23 @@ export default function ProfileDialog({
     : draft.institution
       ? "Other"
       : "";
+
+  const showSaved = !!profile && !editing;
+
+  const institutionValue =
+    draft.institution === "Other"
+      ? otherInstitution.trim()
+      : draft.institution;
+  const requiredFieldsValid =
+    draft.username.trim() !== "" &&
+    draft.email.trim() !== "" &&
+    isValidEmail(draft.email.trim()) &&
+    draft.institution !== "" &&
+    (draft.institution !== "Other" || otherInstitution.trim() !== "") &&
+    draft.professionCourse.trim() !== "" &&
+    draft.studentLevel.trim() !== "";
+  const consentSatisfied = shareDetails || !analyticsEnabled;
+  const canSave = !showSaved && requiredFieldsValid && consentSatisfied;
 
   useEffect(() => {
     const dialog = ref.current;
@@ -89,6 +107,7 @@ export default function ProfileDialog({
       setOtherInstitution(
         savedInstitution && !isListedInstitution ? savedInstitution : "",
       );
+      setEditing(false);
       setError(storageError);
       setStatus(null);
       setShareDetails(shareProfileData);
@@ -102,16 +121,20 @@ export default function ProfileDialog({
     setStatus(null);
   };
 
+  const startEditing = () => {
+    setEditing(true);
+    setShareDetails(false);
+    setError(null);
+    setStatus(null);
+  };
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const institution =
-      draft.institution === "Other"
-        ? otherInstitution.trim()
-        : draft.institution;
+    if (showSaved || !requiredFieldsValid || !consentSatisfied) return;
     const next = {
       username: draft.username.trim(),
       email: draft.email.trim(),
-      institution,
+      institution: institutionValue,
       professionCourse: draft.professionCourse.trim(),
       studentLevel: draft.studentLevel.trim(),
     };
@@ -125,6 +148,7 @@ export default function ProfileDialog({
     try {
       const shareResult = await onSave(next, shareDetails);
       setDraft(next);
+      setEditing(false);
       setError(null);
       if (shareDetails && shareResult !== "sent") {
         setStatus({
@@ -163,7 +187,9 @@ export default function ProfileDialog({
       setDraft(emptyProfile);
       setOtherInstitution("");
       setShareDetails(false);
+      setEditing(false);
       setError(null);
+      setStatus(null);
       onComplete();
       window.dispatchEvent(
         new CustomEvent("healthmaths:toast", {
@@ -205,7 +231,18 @@ export default function ProfileDialog({
         </button>
       </div>
       {/* <span className="eyebrow">On this device only</span> */}
-      <h2 id="profile-title">Your profile</h2>
+      <div className="profile-title-row">
+        <h2 id="profile-title">Your profile</h2>
+        {showSaved && (
+          <button
+            className="btn edit-profile-btn"
+            type="button"
+            onClick={startEditing}
+          >
+            Edit profile
+          </button>
+        )}
+      </div>
       {/* <p className="profile-intro">
         Save a local profile for your reference. Your username labels the
         Profile button; these details do not change calculator behavior. There
@@ -230,6 +267,7 @@ export default function ProfileDialog({
             autoComplete="nickname"
             maxLength={60}
             required
+            disabled={showSaved}
             placeholder="Enter your username here..."
             value={draft.username}
             onChange={(event) => update("username", event.target.value)}
@@ -244,6 +282,7 @@ export default function ProfileDialog({
             autoComplete="email"
             required
             maxLength={254}
+            disabled={showSaved}
             placeholder="Enter your email here..."
             value={draft.email}
             onChange={(event) => {
@@ -263,6 +302,7 @@ export default function ProfileDialog({
             id="profile-institution"
             value={institutionChoice}
             required
+            disabled={showSaved}
             onChange={(event) => {
               update("institution", event.target.value);
               if (event.target.value !== "Other") setOtherInstitution("");
@@ -283,6 +323,7 @@ export default function ProfileDialog({
             <input
               id="profile-other-institution"
               maxLength={120}
+              disabled={showSaved}
               placeholder="Enter other institution here..."
               required
               value={otherInstitution}
@@ -299,6 +340,7 @@ export default function ProfileDialog({
           <input
             id="profile-profession"
             maxLength={120}
+            disabled={showSaved}
             placeholder="Enter your profession/course of study..."
             required
             value={draft.professionCourse}
@@ -310,7 +352,8 @@ export default function ProfileDialog({
           <input
             id="profile-level"
             maxLength={80}
-                        required
+            disabled={showSaved}
+            required
             placeholder="Enter your student level here..."
             value={draft.studentLevel}
             onChange={(event) => update("studentLevel", event.target.value)}
@@ -321,8 +364,8 @@ export default function ProfileDialog({
             <input
               type="checkbox"
               checked={shareDetails}
-                          required
-              disabled={!analyticsEnabled}
+              required
+              disabled={!analyticsEnabled || showSaved}
               onChange={(event) => {
                 setShareDetails(event.target.checked);
                 setError(null);
@@ -353,13 +396,17 @@ export default function ProfileDialog({
           </p>
         )}
         <div className="profile-actions">
-          <button className="btn primary" type="submit">
+          <button
+            className="btn primary"
+            type="submit"
+            disabled={!canSave}
+          >
             Save profile
           </button>
           <button
             className="btn danger-outline"
             type="button"
-            disabled={!profile && !storageError}
+            disabled={!profile}
             onClick={clear}
           >
             Clear profile

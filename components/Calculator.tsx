@@ -12,7 +12,7 @@ import { U, r } from "@/lib/units";
 import { formatResultForCopy } from "@/lib/share";
 import { track } from "@/lib/analytics";
 import Gauge from "./Gauge";
-import type { Entry } from "@/lib/store";
+import type { Entry, Theme } from "@/lib/store";
 
 const unitOf = (
   units: Record<string, string>,
@@ -147,7 +147,7 @@ function readDraft(value: unknown): Draft | null {
 
 type Props = {
   f: Formula;
-  theme: "light" | "dark";
+  theme: Theme;
   seed?: Seed | null;
   onResult: (e: Omit<Entry, "id" | "at">) => void;
   onBack: () => void;
@@ -470,9 +470,9 @@ export default function Calculator({
               onClick={getResult}
               disabled={!res || submitted}
               style={{
-                color: theme === "dark" ? "#fff" : "var(--action)",
+                color: theme !== "light" ? "#fff" : "var(--action)",
                 backgroundColor:
-                  theme === "dark" ? "var(--action)" : "var(--glass)",
+                  theme !== "light" ? "var(--action)" : "var(--glass)",
                 opacity: 1,
               }}
             >
