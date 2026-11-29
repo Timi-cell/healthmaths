@@ -13,6 +13,7 @@ type Props = {
   analyticsEnabled: boolean;
   onClose: () => void;
   onComplete: () => void;
+  onInstallTrigger: () => void;
   onSave: (
     profile: LocalProfile,
     shareDetails: boolean,

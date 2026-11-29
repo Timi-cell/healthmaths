@@ -1,5 +1,7 @@
 import { r } from "./units";
 import { cardio, cardioZG, cardioIC, cardioHU } from "./cardio";
+import { anthropometry, anthropometryZG } from "./anthropometry";
+import { pedsLfaZ, pedsMUACScreen, pedsWfaZ } from "./pediatrics/formulas";
 
 export type V = Record<string, number>;
 export type Result =
@@ -2671,13 +2673,20 @@ Object.assign(ZG, cardioZG);
 Object.assign(IC, cardioIC);
 Object.assign(HU, cardioHU);
 
+// Merge the anthropology pack (lib/anthropometry.ts)
+F.push(...anthropometry);
+Object.assign(ZG, anthropometryZG);
+
+// Merge the paediatrics pack (lib/pediatrics/formulas.ts)
+F.push(pedsWfaZ, pedsLfaZ, pedsMUACScreen);
+
 const systemByTopic: Record<string, string> = {
   Haemodynamics: "Cardiovascular",
   Echo: "Cardiovascular",
   ECG: "Cardiovascular",
   "Risk scores": "Cardiovascular",
   Lipids: "Cardiovascular",
-  Paediatrics: "General",
+  Paediatrics: "Paediatrics",
   Rehabilitation: "General",
   Haematology: "General",
   Ophthalmology: "General",

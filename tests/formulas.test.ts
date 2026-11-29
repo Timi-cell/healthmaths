@@ -250,6 +250,163 @@ describe("formula maths", () => {
   });
 });
 
+describe("anthropometry formula maths", () => {
+  it("WHR: waist 90 cm, hip 100 cm", () =>
+    expect(run("whr", { waist: 90, hip: 100 }).val).toBeCloseTo(0.9, 4));
+  it("WHR rejects zero hip", () =>
+    expect(F.find((f) => f.id === "whr")!.f({ waist: 90, hip: 0 })).toHaveProperty(
+      "err",
+    ));
+  it("WHtR: waist 80 cm, height 170 cm", () =>
+    expect(run("whtr", { waist: 80, height: 170 }).val).toBeCloseTo(
+      80 / 170,
+      4,
+    ));
+  it("Ponderal index: 70 kg, 175 cm", () =>
+    expect(run("ponderal-index", { w: 70, h: 175 }).val).toBeCloseTo(
+      70 / (1.75 ** 3),
+      4,
+    ));
+  it("BAI: hip 100 cm, height 170 cm", () => {
+    const result = run("bai", { hip: 100, height: 170 });
+    expect(result.val).toBeCloseTo(100 / (1.7 ** 1.5) - 18, 4);
+  });
+  it("ABSI: waist 90 cm, 70 kg, height 170 cm", () => {
+    const hM = 1.7;
+    const bmi = 70 / (hM * hM);
+    expect(run("absi", { waist: 90, weight: 70, height: 170 }).val).toBeCloseTo(
+      0.9 / (bmi ** (2 / 3) * Math.sqrt(hM)),
+      4,
+    );
+  });
+  it("BRI: waist 90 cm, height 170 cm", () => {
+    const waistM = 0.9;
+    const hM = 1.7;
+    const inner = (waistM * waistM) / (((Math.PI / 2) ** 2) * (hM * hM));
+    expect(run("bri", { waist: 90, height: 170 }).val).toBeCloseTo(
+      364.2 - 365.5 * Math.sqrt(1 - inner),
+      4,
+    );
+  });
+  it("BRI rejects waist too large relative to height", () =>
+    expect(F.find((f) => f.id === "bri")!.f({ waist: 250, height: 50 })).toHaveProperty(
+      "err",
+    ));
+  it("Conicity index: waist 90 cm, 70 kg, height 170 cm", () => {
+    const hM = 1.7;
+    const denom = 200 * Math.sqrt((Math.PI * 70) / (1000 * hM));
+    expect(run("conicity-index", { waist: 90, weight: 70, height: 170 }).val).toBeCloseTo(
+      90 / denom,
+      4,
+    );
+  });
+  it("PBW male 175 cm", () => {
+    const inches = 175 / 2.54 - 60;
+    expect(run("pbw", { h: 175, sex: 0 }).val).toBeCloseTo(50 + 2.3 * inches, 4);
+  });
+  it("PBW female 160 cm", () => {
+    const inches = 160 / 2.54 - 60;
+    expect(run("pbw", { h: 160, sex: 1 }).val).toBeCloseTo(45.5 + 2.3 * inches, 4);
+  });
+  it("Sum of four skinfolds", () =>
+    expect(
+      run("skinfolds-sum", {
+        biceps: 10,
+        triceps: 15,
+        subscapular: 20,
+        suprailiac: 25,
+      }).val,
+    ).toBe(70));
+  it("MAMC: MUAC 28 cm, triceps 10 mm", () =>
+    expect(run("mamc", { muac: 28, triceps: 10 }).val).toBeCloseTo(
+      28 - Math.PI * 1,
+      4,
+    ));
+  it("MAMA: MAMC 25 cm", () =>
+    expect(run("mama", { mamc: 25 }).val).toBeCloseTo(
+      (25 * 25) / (4 * Math.PI),
+      4,
+    ));
+  it("Body density Durnin-Womersley male 25 y, sum4 60 mm", () => {
+    const L = Math.log10(60);
+    expect(run("body-density", { age: 25, sex: 0, sum4: 60 }).val).toBeCloseTo(
+      1.1631 - 0.0632 * L,
+      5,
+      );
+    });
+  it("Body density Durnin-Womersley female 45 y, sum4 80 mm", () => {
+    const L = Math.log10(80);
+    expect(run("body-density", { age: 45, sex: 1, sum4: 80 }).val).toBeCloseTo(
+      1.1333 - 0.0612 * L,
+      5,
+      );
+    });
+  it("Body density rejects age under 18", () =>
+    expect(
+      F.find((f) => f.id === "body-density")!.f({ age: 10, sex: 0, sum4: 60 }),
+    ).toHaveProperty("err"));
+  it("Body fat % Siri: density 1.05 g/mL", () =>
+    expect(run("body-fat-percent", { density: 1.05 }).val).toBeCloseTo(
+      (4.95 / 1.05 - 4.5) * 100,
+      4,
+    ));
+  it("Fat mass: 70 kg at 20% body fat", () =>
+    expect(run("fat-mass", { weight: 70, bodyFat: 20 }).val).toBe(14));
+  it("Fat-free mass: 70 kg weight, 14 kg fat mass", () =>
+    expect(run("fat-free-mass", { weight: 70, fatMass: 14 }).val).toBe(56));
+  it("Fat-free mass rejects fat mass above weight", () =>
+    expect(
+      F.find((f) => f.id === "fat-free-mass")!.f({ weight: 50, fatMass: 60 }),
+    ).toHaveProperty("err"));
+});
+
+describe("paediatrics formula maths", () => {
+  it("Weight-for-age z-score: boys 9.65 kg at 12 months near median", () => {
+    const result = run("peds-wfa-z", { ageMonths: 1, sex: 0, weight: 9.65 });
+    expect(result.val).toBeCloseTo(0, 1);
+  });
+  it("Weight-for-age z-score rejects age above 24 months", () => {
+    const result = F.find((f) => f.id === "peds-wfa-z")!.f({
+      ageMonths: 3,
+      sex: 0,
+      weight: 10,
+    });
+    expect(result).toHaveProperty("err");
+  });
+  it("Length-for-age z-score: boys 75.75 cm at 12 months near median", () => {
+    const result = run("peds-lfa-z", { ageMonths: 1, sex: 0, length: 75.75 });
+    expect(result.val).toBeCloseTo(0, 1);
+  });
+  it("MUAC screening: 110 mm at 12 months is SAM", () => {
+    const result = run("peds-muac-screen", { ageMonths: 1, muac: 110, oedema: 0 });
+    expect(result.val).toBe(2);
+    expect(result.note).toContain("SAM");
+  });
+  it("MUAC screening: 120 mm at 12 months is MAM", () => {
+    const result = run("peds-muac-screen", { ageMonths: 1, muac: 120, oedema: 0 });
+    expect(result.val).toBe(1);
+    expect(result.note).toContain("MAM");
+  });
+  it("MUAC screening: 130 mm at 12 months is normal", () => {
+    const result = run("peds-muac-screen", { ageMonths: 1, muac: 130, oedema: 0 });
+    expect(result.val).toBe(0);
+    expect(result.note).toContain("Normal");
+  });
+  it("MUAC screening: oedema is SAM regardless of MUAC", () => {
+    const result = run("peds-muac-screen", { ageMonths: 1, muac: 130, oedema: 1 });
+    expect(result.val).toBe(2);
+    expect(result.note).toContain("SAM");
+  });
+  it("MUAC screening rejects age outside 6–59 months", () => {
+    const result = F.find((f) => f.id === "peds-muac-screen")!.f({
+      ageMonths: 0.25,
+      muac: 120,
+      oedema: 0,
+    });
+    expect(result).toHaveProperty("err");
+  });
+});
+
 describe("unit conversions (base = value x factor)", () => {
   it("creatinine 88.4 umol/L = 1 mg/dL", () =>
     expect(88.4 * U.cr["µmol/L"]).toBeCloseTo(1, 5));
@@ -271,8 +428,8 @@ describe("unit conversions (base = value x factor)", () => {
 });
 
 describe("registry integrity (catches mistakes when you add formulas)", () => {
-  it("contains the 78 existing formulas and 7 drug-dose additions", () =>
-    expect(F).toHaveLength(85));
+  it("contains the 111 existing formulas plus the 3 paediatrics formulas", () =>
+    expect(F).toHaveLength(114));
   it("includes the intended formula additions", () => {
     expect(F.map((f) => f.id)).toEqual(
       expect.arrayContaining([
@@ -306,6 +463,35 @@ describe("registry integrity (catches mistakes when you add formulas)", () => {
         "dose-loading",
         "dose-maintenance",
         "dose-pediatric-cap",
+        "weight-measure",
+        "height-measure",
+        "waist-circumference",
+        "hip-circumference",
+        "muac-measure",
+        "head-circumference",
+        "calf-circumference",
+        "whr",
+        "whtr",
+        "ponderal-index",
+        "bai",
+        "absi",
+        "bri",
+        "conicity-index",
+        "pbw",
+        "biceps-skinfold",
+        "triceps-skinfold",
+        "subscapular-skinfold",
+        "suprailiac-skinfold",
+        "skinfolds-sum",
+        "mamc",
+        "mama",
+        "body-density",
+        "body-fat-percent",
+        "fat-mass",
+        "fat-free-mass",
+        "peds-wfa-z",
+        "peds-lfa-z",
+        "peds-muac-screen",
       ]),
     );
   });

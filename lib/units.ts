@@ -59,6 +59,10 @@ export const U: Record<string, Record<string, number>> = {
   doseFrequency: { "doses/day": 1 },
   doseRate: { "mcg/kg/min": 1, "mg/kg/hr": 1000 / 60 },
   timeHours: { hr: 1, min: 1 / 60, day: 24 },
+  circ: { cm: 1, m: 100, in: 2.54, ft: 30.48 },
+  mm: { mm: 1, cm: 0.1 },
+  pi: { "kg/m³": 1 },
+  density: { "g/mL": 1 },
 };
 
 export const r = (x: number, d = 1): string =>

@@ -30,6 +30,17 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     action: { label: "Try it out", formulaId: "fl" },
   },
   {
+    id: "2026-11-anthropometry-paediatrics",
+    title: "Anthropometry and paediatric growth",
+    body: [
+      "New adult anthropometry calculators: WHR, WHtR, ponderal index, BAI, ABSI, BRI, conicity index, predicted body weight, four-site skinfold sum, MAMC, MAMA, Durnin–Womersley body density, Siri body-fat %, fat mass and fat-free mass, plus measurement recorders for weight, height, waist, hip, MUAC, head and calf circumference.",
+      "New paediatric calculators: WHO weight-for-age and length-for-age z-scores (0–24 months, LMS method), and WHO MUAC nutritional screening (6–59 months, SAM/MAM/Normal with oedema rule).",
+      "Always verify results against local clinical protocols before making care decisions.",
+    ],
+    date: "Nov 29, 2026",
+    action: { label: "Try it out", formulaId: "whr" },
+  },
+  {
     id: "2026-11-app-update",
     title: "New UI and improved navigation",
     body: [
