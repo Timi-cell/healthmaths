@@ -20,13 +20,22 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     action: { label: "Try it out", formulaId: "dose-weight" },
   },
   {
-  id: "2026-11-paediatric-maintenance-fluids-update",
-  title: "Paediatric maintenance fluids",
-  body: [
-    "The 4-2-1 maintenance fluid calculator has been updated with a defined weight range of 3–60 kg and a maximum calculated routine maintenance rate of 100 mL/hr.",
-    "Neonates and premature infants are excluded. Always assess individual fluid requirements and verify calculations against appropriate clinical guidelines."
-  ],
-  date: "Nov 21, 2026",
-  action: { label: "Try it out", formulaId: "fl" },
-},
+    id: "2026-11-paediatric-maintenance-fluids-update",
+    title: "Paediatric maintenance fluids",
+    body: [
+      "The 4-2-1 maintenance fluid calculator has been updated with a defined weight range of 3–60 kg and a maximum calculated routine maintenance rate of 100 mL/hr.",
+      "Neonates and premature infants are excluded. Always assess individual fluid requirements and verify calculations against appropriate clinical guidelines.",
+    ],
+    date: "Nov 21, 2026",
+    action: { label: "Try it out", formulaId: "fl" },
+  },
+  {
+    id: "2026-11-app-update",
+    title: "New UI and improved navigation",
+    body: [
+      "HealthMaths has been updated with a new user interface, including a new colour scheme, improved navigation, and a new home screen.",
+      "The new interface is designed to improve usability and accessibility, making it easier for users to find the information they need and perform calculations quickly and accurately.",
+    ],
+    date: "Nov 29, 2026",
+  },
 ];

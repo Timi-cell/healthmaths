@@ -132,6 +132,7 @@ export default function App() {
   const [iconAnimation, setIconAnimation] = useState(0);
   const [pendingDeletion, setPendingDeletion] =
     useState<PendingDeletion | null>(null);
+  const [installPromptKey, setInstallPromptKey] = useState(0);
   const search = useRef<HTMLInputElement>(null);
   const calculator = useRef<HTMLDivElement>(null);
   const formulaListScroll = useRef<number | null>(null);
@@ -563,6 +564,10 @@ export default function App() {
     }
     if (enabled && !online) track("offline_mode_entered");
   };
+  const triggerInstallPrompt = () => {
+    setInstallPromptKey((k) => k + 1);
+    track("pwa_install_manual_trigger");
+  };
   const spot = (e: MouseEvent<HTMLButtonElement>) => {
     const c = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - c.left}px`);
@@ -902,7 +907,11 @@ export default function App() {
       )} */}
       <main>
         <div className="left">
-          <InstallPrompt show={formulaOpened} />
+          <InstallPrompt
+            key={installPromptKey}
+            show={formulaOpened}
+            onManualTrigger={triggerInstallPrompt}
+          />
           <div className="tabs" role="tablist" aria-label="Library">
             {TABS.map(([k, icon, l]) => (
               <button
@@ -1090,6 +1099,7 @@ export default function App() {
           setOpen(false);
           setQ("");
         }}
+        onInstallTrigger={triggerInstallPrompt}
         onSave={async (
           nextProfile,
           shareDetails,
