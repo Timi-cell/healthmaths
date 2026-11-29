@@ -243,10 +243,10 @@ export default function InstallPrompt({ show, onManualTrigger }: InstallPromptPr
               {installSuccess ? "Installed" : "Install"}
             </button>
           )}
-          <button className="btn" onClick={dismiss}>
+          <button className="btn ml-2" onClick={dismiss}>
             Not now
           </button>
-          <button className="btn btn--quiet" onClick={acknowledge}>
+          <button className="btn btn--quiet ml-2" onClick={acknowledge}>
             Don't ask again
           </button>
         </div>

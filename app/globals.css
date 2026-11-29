@@ -1191,11 +1191,13 @@ header .ecg {
   text-align: left;
   transition:
     transform 180ms ease,
+    margin-top 180ms ease,
     border-color 180ms ease,
     background 180ms ease;
 }
 .category-toolbar .category-mode:hover {
   transform: translateY(-2px);
+  margin-top: 2px;
   border-color: var(--action);
 }
 .category-mode[aria-selected="true"],
@@ -1489,6 +1491,9 @@ main {
 .btn.get-result-btn:hover:not(:disabled) {
   color: #fff;
   filter: brightness(0.94);
+}
+.ml-2{
+  margin-left: 2px;
 }
 .btn {
   --a: var(--action);

@@ -22,6 +22,7 @@ import SystemSheet from "./SystemSheet";
 import WhatsNewDialog from "./WhatsNewDialog";
 import type { CategoryMode } from "./SystemSheet";
 import { WHATS_NEW } from "@/lib/whats-new";
+import { pickTip } from "@/lib/tips";
 import {
   clearLocalProfile,
   getProfileDataConsent,
@@ -140,6 +141,7 @@ export default function App() {
   const deleteDialog = useRef<HTMLDialogElement>(null);
   const privacyDialog = useRef<HTMLDialogElement>(null);
   const appOpened = useRef(false);
+  const profileTipShown = useRef(false);
   const previousOnline = useRef<boolean | null>(null);
   const themeTransitionTimer = useRef<number | null>(null);
 
@@ -210,6 +212,16 @@ export default function App() {
     }
     setReady(true);
   }, []);
+  useEffect(() => {
+    if (!ready || !introComplete || profileTipShown.current) return;
+    profileTipShown.current = true;
+    const tip = pickTip(!!profile);
+    window.dispatchEvent(
+      new CustomEvent("healthmaths:toast", {
+        detail: { message: tip.text, durationMs: 7000 },
+      }),
+    );
+  }, [ready, introComplete, profile]);
   useEffect(() => {
     const finishIntro = () => setIntroComplete(true);
     if (document.documentElement.dataset.showIntro !== "true") {
@@ -685,7 +697,7 @@ export default function App() {
           <div className="topr">
             <nav className="headernav" aria-label="Primary">
               <a href={BUILDER_URL} target="_blank" rel="noopener noreferrer">
-                Meet The Founder
+                Meet The Founder!
               </a>
               <a href={X_URL} target="_blank" rel="noopener noreferrer">
                 Follow HealthMaths
@@ -1099,7 +1111,6 @@ export default function App() {
           setOpen(false);
           setQ("");
         }}
-        onInstallTrigger={triggerInstallPrompt}
         onSave={async (
           nextProfile,
           shareDetails,
@@ -1155,8 +1166,7 @@ export default function App() {
         <h2 id="analytics-consent-title">Analytics are on by default</h2>
         <p id="analytics-consent-description" className="privacy-lead">
           HealthMaths uses limited usage events to understand which formulas and
-          features are useful. You can turn analytics off now or any time in
-          Privacy choices.
+          features are useful. 
         </p>
         {/* <div className="privacy-choice-card">
           <strong>What is collected</strong>
@@ -1185,7 +1195,7 @@ export default function App() {
         )}
         {analyticsConsent !== null && (
           <p className="privacy-status" role="status">
-            Current choice:{" "}
+            Your current choice:{" "}
             {analyticsConsent ? "Analytics On" : "Analytics Off"}.
           </p>
         )}
@@ -1207,7 +1217,7 @@ export default function App() {
           </button>
         </div>
         <p className="privacy-footnote">
-          You can change this at any time using Privacy Choices in the footer.
+          You can change this at any time using Privacy Choices.
         </p>
       </dialog>
       <NavDrawer

@@ -348,13 +348,13 @@ export default function ProfileDialog({
           />
         </div>
         <div className="row">
-          <label htmlFor="profile-level">Student level</label>
+          <label htmlFor="profile-level">School level, if you're a student</label>
           <input
             id="profile-level"
             maxLength={80}
             disabled={showSaved}
             required
-            placeholder="Enter your student level here..."
+            placeholder="Enter your school level here..."
             value={draft.studentLevel}
             onChange={(event) => update("studentLevel", event.target.value)}
           />
@@ -372,7 +372,7 @@ export default function ProfileDialog({
                 setStatus(null);
               }}
             />
-            <span>Share my profile details with HealthMaths</span>
+            <span>Share my profile with HealthMaths</span>
           </label>
           <p>
             If selected, each save sends your information (except your email) to
