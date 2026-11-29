@@ -31,7 +31,7 @@ import {
   saveLocalProfile,
   type LocalProfile,
 } from "@/lib/profile";
-import { ENDPOINT, flush } from "@/lib/outbox";
+import { failedRecords, registerBackgroundSync, syncFeedback } from "@/lib/outbox";
 import {
   flushAnalytics,
   getAnalyticsConsent,
@@ -335,27 +335,61 @@ export default function App() {
     return () => window.removeEventListener("popstate", openFromAddress);
   }, []);
 
-  // Send queued feedback when connectivity returns.
+  // Send queued feedback when connectivity returns, when the app is reopened or
+  // resumed, and when the service worker reports a background sync. This is the
+  // fallback path for browsers without Background Sync (e.g. iOS Safari).
   useEffect(() => {
+    let failedNotified = false;
     const update = () => setOnline(navigator.onLine);
+    const notifyFailed = async () => {
+      if (failedNotified) return;
+      const failed = await failedRecords();
+      if (failed.length > 0) {
+        failedNotified = true;
+        window.dispatchEvent(
+          new CustomEvent("healthmaths:toast", {
+            detail:
+              "Some feedback couldn't be sent. Open Send feedback to retry or remove it.",
+          }),
+        );
+      }
+    };
     const sync = async () => {
       update();
       if (!navigator.onLine) return;
       void flushAnalytics();
-      const feedbackSent = await flush(ENDPOINT);
-      if (feedbackSent > 0)
+      const result = await syncFeedback();
+      if (result.sent > 0)
         window.dispatchEvent(
           new CustomEvent("healthmaths:toast", {
-            detail: "Your feedback was sent.",
+            detail: "Your feedback has been sent successfully.",
+          }),
+        );
+      if (result.failed > 0) void notifyFailed();
+    };
+    sync();
+    void registerBackgroundSync();
+    addEventListener("online", sync);
+    addEventListener("offline", update);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void sync();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    const sw = navigator.serviceWorker;
+    const onSwMessage = (e: MessageEvent) => {
+      if (e.data && e.data.type === "FEEDBACK_SYNCED" && e.data.sent > 0)
+        window.dispatchEvent(
+          new CustomEvent("healthmaths:toast", {
+            detail: "Your feedback has been sent successfully.",
           }),
         );
     };
-    sync();
-    addEventListener("online", sync);
-    addEventListener("offline", update);
+    sw?.addEventListener("message", onSwMessage);
     return () => {
       removeEventListener("online", sync);
       removeEventListener("offline", update);
+      document.removeEventListener("visibilitychange", onVisible);
+      sw?.removeEventListener("message", onSwMessage);
     };
   }, []);
   useEffect(() => {

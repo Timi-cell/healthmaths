@@ -1,12 +1,29 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ENDPOINT, enqueue, post } from "@/lib/outbox";
+import {
+  failedRecords,
+  removeRecord,
+  retryRecord,
+  submitFeedback,
+  syncFeedback,
+} from "@/lib/outbox";
+import type { FeedbackRecord } from "@/lib/feedback-db";
 import { track } from "@/lib/analytics";
 import { isValidEmail } from "@/lib/email";
 
 // Posts to our own /api/feedback route, which emails you through Resend.
-// If the phone is offline, the message is saved on the device and sent later (see lib/outbox.ts).
+// If the phone is offline (or the server is temporarily unavailable) the message
+// is saved on the device and sent later (see lib/outbox.ts + sw/sw.template.js).
 const TYPES = ["Request a formula", "Report a mistake", "General feedback"];
+
+type Status =
+  | "idle"
+  | "sending"
+  | "sent"
+  | "queued"
+  | "syncing"
+  | "failed"
+  | "storage-error";
 
 export default function FeedbackDialog({
   open,
@@ -21,56 +38,34 @@ export default function FeedbackDialog({
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | null>(null);
   const [trap, setTrap] = useState(""); // honeypot: real users never fill this
-  const [status, setStatus] = useState<
-    "idle" | "sending" | "done" | "queued" | "error"
-  >("idle");
+  const [status, setStatus] = useState<Status>("idle");
+  const [queueReason, setQueueReason] = useState<"offline" | "temporary">(
+    "offline",
+  );
+  const [failed, setFailed] = useState<FeedbackRecord[]>([]);
 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      // Surface any records that permanently failed in the background.
+      void failedRecords().then(setFailed);
+    }
     if (!open && d.open) d.close();
   }, [open]);
 
-  const placeholderMsg = (type: string) => {
-    if (type === "Request a formula") {
-      return "Which formula, and where is it used?";
-    } else if (type === "Report a mistake") {
+  useEffect(() => {
+    if (open) void failedRecords().then(setFailed);
+  }, [open, status]);
+
+  const placeholderMsg = (t: string) => {
+    if (t === "Request a formula") return "Which formula, and where is it used?";
+    if (t === "Report a mistake")
       return "What is the mistake, and where did you see it?";
-    } else {
-      return "Your feedback is valuable. Please share your thoughts.";
-    }
+    return "Your feedback is valuable. Please share your thoughts.";
   };
 
-  // async function submit(e: FormEvent) {
-  //   e.preventDefault();
-  //   if (trap) return; // bot
-  //   if (!ENDPOINT) {
-  //     location.href = `mailto:${EMAIL}?subject=${encodeURIComponent("HealthMaths: " + type)}&body=${encodeURIComponent(msg)}`;
-  //     return;
-  //   }
-  //   const payload = { type, message: msg, email };
-  //   if (!navigator.onLine) {
-  //     enqueue(payload);
-  //     setStatus("queued");
-  //     setMsg("");
-  //     return;
-  //   }
-  //   setStatus("sending");
-  //   try {
-  //     const res = await post(ENDPOINT, payload);
-  //     if (!res.ok) throw new Error("http");
-  //     setStatus("done");
-  //     setMsg("");
-  //   } catch (err) {
-  //     if (err instanceof TypeError) {
-  //       enqueue(payload);
-  //       setStatus("queued");
-  //       setMsg("");
-  //     } // network failure
-  //     else setStatus("error");
-  //   }
-  // }
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (trap) return; // bot
@@ -80,32 +75,45 @@ export default function FeedbackDialog({
       return;
     }
     setEmailError(null);
-    const payload = { type, message: msg, email: normalizedEmail };
-    if (!navigator.onLine) {
-      enqueue(payload);
-      track("feedback_submitted");
-      if (type === "Request a formula") track("formula_suggestion_submitted");
+    setStatus("sending");
+    const outcome = await submitFeedback({
+      type,
+      message: msg,
+      email: normalizedEmail,
+    });
+    if (outcome.kind === "sent") {
+      setStatus("sent");
+      setMsg("");
+    } else if (outcome.kind === "queued") {
+      setQueueReason(outcome.reason);
       setStatus("queued");
       setMsg("");
-      return;
-    }
-    setStatus("sending");
-    try {
-      const res = await post(ENDPOINT, payload);
-      if (!res.ok) throw new Error("http");
-      track("feedback_submitted");
-      if (type === "Request a formula") track("formula_suggestion_submitted");
-      setStatus("done");
-      setMsg("");
-    } catch (err) {
-      if (err instanceof TypeError) {
-        enqueue(payload);
-        setStatus("queued");
-        setMsg("");
-      } // network failure
-      else setStatus("error");
+    } else if (outcome.kind === "failed") {
+      setStatus("failed");
+    } else {
+      setStatus("storage-error");
     }
   }
+
+  async function retry(id: string) {
+    setStatus("syncing");
+    await retryRecord(id);
+    await syncFeedback();
+    setFailed(await failedRecords());
+    setStatus("idle");
+  }
+
+  async function remove(id: string) {
+    await removeRecord(id);
+    setFailed(await failedRecords());
+    setStatus("idle");
+  }
+
+  const close = () => {
+    setStatus("idle");
+    onClose();
+  };
+
   return (
     <dialog
       id="feedback-dialog"
@@ -115,34 +123,102 @@ export default function FeedbackDialog({
         onClose();
       }}
     >
-      {status === "queued" ? (
-        <>
-          <h3>Saved on your phone</h3>
-          <p className="desc">
-            You seem to be offline. Your message will send automatically when
-            you are back online.
-          </p>
-          <button className="btn" onClick={onClose}>
-            Close
-          </button>
-        </>
-      ) : status === "done" ? (
+      {status === "sent" ? (
         <>
           <h3>Thank you!</h3>
           <p className="desc">
-            We got your message. Every feedback/request from you helps to decide
-            what gets built next.
+            Thanks! Your feedback has been sent. Every feedback/request from you
+            helps to decide what gets built next.
           </p>
-          <button className="btn" onClick={onClose}>
+          <button className="btn" onClick={close}>
             Close
+          </button>
+        </>
+      ) : status === "queued" ? (
+        <>
+          <h3>Saved on your device</h3>
+          <p className="desc">
+            {queueReason === "offline"
+              ? "You're offline. Your feedback has been saved and will be sent when you're back online."
+              : "We couldn't send your feedback right now. It's safely saved and will be retried."}
+          </p>
+          <button className="btn" onClick={close}>
+            Close
+          </button>
+        </>
+      ) : status === "syncing" ? (
+        <>
+          <h3>Sending…</h3>
+          <p className="desc">Trying to send your saved feedback.</p>
+          <button className="btn" onClick={close}>
+            Close
+          </button>
+        </>
+      ) : status === "failed" ? (
+        <>
+          <h3>Could not send</h3>
+          <p className="desc">
+            We couldn&apos;t send your feedback and it was not saved. Please try
+            again.
+          </p>
+          <div className="actions">
+            <button className="btn" onClick={() => setStatus("idle")}>
+              Try again
+            </button>
+            <button className="btn" type="button" onClick={close}>
+              Cancel
+            </button>
+          </div>
+        </>
+      ) : status === "storage-error" ? (
+        <>
+          <h3>Could not save feedback</h3>
+          <p className="desc">
+            Your device could not safely save this feedback, so it was not
+            queued. Please check available storage and try again.
+          </p>
+          <div className="actions">
+            <button className="btn" onClick={() => setStatus("idle")}>
+              Try again
+            </button>
+            <button className="btn" type="button" onClick={close}>
+              Cancel
+            </button>
+          </div>
+        </>
+      ) : failed.length > 0 ? (
+        <>
+          <h3>Some feedback needs attention</h3>
+          <p className="desc">
+            These messages could not be sent. Retry, or remove them.
+          </p>
+          <ul className="feedback-failed-list">
+            {failed.map((r) => (
+              <li key={r.id}>
+                <span className="feedback-failed-text">
+                  {r.message.length > 80 ? `${r.message.slice(0, 80)}…` : r.message}
+                </span>
+                <span className="feedback-failed-actions">
+                  <button className="btn" onClick={() => retry(r.id)}>
+                    Retry
+                  </button>
+                  <button className="btn" onClick={() => remove(r.id)}>
+                    Remove
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <button className="btn" onClick={() => setStatus("idle")}>
+            Write new feedback
           </button>
         </>
       ) : (
         <form onSubmit={submit}>
           <h3>Help shape HealthMaths</h3>
           <p className="desc">
-            Can't find a formula? Spotted a mistake? Something else? <br/> Tell us
-            about it. It takes less than a minute.
+            Can&apos;t find a formula? Spotted a mistake? Something else? <br />
+            Tell us about it. It takes less than a minute.
           </p>
           <div className="row">
             <select
@@ -200,9 +276,6 @@ export default function FeedbackDialog({
             value={trap}
             onChange={(e) => setTrap(e.target.value)}
           />
-          {status === "error" && (
-            <p className="err">Could not send. Please try again.</p>
-          )}
           <div className="actions">
             <button
               className="btn"
@@ -219,7 +292,7 @@ export default function FeedbackDialog({
                 "Send"
               )}
             </button>
-            <button className="btn" type="button" onClick={onClose}>
+            <button className="btn" type="button" onClick={close}>
               Cancel
             </button>
           </div>

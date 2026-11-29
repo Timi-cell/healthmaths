@@ -6,6 +6,7 @@ out
 .env.local
 .env.*.local
 public/sw.js
+public/feedback-db.js
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store

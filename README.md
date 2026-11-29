@@ -98,7 +98,7 @@ Key implementation files:
 - History and Used counts are saved in browser `localStorage`; they are not uploaded or backed up. Clearing browser or site data can remove them.
 - In-progress calculator values are kept in the current tab's `sessionStorage` so a reload, including an intentional service-worker update reload, can restore the working calculation. They remain on the device and are cleared when the tab's session ends.
 - Installing the app enables offline use after the app has been loaded. The service worker checks for updates when the app is opened, resumed, or brought back online.
-- Feedback messages may be queued locally while offline and are sent after connectivity returns.
+- Feedback messages are saved in IndexedDB while offline (or on a temporary server failure) and sent after connectivity returns. Where the browser supports it, a Background Sync task (`healthmaths-feedback-sync`) drains the queue even when the app is closed; otherwise the queue is retried when the app is reopened, resumed, or comes back online. A record is removed only after the server acknowledges it, and an idempotency key is sent with every attempt to help prevent duplicates.
 
 IndexedDB is not used as a special iOS persistence safeguard. Safari/WebKit manages IndexedDB as origin storage too, and browser-managed storage can still be evicted. See [MDN’s storage eviction overview](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) and [WebKit’s storage policy](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/).
 

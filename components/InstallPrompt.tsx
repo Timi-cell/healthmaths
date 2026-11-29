@@ -109,7 +109,7 @@ export default function InstallPrompt({ show, onManualTrigger }: InstallPromptPr
       markPermanentlyDismissed();
       window.dispatchEvent(
         new CustomEvent("healthmaths:toast", {
-          detail: { message: "HealthMaths installed!", durationMs: 4000 },
+          detail: { message: "HealthMaths installed! Enjoy OFFLINE access.", durationMs: 4000 },
         }),
       );
     };

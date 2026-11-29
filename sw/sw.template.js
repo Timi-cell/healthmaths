@@ -5,9 +5,17 @@
 // Fetch:   cache-first. Hashed build files never change, so no revalidation is needed.
 // Update:  a new version installs quietly in the background and WAITS. The app shows
 //          "New version ready"; tapping Update sends SKIP_WAITING and the page reloads.
+//
+// Feedback: a Background Sync task drains the shared IndexedDB queue
+// (lib/feedback-db.js, copied to /feedback-db.js by scripts/build-sw.mjs) and
+// POSTs each record to /api/feedback, deleting it only after a server ack.
+importScripts("/feedback-db.js");
 const VERSION = "healthmaths-__VERSION__";
 const CORE = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 const ASSET = /\/_next\/static\/[^"'\\\s)<>]+/g;
+const FEEDBACK_SYNC_TAG = "healthmaths-feedback-sync";
+const FEEDBACK_ENDPOINT = "/api/feedback";
+const FEEDBACK_MAX_RETRIES = 8;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -42,6 +50,139 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("message", (e) => {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
+  if (e.data && e.data.type === "SYNC_FEEDBACK") e.waitUntil(syncFeedback());
+});
+
+// --- Offline feedback synchronisation ------------------------------------
+function feedbackBackoff(retryCount) {
+  const exp = Math.min(
+    5 * 60 * 1000,
+    1000 * Math.pow(2, Math.max(0, retryCount - 1)),
+  );
+  const jittered = exp + Math.random() * 0.2 * exp;
+  return Math.min(5 * 60 * 1000, Math.round(jittered));
+}
+
+function isPermanentStatus(status) {
+  return status >= 400 && status < 500 && status !== 408 && status !== 429;
+}
+
+async function syncFeedback() {
+  const db = self.HealthMathsFeedbackDB;
+  if (!db) return;
+  let records;
+  try {
+    records = await db.getAll();
+  } catch {
+    return;
+  }
+  records = records
+    .filter(
+      (r) =>
+        r &&
+        r.status === "pending" &&
+        typeof r.nextAttemptAt === "number" &&
+        r.nextAttemptAt <= Date.now(),
+    )
+    .sort((a, b) => a.at - b.at);
+
+  let sent = 0;
+  for (const rec of records) {
+    const claimed = {
+      ...rec,
+      status: "syncing",
+      claimedAt: Date.now(),
+      lastAttemptAt: Date.now(),
+    };
+    try {
+      await db.put(claimed);
+    } catch {
+      return;
+    }
+
+    let res;
+    try {
+      res = await fetch(FEEDBACK_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": rec.idempotencyKey,
+        },
+        body: JSON.stringify({
+          type: rec.type,
+          message: rec.message,
+          email: rec.email,
+        }),
+      });
+    } catch {
+      const retryCount = rec.retryCount + 1;
+      try {
+        await db.put({
+          ...claimed,
+          status: "pending",
+          claimedAt: null,
+          retryCount,
+          lastError: "network",
+          nextAttemptAt: Date.now() + feedbackBackoff(retryCount),
+        });
+      } catch {
+        /* keep the claimed copy; it will be reclaimed after the timeout */
+      }
+      return; // still offline
+    }
+
+    if (res.ok) {
+      try {
+        await db.delete(rec.id);
+        sent++;
+      } catch {
+        /* record stays; a later run will retry (server is idempotent-ish) */
+      }
+      continue;
+    }
+
+    if (isPermanentStatus(res.status)) {
+      try {
+        await db.put({
+          ...claimed,
+          status: "failed",
+          claimedAt: null,
+          lastError: "http-" + res.status,
+        });
+      } catch {
+        /* ignore */
+      }
+      continue;
+    }
+
+    const retryCount = rec.retryCount + 1;
+    const exhausted = retryCount >= FEEDBACK_MAX_RETRIES;
+    try {
+      await db.put({
+        ...claimed,
+        status: exhausted ? "failed" : "pending",
+        claimedAt: null,
+        retryCount,
+        lastError: "http-" + res.status,
+        nextAttemptAt: Date.now() + feedbackBackoff(retryCount),
+      });
+    } catch {
+      /* ignore */
+    }
+    return; // server trouble: stop this cycle
+  }
+
+  if (sent > 0) {
+    const clients = await self.clients.matchAll({
+      includeUncontrolled: true,
+      type: "window",
+    });
+    clients.forEach((c) => c.postMessage({ type: "FEEDBACK_SYNCED", sent }));
+  }
+}
+
+self.addEventListener("sync", (e) => {
+  if (e.tag === FEEDBACK_SYNC_TAG) e.waitUntil(syncFeedback());
 });
 
 self.addEventListener("fetch", (e) => {

@@ -6,6 +6,11 @@ const TYPES = ["Request a formula", "Report a mistake", "General feedback"];
 export async function POST(req: Request) {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.FEEDBACK_TO_EMAIL;
+  // The client sends an Idempotency-Key so a retried request can be recognised.
+  // This deployment is stateless (it forwards to Resend) and has no shared
+  // store, so it accepts and echoes the key but cannot *guarantee* deduplication.
+  // See lib/outbox.ts for the client-side duplicate-prevention behaviour.
+  const idempotencyKey = req.headers.get("Idempotency-Key")?.slice(0, 200) ?? null;
   if (!key || !to)
     return Response.json(
       { error: "Feedback email is not configured" },
@@ -52,5 +57,5 @@ export async function POST(req: Request) {
 
   if (!res || !res.ok)
     return Response.json({ error: "Could not send email" }, { status: 502 });
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, idempotencyKey });
 }
