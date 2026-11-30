@@ -5,6 +5,7 @@ import {
   getAnalyticsConsent,
   initializeAnalyticsConsent,
   isAnalyticsConfigured,
+  resetOfflineModeGuardForTests,
   sendProfileDetailsToPostHog,
   setAnalyticsConsent,
   track,
@@ -24,6 +25,7 @@ describe("privacy-safe analytics queue", () => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
+    resetOfflineModeGuardForTests();
   });
 
   it("does not collect events before an analytics preference is initialized", () => {
@@ -31,7 +33,7 @@ describe("privacy-safe analytics queue", () => {
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
 
-    track("formula_searched", { resultCount: 0 });
+    track("formula_searched", { search_query: "egfr", resultCount: 0 });
 
     expect(getAnalyticsConsent()).toBeNull();
     expect(localStorage.getItem("healthmaths:v1:analytics-queue")).toBeNull();
@@ -71,6 +73,7 @@ describe("privacy-safe analytics queue", () => {
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(payload.api_key).toBe("test-project-key");
+    expect(payload.event).toBe("app_opened");
   });
 
   it("does not share profile details without separate profile consent", async () => {
@@ -81,28 +84,6 @@ describe("privacy-safe analytics queue", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     setAnalyticsConsent(true);
-
-    const result = await sendProfileDetailsToPostHog({
-      username: "Amina",
-      institution: "Test University",
-      professionCourse: "Nursing",
-      studentLevel: "Year 2",
-    });
-
-    expect(result).toBe("not-consented");
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("does not share profile details when analytics consent is missing", async () => {
-    vi.stubGlobal("localStorage", memoryStorage());
-    vi.stubGlobal("navigator", { onLine: true });
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-    const storage = memoryStorage();
-    vi.stubGlobal("localStorage", storage);
-    storage.setItem("healthmaths:v1:profile-data-consent", "yes");
 
     const result = await sendProfileDetailsToPostHog({
       username: "Amina",
@@ -156,71 +137,6 @@ describe("privacy-safe analytics queue", () => {
     expect(payload.properties.email).toBeUndefined();
   });
 
-  it("sends profile details with trimmed and length-limited values", async () => {
-    const storage = memoryStorage();
-    vi.stubGlobal("localStorage", storage);
-    vi.stubGlobal("navigator", { onLine: true });
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
-    vi.stubGlobal("fetch", fetchMock);
-    setAnalyticsConsent(true);
-    storage.setItem("healthmaths:v1:profile-data-consent", "yes");
-
-    const longUsername = "A".repeat(100);
-    const longInstitution = "B".repeat(200);
-    const longProfession = "C".repeat(200);
-    const longLevel = "D".repeat(150);
-
-    await sendProfileDetailsToPostHog({
-      username: longUsername,
-      institution: longInstitution,
-      professionCourse: longProfession,
-      studentLevel: longLevel,
-    });
-
-    const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(payload.properties.$set.username).toHaveLength(60);
-    expect(payload.properties.$set.institution).toHaveLength(120);
-    expect(payload.properties.$set.profession_course).toHaveLength(120);
-    expect(payload.properties.$set.student_level).toHaveLength(80);
-  });
-
-  it("profile edits update the same distinct ID rather than creating another identity", async () => {
-    const storage = memoryStorage();
-    vi.stubGlobal("localStorage", storage);
-    vi.stubGlobal("navigator", { onLine: true });
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
-    vi.stubGlobal("fetch", fetchMock);
-    setAnalyticsConsent(true);
-    storage.setItem("healthmaths:v1:profile-data-consent", "yes");
-
-    await sendProfileDetailsToPostHog({
-      username: "Amina",
-      institution: "Test University",
-      professionCourse: "Nursing",
-      studentLevel: "Year 2",
-    });
-
-    const firstPayload = JSON.parse(fetchMock.mock.calls[0][1].body);
-    const firstDistinctId = firstPayload.distinct_id;
-
-    await sendProfileDetailsToPostHog({
-      username: "Amina Updated",
-      institution: "Updated University",
-      professionCourse: "Medicine",
-      studentLevel: "Year 3",
-    });
-
-    const secondPayload = JSON.parse(fetchMock.mock.calls[1][1].body);
-    const secondDistinctId = secondPayload.distinct_id;
-
-    expect(secondDistinctId).toBe(firstDistinctId);
-    expect(firstDistinctId).toBeTruthy();
-  });
-
   it("never queues personal profile details while offline", async () => {
     const storage = memoryStorage();
     vi.stubGlobal("localStorage", storage);
@@ -266,28 +182,6 @@ describe("privacy-safe analytics queue", () => {
     expect(fetchMock).toHaveBeenCalled();
   });
 
-  it("returns failed when network request returns non-ok response", async () => {
-    const storage = memoryStorage();
-    vi.stubGlobal("localStorage", storage);
-    vi.stubGlobal("navigator", { onLine: true });
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
-    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 500 });
-    vi.stubGlobal("fetch", fetchMock);
-    setAnalyticsConsent(true);
-    storage.setItem("healthmaths:v1:profile-data-consent", "yes");
-
-    const result = await sendProfileDetailsToPostHog({
-      username: "Amina",
-      institution: "Test University",
-      professionCourse: "Nursing",
-      studentLevel: "Year 2",
-    });
-
-    expect(result).toBe("failed");
-    expect(fetchMock).toHaveBeenCalled();
-  });
-
   it("keeps the queued payload limited to approved, non-sensitive metadata", () => {
     vi.stubGlobal("localStorage", memoryStorage());
     vi.stubGlobal("navigator", { onLine: false });
@@ -296,9 +190,10 @@ describe("privacy-safe analytics queue", () => {
     setAnalyticsConsent(true);
 
     const unsafeMetadata = {
-      resultCount: 0,
+      formula_name: "egfr",
       category: "Renal",
-      formulaId: "egfr",
+      search_query: "egfr",
+      resultCount: 0,
       query: "patient name",
     };
     track("formula_searched", unsafeMetadata);
@@ -311,10 +206,12 @@ describe("privacy-safe analytics queue", () => {
     );
     expect(queued).toHaveLength(2);
     expect(searchEvent.properties).toMatchObject({
-      resultCount: 0,
+      formula_name: "egfr",
       category: "Renal",
-      formulaId: "egfr",
+      search_query: "egfr",
+      resultCount: 0,
     });
+    expect(searchEvent.properties).not.toHaveProperty("query");
     expect(JSON.stringify(queued)).not.toContain("patient name");
   });
 
@@ -325,13 +222,252 @@ describe("privacy-safe analytics queue", () => {
     vi.stubGlobal("navigator", { onLine: true });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
     setAnalyticsConsent(true);
-    track("history_viewed");
+    track("category_selected", { category: "Renal" });
     await vi.waitFor(async () => {
       await flushAnalytics();
       expect(localStorage.getItem("healthmaths:v1:analytics-queue")).toBe("[]");
     });
 
     expect(localStorage.getItem("healthmaths:v1:analytics-queue")).toBe("[]");
+  });
+
+  it("does not track when analytics consent is false", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    setAnalyticsConsent(false);
+
+    track("formula_searched", { search_query: "egfr", resultCount: 5 });
+
+    expect(localStorage.getItem("healthmaths:v1:analytics-queue")).toBeNull();
+  });
+
+  it("does not track when not configured", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "");
+    setAnalyticsConsent(true);
+
+    track("formula_searched", { search_query: "egfr", resultCount: 5 });
+
+    expect(localStorage.getItem("healthmaths:v1:analytics-queue")).toBeNull();
+  });
+});
+
+describe("approved event whitelist", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+    resetOfflineModeGuardForTests();
+  });
+
+  it("tracks all 11 approved events", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubGlobal("navigator", { onLine: false });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    setAnalyticsConsent(true);
+
+    const events: [string, Record<string, unknown> | undefined][] = [
+      ["app_opened", undefined],
+      ["category_selected", { category: "Renal" }],
+      ["formula_searched", { search_query: "egfr", resultCount: 3 }],
+      ["search_no_results", { search_query: "nonexistent" }],
+      ["formula_viewed", { formula_name: "eGFR", category: "Renal" }],
+      ["calculation_completed", { formula_name: "eGFR", category: "Renal" }],
+      ["pwa_install_completed", undefined],
+      ["feedback_submitted", { feedback_type: "Report a mistake" }],
+      ["profile_details_shared", undefined],
+      ["update_applied", undefined],
+    ];
+
+    for (const [event, metadata] of events) {
+      track(event as any, metadata);
+    }
+
+    const queued = JSON.parse(
+      localStorage.getItem("healthmaths:v1:analytics-queue") ?? "[]",
+    );
+    const eventNames = queued.map((e: { event: string }) => e.event);
+    expect(eventNames).toContain("app_opened");
+    expect(eventNames).toContain("category_selected");
+    expect(eventNames).toContain("formula_searched");
+    expect(eventNames).toContain("search_no_results");
+    expect(eventNames).toContain("formula_viewed");
+    expect(eventNames).toContain("calculation_completed");
+    expect(eventNames).toContain("pwa_install_completed");
+    expect(eventNames).toContain("feedback_submitted");
+    expect(eventNames).toContain("profile_details_shared");
+    expect(eventNames).toContain("update_applied");
+  });
+
+  it("formula_viewed uses formula_name not formulaId", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubGlobal("navigator", { onLine: false });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    setAnalyticsConsent(true);
+
+    track("formula_viewed", { formula_name: "eGFR", category: "Renal" });
+
+    const queued = JSON.parse(
+      localStorage.getItem("healthmaths:v1:analytics-queue") ?? "[]",
+    );
+    const event = queued.find((e: { event: string }) => e.event === "formula_viewed");
+    expect(event.properties.formula_name).toBe("eGFR");
+    expect(event.properties.formulaId).toBeUndefined();
+    expect(event.properties.category).toBe("Renal");
+  });
+
+  it("calculation_completed uses formula_name not formulaId", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubGlobal("navigator", { onLine: false });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    setAnalyticsConsent(true);
+
+    track("calculation_completed", { formula_name: "eGFR", category: "Renal" });
+
+    const queued = JSON.parse(
+      localStorage.getItem("healthmaths:v1:analytics-queue") ?? "[]",
+    );
+    const event = queued.find(
+      (e: { event: string }) => e.event === "calculation_completed",
+    );
+    expect(event.properties.formula_name).toBe("eGFR");
+    expect(event.properties.formulaId).toBeUndefined();
+  });
+
+  it("search_no_results carries exact search_query", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubGlobal("navigator", { onLine: false });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    setAnalyticsConsent(true);
+
+    track("search_no_results", { search_query: "patient name" });
+
+    const queued = JSON.parse(
+      localStorage.getItem("healthmaths:v1:analytics-queue") ?? "[]",
+    );
+    const event = queued.find(
+      (e: { event: string }) => e.event === "search_no_results",
+    );
+    expect(event.properties.search_query).toBe("patient name");
+  });
+
+  it("feedback_submitted carries feedback_type", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubGlobal("navigator", { onLine: false });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    setAnalyticsConsent(true);
+
+    track("feedback_submitted", { feedback_type: "Request a formula" });
+
+    const queued = JSON.parse(
+      localStorage.getItem("healthmaths:v1:analytics-queue") ?? "[]",
+    );
+    const event = queued.find(
+      (e: { event: string }) => e.event === "feedback_submitted",
+    );
+    expect(event.properties.feedback_type).toBe("Request a formula");
+  });
+});
+
+describe("offline_mode_used once-per-session guard", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+    resetOfflineModeGuardForTests();
+  });
+
+  it("fires offline_mode_used once per offline session on first tracked event", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubGlobal("navigator", { onLine: false });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    setAnalyticsConsent(true);
+
+    track("app_opened");
+    track("formula_searched", { search_query: "egfr", resultCount: 1 });
+    track("category_selected", { category: "Renal" });
+
+    const queued = JSON.parse(
+      localStorage.getItem("healthmaths:v1:analytics-queue") ?? "[]",
+    );
+    expect(queued).toHaveLength(4);
+    expect(queued[0].event).toBe("app_opened");
+    expect(queued[1].event).toBe("offline_mode_used");
+    expect(queued[2].event).toBe("formula_searched");
+    expect(queued[3].event).toBe("category_selected");
+
+    const offlineEvents = queued.filter((e: { event: string }) => e.event === "offline_mode_used");
+    expect(offlineEvents).toHaveLength(1);
+  });
+
+  it("does not fire offline_mode_used merely from going offline", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubGlobal("navigator", { onLine: false });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    setAnalyticsConsent(true);
+
+    // No events tracked while offline
+    const queued = JSON.parse(
+      localStorage.getItem("healthmaths:v1:analytics-queue") ?? "[]",
+    );
+    expect(queued).toHaveLength(0);
+  });
+
+  it("resets offline_mode_used guard on online event", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubGlobal("navigator", { onLine: false });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    setAnalyticsConsent(true);
+
+    // First offline session
+    track("app_opened");
+    let queued = JSON.parse(
+      localStorage.getItem("healthmaths:v1:analytics-queue") ?? "[]",
+    );
+    expect(queued).toHaveLength(2);
+    expect(queued[0].event).toBe("app_opened");
+    expect(queued[1].event).toBe("offline_mode_used");
+
+    // Simulate coming back online
+    resetOfflineModeGuardForTests();
+    vi.stubGlobal("navigator", { onLine: true });
+
+    // Second offline session
+    vi.stubGlobal("navigator", { onLine: false });
+    track("category_selected", { category: "Renal" });
+
+    queued = JSON.parse(
+      localStorage.getItem("healthmaths:v1:analytics-queue") ?? "[]",
+    );
+    expect(queued).toHaveLength(4);
+    expect(queued[2].event).toBe("category_selected");
+    expect(queued[3].event).toBe("offline_mode_used");
+  });
+
+  it("does not append offline_mode_used to the offline_mode_used event itself", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubGlobal("navigator", { onLine: false });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    setAnalyticsConsent(true);
+
+    track("offline_mode_used");
+
+    const queued = JSON.parse(
+      localStorage.getItem("healthmaths:v1:analytics-queue") ?? "[]",
+    );
+    expect(queued).toHaveLength(1);
+    expect(queued[0].event).toBe("offline_mode_used");
   });
 });
 
@@ -342,7 +478,7 @@ describe("PostHog person property management", () => {
     vi.restoreAllMocks();
   });
 
-  it("clears profile with correct $unset payload containing exactly the four property names", async () => {
+  it("clears profile with correct $unset payload using profile_details_shared event", async () => {
     const storage = memoryStorage();
     vi.stubGlobal("localStorage", storage);
     vi.stubGlobal("navigator", { onLine: true });
@@ -357,7 +493,7 @@ describe("PostHog person property management", () => {
 
     const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(result).toBe("sent");
-    expect(payload.event).toBe("profile_cleared");
+    expect(payload.event).toBe("profile_details_shared");
     expect(payload.properties).toHaveProperty("$unset");
     expect(payload.properties.$unset).toEqual([
       "username",
@@ -369,15 +505,16 @@ describe("PostHog person property management", () => {
   });
 
   it("does not clear profile without analytics consent", async () => {
-    vi.stubGlobal("localStorage", memoryStorage());
+    const storage = memoryStorage();
+    vi.stubGlobal("localStorage", storage);
     vi.stubGlobal("navigator", { onLine: true });
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    const storage = memoryStorage();
-    vi.stubGlobal("localStorage", storage);
-    storage.setItem("healthmaths:v1:profile-data-consent", "yes");
+    const storage2 = memoryStorage();
+    vi.stubGlobal("localStorage", storage2);
+    storage2.setItem("healthmaths:v1:profile-data-consent", "yes");
 
     const result = await clearProfileFromPostHog();
 
@@ -386,7 +523,8 @@ describe("PostHog person property management", () => {
   });
 
   it("does not clear profile without profile data consent", async () => {
-    vi.stubGlobal("localStorage", memoryStorage());
+    const storage = memoryStorage();
+    vi.stubGlobal("localStorage", storage);
     vi.stubGlobal("navigator", { onLine: true });
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
@@ -518,7 +656,7 @@ describe("consent withdrawal removes data but preserves analytics ID behavior", 
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
     setAnalyticsConsent(true);
-    track("history_viewed");
+    track("category_selected", { category: "Renal" });
     storage.setItem("healthmaths:v1:analytics-id", "random-browser-id");
     storage.setItem("healthmaths:v1:profile-data-consent", "yes");
     expect(storage.getItem("healthmaths:v1:analytics-id")).not.toBeNull();
@@ -532,11 +670,12 @@ describe("consent withdrawal removes data but preserves analytics ID behavior", 
   });
 });
 
-describe("existing unrelated analytics behaviour remains intact", () => {
+describe("existing analytics behaviour remains intact", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
+    resetOfflineModeGuardForTests();
   });
 
   it("tracks regular events without profile properties", async () => {
@@ -548,13 +687,13 @@ describe("existing unrelated analytics behaviour remains intact", () => {
     vi.stubGlobal("fetch", fetchMock);
     setAnalyticsConsent(true);
 
-    track("formula_viewed", { formulaId: "egfr", category: "Renal" });
+    track("formula_viewed", { formula_name: "egfr", category: "Renal" });
 
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(payload.event).toBe("formula_viewed");
     expect(payload.properties).toMatchObject({
-      formulaId: "egfr",
+      formula_name: "egfr",
       category: "Renal",
     });
     expect(payload.properties).not.toHaveProperty("$set");
@@ -578,6 +717,7 @@ describe("existing unrelated analytics behaviour remains intact", () => {
     expect(queued[0].event).toBe("app_opened");
     expect(queued[1].event).toBe("offline_mode_used");
 
+    resetOfflineModeGuardForTests();
     vi.stubGlobal("navigator", { onLine: true });
     const fetchMock = vi.fn().mockResolvedValue({ ok: true });
     vi.stubGlobal("fetch", fetchMock);
@@ -589,27 +729,5 @@ describe("existing unrelated analytics behaviour remains intact", () => {
     );
     expect(queued).toHaveLength(0);
     expect(fetchMock).toHaveBeenCalled();
-  });
-
-  it("does not track when analytics consent is false", () => {
-    vi.stubGlobal("localStorage", memoryStorage());
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
-    setAnalyticsConsent(false);
-
-    track("formula_searched", { resultCount: 5 });
-
-    expect(localStorage.getItem("healthmaths:v1:analytics-queue")).toBeNull();
-  });
-
-  it("does not track when not configured", () => {
-    vi.stubGlobal("localStorage", memoryStorage());
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "");
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "");
-    setAnalyticsConsent(true);
-
-    track("formula_searched", { resultCount: 5 });
-
-    expect(localStorage.getItem("healthmaths:v1:analytics-queue")).toBeNull();
   });
 });

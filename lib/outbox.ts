@@ -163,9 +163,7 @@ export async function submitFeedback(
     try {
       const res = await post(ENDPOINT, record);
       if (res.ok) {
-        track("feedback_submitted");
-        if (input.type === "Request a formula")
-          track("formula_suggestion_submitted");
+        track("feedback_submitted", { feedback_type: input.type });
         return { kind: "sent" };
       }
       if (isPermanentStatus(res.status))

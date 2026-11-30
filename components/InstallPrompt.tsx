@@ -101,7 +101,7 @@ export default function InstallPrompt({ show, onManualTrigger }: InstallPromptPr
       setEvt(e as BeforeInstallPromptEvent);
     };
     const onInstalled = () => {
-      track("pwa_installed");
+      track("pwa_install_completed");
       setInstalled(true);
       setPermanentlyDismissed(true);
       setInstallSuccess(true);
@@ -156,7 +156,6 @@ export default function InstallPrompt({ show, onManualTrigger }: InstallPromptPr
 
   useEffect(() => {
     if (shouldShow && !promptReported) {
-      track("pwa_install_prompt_shown");
       setPromptReported(true);
     }
     if (!shouldShow) setPromptReported(false);
@@ -183,13 +182,7 @@ export default function InstallPrompt({ show, onManualTrigger }: InstallPromptPr
     try {
       await evt.prompt();
       const choice = await evt.userChoice;
-      if (choice.outcome === "accepted") {
-        track("pwa_install_accepted");
-      } else {
-        track("pwa_install_dismissed");
-      }
     } catch {
-      track("pwa_install_error");
     } finally {
       setEvt(null);
     }

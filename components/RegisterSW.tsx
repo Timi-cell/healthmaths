@@ -97,7 +97,6 @@ export default function RegisterSW() {
         const showWaitingUpdate = (worker: ServiceWorker) => {
           setWaiting(worker);
           if (!reportedWaiting) {
-            track("update_available");
             reportedWaiting = true;
           }
         };

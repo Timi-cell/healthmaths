@@ -7,31 +7,18 @@ export type AnalyticsEvent =
   | "formula_searched"
   | "search_no_results"
   | "formula_viewed"
-  | "calculation_started"
   | "calculation_completed"
-  | "interpretation_viewed"
-  | "history_viewed"
-  | "online_mode_entered"
-  | "profile_opened"
-  | "profile_saved"
-  | "profile_details_shared"
-  | "feedback_submitted"
-  | "formula_suggestion_submitted"
-  | "pwa_install_prompt_shown"
-  | "pwa_install_accepted"
-  | "pwa_install_dismissed"
-  | "pwa_install_error"
-  | "pwa_install_manual_trigger"
-  | "pwa_installed"
-  | "offline_mode_entered"
+  | "pwa_install_completed"
   | "offline_mode_used"
-  | "update_available"
-  | "update_applied"
-  | "theme_changed";
+  | "feedback_submitted"
+  | "profile_details_shared"
+  | "update_applied";
 
 export type AnalyticsMetadata = {
-  formulaId?: string;
+  formula_name?: string;
   category?: string;
+  search_query?: string;
+  feedback_type?: string;
   resultCount?: number;
   theme?: Theme;
 };
@@ -60,6 +47,21 @@ const QUEUE_KEY = "healthmaths:v1:analytics-queue";
 const MAX_QUEUE = 100;
 const MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 let flushing = false;
+
+let offlineSessionStarted = false;
+let onlineListenerAttached = false;
+
+function attachOnlineResetListener() {
+  if (onlineListenerAttached || typeof window === "undefined") return;
+  onlineListenerAttached = true;
+  window.addEventListener("online", () => {
+    offlineSessionStarted = false;
+  });
+}
+
+export function resetOfflineModeGuardForTests() {
+  offlineSessionStarted = false;
+}
 
 export function isAnalyticsConfigured() {
   return Boolean(
@@ -229,7 +231,7 @@ export async function clearProfileFromPostHog(): Promise<
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         api_key: projectToken(),
-        event: "profile_cleared",
+        event: "profile_details_shared",
         distinct_id: distinctId(),
         properties,
         timestamp: new Date().toISOString(),
@@ -247,10 +249,14 @@ function makeEvent(
   metadata: AnalyticsMetadata,
 ): QueuedEvent {
   const safeMetadata: AnalyticsMetadata = {};
-  if (typeof metadata.formulaId === "string")
-    safeMetadata.formulaId = metadata.formulaId;
+  if (typeof metadata.formula_name === "string")
+    safeMetadata.formula_name = metadata.formula_name;
   if (typeof metadata.category === "string")
     safeMetadata.category = metadata.category;
+  if (typeof metadata.search_query === "string")
+    safeMetadata.search_query = metadata.search_query;
+  if (typeof metadata.feedback_type === "string")
+    safeMetadata.feedback_type = metadata.feedback_type;
   if (
     typeof metadata.resultCount === "number" &&
     Number.isFinite(metadata.resultCount)
@@ -285,13 +291,17 @@ export function track(
   metadata: AnalyticsMetadata = {},
 ) {
   if (getAnalyticsConsent() !== true || !isAnalyticsConfigured()) return;
-  const events = [makeEvent(event, metadata)];
-  if (
-    !events[0].properties.online &&
-    event !== "offline_mode_used" &&
-    event !== "offline_mode_entered"
-  )
+  attachOnlineResetListener();
+
+  const isOffline =
+    typeof navigator === "undefined" || navigator.onLine === false;
+  const events: QueuedEvent[] = [makeEvent(event, metadata)];
+
+  if (isOffline && !offlineSessionStarted && event !== "offline_mode_used") {
+    offlineSessionStarted = true;
     events.push(makeEvent("offline_mode_used", metadata));
+  }
+
   events.forEach(enqueue);
   void flushAnalytics();
 }

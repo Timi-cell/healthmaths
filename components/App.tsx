@@ -40,7 +40,9 @@ import {
   sendProfileDetailsToPostHog,
   setAnalyticsConsent,
   track,
+  type AnalyticsMetadata,
 } from "@/lib/analytics";
+import { SearchTracker } from "@/lib/search-tracking";
 import {
   KEYS,
   addEntry,
@@ -315,7 +317,7 @@ export default function App() {
       if (formula) {
         markFormulaOpened();
         track("formula_viewed", {
-          formulaId: formula.id,
+          formula_name: formula.n,
           category: formula.systems?.[0] ?? formula.s,
         });
         setCur(formula);
@@ -392,22 +394,37 @@ export default function App() {
       sw?.removeEventListener("message", onSwMessage);
     };
   }, []);
+  const searchTracker = useMemo(
+    () =>
+      new SearchTracker(
+        {
+          onSearch: (query: string, resultCount: number) => {
+            const metadata: AnalyticsMetadata = {
+              search_query: query,
+              resultCount,
+            };
+            if (category !== "All") metadata.category = category;
+            track("formula_searched", metadata);
+            if (resultCount === 0) track("search_no_results", { search_query: query });
+          },
+          onNoResults: (query: string) => {
+            track("search_no_results", { search_query: query });
+          },
+        },
+        5000,
+      ),
+    [category],
+  );
+
   useEffect(() => {
-    if (!q.trim()) return;
-    const timeout = window.setTimeout(() => {
-      const metadata = {
-        resultCount: shown.length,
-        ...(category !== "All" ? { category } : {}),
-      };
-      track("formula_searched", metadata);
-      if (shown.length === 0) track("search_no_results", metadata);
-    }, 500);
-    return () => window.clearTimeout(timeout);
-  }, [q, shown, category]);
+    if (!q.trim()) {
+      searchTracker.cancel();
+      return;
+    }
+    searchTracker.track(q, shown.length);
+    return () => searchTracker.cancel();
+  }, [q, shown, searchTracker]);
   useEffect(() => {
-    if (previousOnline.current === false && online)
-      track("online_mode_entered");
-    if (!online) track("offline_mode_entered");
     previousOnline.current = online;
   }, [online]);
 
@@ -478,7 +495,7 @@ export default function App() {
       document.scrollingElement?.scrollTop ?? window.scrollY;
     markFormulaOpened();
     track("formula_viewed", {
-      formulaId: f.id,
+      formula_name: f.n,
       category: f.systems?.[0] ?? f.s,
     });
     setCur(f);
@@ -494,7 +511,7 @@ export default function App() {
       document.scrollingElement?.scrollTop ?? window.scrollY;
     markFormulaOpened();
     track("formula_viewed", {
-      formulaId: f.id,
+      formula_name: f.n,
       category: f.systems?.[0] ?? f.s,
     });
     setCur(f);
@@ -504,7 +521,6 @@ export default function App() {
     revealCalculator();
   };
   const goTab = (t: Tab) => {
-    if (t === "history") track("history_viewed");
     setTab(t);
     setOpen(false);
     setAnimatedTab(t === "whatsNew" ? null : t);
@@ -558,7 +574,6 @@ export default function App() {
   };
   const selectTheme = (next: Theme) => {
     if (next === theme) return;
-    track("theme_changed", { theme: next });
     const root = document.documentElement;
     const applyTheme = () => {
       setTheme(next);
@@ -608,11 +623,9 @@ export default function App() {
       track("app_opened");
       appOpened.current = true;
     }
-    if (enabled && !online) track("offline_mode_entered");
   };
   const triggerInstallPrompt = () => {
     setInstallPromptKey((k) => k + 1);
-    track("pwa_install_manual_trigger");
   };
   const spot = (e: MouseEvent<HTMLButtonElement>) => {
     const c = e.currentTarget.getBoundingClientRect();
@@ -761,7 +774,6 @@ export default function App() {
                 className="profile-trigger"
                 type="button"
                 onClick={() => {
-                  track("profile_opened");
                   setProfileOpen(true);
                 }}
                 aria-label={
@@ -1154,7 +1166,6 @@ export default function App() {
           setProfile(nextProfile);
           setShareProfileData(shareDetails);
           setProfileStorageError(null);
-          track("profile_saved");
           return shareDetails
             ? sendProfileDetailsToPostHog(nextProfile)
             : "not-consented";

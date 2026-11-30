@@ -280,7 +280,7 @@ export default function Calculator({
       onResult({ fid: f.id, n: f.n, t: text, vals, units });
       if (calculationStarted.current)
         track("calculation_completed", {
-          formulaId: f.id,
+          formula_name: f.n,
           category: f.systems?.[0] ?? f.s,
         });
     }, 1500);
@@ -297,10 +297,6 @@ export default function Calculator({
   };
   const updateValue = (id: string, value: string) => {
     if (value && !calculationStarted.current) {
-      track("calculation_started", {
-        formulaId: f.id,
-        category: f.systems?.[0] ?? f.s,
-      });
       calculationStarted.current = true;
     }
     interpretationTracked.current = false;
@@ -319,10 +315,6 @@ export default function Calculator({
       interpretationTracked.current
     )
       return;
-    track("interpretation_viewed", {
-      formulaId: f.id,
-      category: f.systems?.[0] ?? f.s,
-    });
     interpretationTracked.current = true;
   }, [f.id, f.s, f.systems, res, selectionOnly, submitted]);
   const getResult = () => {
@@ -330,7 +322,7 @@ export default function Calculator({
     onResult({ fid: f.id, n: f.n, t: text, vals, units });
     if (calculationStarted.current)
       track("calculation_completed", {
-        formulaId: f.id,
+        formula_name: f.n,
         category: f.systems?.[0] ?? f.s,
       });
     setSubmitted(true);
