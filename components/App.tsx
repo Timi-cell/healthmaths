@@ -399,13 +399,14 @@ export default function App() {
       new SearchTracker(
         {
           onSearch: (query: string, resultCount: number) => {
-            const metadata: AnalyticsMetadata = {
-              search_query: query,
-              resultCount,
-            };
-            if (category !== "All") metadata.category = category;
-            track("formula_searched", metadata);
-            if (resultCount === 0) track("search_no_results", { search_query: query });
+            if (resultCount > 0) {
+              const metadata: AnalyticsMetadata = {
+                search_query: query,
+                resultCount,
+              };
+              if (category !== "All") metadata.category = category;
+              track("formula_searched", metadata);
+            }
           },
           onNoResults: (query: string) => {
             track("search_no_results", { search_query: query });

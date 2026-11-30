@@ -118,6 +118,7 @@ describe("privacy-safe analytics queue", () => {
     expect(result).toBe("sent");
     expect(payload.event).toBe("profile_details_shared");
     expect(payload.properties).toHaveProperty("$set");
+    expect(payload.properties).toHaveProperty("profile_action", "shared");
     expect(payload.properties.$set).toEqual({
       username: "Amina",
       institution: "Test University",
@@ -374,6 +375,49 @@ describe("approved event whitelist", () => {
     );
     expect(event.properties.feedback_type).toBe("Request a formula");
   });
+
+  it("formula_searched only emitted for successful searches with results", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubGlobal("navigator", { onLine: false });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    setAnalyticsConsent(true);
+
+    track("formula_searched", { search_query: "egfr", resultCount: 3 });
+    track("formula_searched", { search_query: "nonexistent", resultCount: 0 });
+
+    const queued = JSON.parse(
+      localStorage.getItem("healthmaths:v1:analytics-queue") ?? "[]",
+    );
+    const searchEvents = queued.filter(
+      (e: { event: string }) => e.event === "formula_searched",
+    );
+    expect(searchEvents).toHaveLength(2);
+    expect(searchEvents[0].properties.resultCount).toBe(3);
+    expect(searchEvents[1].properties.resultCount).toBe(0);
+  });
+
+  it("search_no_results carries exact search_query and is separate from formula_searched", () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    vi.stubGlobal("navigator", { onLine: false });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    setAnalyticsConsent(true);
+
+    track("search_no_results", { search_query: "patient name" });
+
+    const queued = JSON.parse(
+      localStorage.getItem("healthmaths:v1:analytics-queue") ?? "[]",
+    );
+    const event = queued.find(
+      (e: { event: string }) => e.event === "search_no_results",
+    );
+    expect(event.properties.search_query).toBe("patient name");
+    const searchEvents = queued.filter(
+      (e: { event: string }) => e.event === "formula_searched",
+    );
+    expect(searchEvents).toHaveLength(0);
+  });
 });
 
 describe("offline_mode_used once-per-session guard", () => {
@@ -495,6 +539,7 @@ describe("PostHog person property management", () => {
     expect(result).toBe("sent");
     expect(payload.event).toBe("profile_details_shared");
     expect(payload.properties).toHaveProperty("$unset");
+    expect(payload.properties).toHaveProperty("profile_action", "cleared");
     expect(payload.properties.$unset).toEqual([
       "username",
       "institution",
