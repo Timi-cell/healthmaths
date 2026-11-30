@@ -159,6 +159,13 @@ export function setAnalyticsConsent(enabled: boolean) {
   return true;
 }
 
+const PROFILE_PROPERTIES = [
+  "username",
+  "institution",
+  "profession_course",
+  "student_level",
+] as const;
+
 export async function sendProfileDetailsToPostHog(
   profile: ProfileDetails,
 ): Promise<"sent" | "offline" | "not-consented" | "not-configured" | "failed"> {
@@ -168,11 +175,14 @@ export async function sendProfileDetailsToPostHog(
   if (typeof navigator === "undefined" || navigator.onLine === false)
     return "offline";
 
-  const properties = {
+  const profileProperties = {
     username: profile.username.trim().slice(0, 60),
     institution: profile.institution.trim().slice(0, 120),
     profession_course: profile.professionCourse.trim().slice(0, 120),
     student_level: profile.studentLevel.trim().slice(0, 80),
+  };
+  const properties = {
+    $set: profileProperties,
     app_version: process.env.NEXT_PUBLIC_APP_VERSION ?? "1.0.0",
     device_type: deviceType(),
     online: true,
@@ -185,6 +195,41 @@ export async function sendProfileDetailsToPostHog(
       body: JSON.stringify({
         api_key: projectToken(),
         event: "profile_details_shared",
+        distinct_id: distinctId(),
+        properties,
+        timestamp: new Date().toISOString(),
+      }),
+      keepalive: true,
+    });
+    return response.ok ? "sent" : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
+export async function clearProfileFromPostHog(): Promise<
+  "sent" | "offline" | "not-consented" | "not-configured" | "failed"
+> {
+  if (!isAnalyticsConfigured()) return "not-configured";
+  if (getAnalyticsConsent() !== true || !getProfileDataConsent())
+    return "not-consented";
+  if (typeof navigator === "undefined" || navigator.onLine === false)
+    return "offline";
+
+  const properties = {
+    $unset: PROFILE_PROPERTIES,
+    app_version: process.env.NEXT_PUBLIC_APP_VERSION ?? "1.0.0",
+    device_type: deviceType(),
+    online: true,
+    $insert_id: newId(),
+  };
+  try {
+    const response = await fetch(endpoint(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        api_key: projectToken(),
+        event: "profile_cleared",
         distinct_id: distinctId(),
         properties,
         timestamp: new Date().toISOString(),
