@@ -207,7 +207,7 @@ export default function InstallPrompt({ show, onManualTrigger }: InstallPromptPr
             ? "It opens like an app, works offline, and stores recent calculations on this device."
             : "Tap the Share button in Safari, then “Add to Home Screen”. Your recent calculations stay on this device."}
         </p>
-        {isIosDevice && (
+        {/* {isIosDevice && (
           <div className="install__ios-guide" aria-hidden="true">
             <svg
               viewBox="0 0 24 24"
@@ -225,7 +225,7 @@ export default function InstallPrompt({ show, onManualTrigger }: InstallPromptPr
             </svg>
             <span>Share → Add to Home Screen</span>
           </div>
-        )}
+        )} */}
         <div className="install__actions">
           {evt && (
             <button
