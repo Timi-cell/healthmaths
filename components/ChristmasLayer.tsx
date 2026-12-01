@@ -54,28 +54,11 @@ export default function ChristmasLayer() {
     };
   }, []);
 
-  const flakes = useMemo(() => makeFlakes(16), []);
+  // Snowfall disabled as a reversible performance experiment.
+  // The Santa hat (via data-season="christmas") remains active.
   if (!active) return null;
 
   return (
-    <div className="xmas-layer" aria-hidden="true">
-      {flakes.map((f) => (
-        <span
-          key={f.id}
-          className={`xmas-flake${f.crystal ? " xmas-flake--crystal" : ""}`}
-          style={
-            {
-              left: `${f.left}vw`,
-              width: `${f.size}px`,
-              height: `${f.size}px`,
-              opacity: f.opacity,
-              animationDuration: `${f.duration}s`,
-              animationDelay: `${f.delay}s`,
-              "--xmas-drift": `${f.drift}px`,
-            } as CSSProperties
-          }
-        />
-      ))}
-    </div>
+    <div className="xmas-layer" aria-hidden="true" />
   );
 }

@@ -1,5 +1,5 @@
 "use client";
-import { useScrollAnimation } from "@/lib/useScrollAnimation";
+import { usePooledScrollAnimation } from "@/lib/useScrollAnimation";
 import type { HTMLAttributes, ReactNode } from "react";
 
 interface AnimatedListEntryProps {
@@ -18,7 +18,7 @@ export function AnimatedListEntry({
   "aria-hidden": ariaHidden,
   ...props
 }: AnimatedListEntryProps & Omit<HTMLAttributes<HTMLDivElement>, "children">) {
-  const [ref, isVisible] = useScrollAnimation<HTMLDivElement>({
+  const [ref, isVisible] = usePooledScrollAnimation<HTMLDivElement>({
     index,
     enabled,
   });

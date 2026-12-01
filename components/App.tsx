@@ -1062,11 +1062,11 @@ export default function App() {
           <nav className="list" aria-label="Formulas">
             {tab === "all" &&
               (shown.length ? (
-                shown.map((f, index) => (
+                shown.map((f) => (
                   <FormulaListEntry
                     key={formulaKey(f)}
                     formula={f}
-                    index={index}
+                    index={F.indexOf(f)}
                     current={f.id === cur.id}
                     onOpen={openFormula}
                     onMouseMove={spot}
