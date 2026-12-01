@@ -1,5 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
+import ChristmasLogo from "./ChristmasLogo";
 
 export default function WelcomeScreen() {
   const [message, setMessage] = useState("Maths in Healthcare, made easier.");
@@ -46,7 +47,7 @@ export default function WelcomeScreen() {
 
   return (
     <div className="welcome" role="status" aria-live="polite">
-      <img src="/icon-192.png" width="96" height="96" alt="HealthMaths" />
+      <ChristmasLogo size={96} alt="HealthMaths" imgClassName="" />
       <span className="sr-only">Loading HealthMaths</span>
       <div className="welcome-track" aria-hidden="true">
         <span />

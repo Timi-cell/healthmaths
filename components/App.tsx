@@ -11,6 +11,7 @@ import {
 import { F, HU, type Formula } from "@/lib/formulas";
 import AboutDialog from "./AboutDialog";
 import Calculator from "./Calculator";
+import ChristmasLogo from "./ChristmasLogo";
 import { AnimatedListEntry } from "./AnimatedListEntry";
 import FeedbackDialog from "./FeedbackDialog";
 import Icon from "./Icon";
@@ -749,13 +750,7 @@ export default function App() {
       <header className={greetingName ? "header-with-greeting" : undefined}>
         <div className="top">
           <div className="logo">
-            <img
-              className="logo-mark"
-              src="/icon-192.png"
-              width={36}
-              height={36}
-              alt=""
-            />
+            <ChristmasLogo size={36} alt="" />
             HealthMaths
           </div>
           <div className="topr">
@@ -1220,13 +1215,7 @@ export default function App() {
       >
         <div className="privacy-dialog-heading">
           <div className="logo">
-            <img
-              className="logo-mark"
-              src="/icon-192.png"
-              width={36}
-              height={36}
-              alt=""
-            />
+            <ChristmasLogo size={36} alt="" />
           </div>
           <button
             className="dialog-close"
