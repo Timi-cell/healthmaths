@@ -1334,7 +1334,8 @@ main {
   cursor: pointer;
   transition:
     transform 0.18s,
-    border-color 0.18s;
+    border-color 0.18s,
+    box-shadow 0.18s;
 }
 .item:hover {
   transform: translateY(-2px);
@@ -1342,9 +1343,6 @@ main {
 }
 .item[aria-current="true"] {
   border-color: var(--a);
-  box-shadow:
-    0 0 0 1px var(--a),
-    0 14px 40px -18px rgba(13, 148, 136, 0.4);
 }
 .item i {
   flex: none;

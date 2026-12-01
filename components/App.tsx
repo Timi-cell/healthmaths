@@ -164,7 +164,8 @@ export default function App() {
   const [categoryMode, setCategoryMode] = useState<CategoryMode>("systems");
   const [category, setCategory] = useState("All");
   const [cur, setCur] = useState(F[0]);
-  const [open, setOpen] = useState(false); // mobile: calculator full screen
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("all");
   const [theme, setTheme] = useState<Theme>("light");
   const [formulaOpened, setFormulaOpened] = useState(false);
@@ -388,6 +389,7 @@ export default function App() {
           category: formula.systems?.[0] ?? formula.s,
         });
         setCur(formula);
+        setSelectedId(formula.id);
         setSeed(null);
         setTab("all");
         setOpen(window.matchMedia("(max-width: 860px)").matches);
@@ -582,6 +584,7 @@ export default function App() {
       category: f.systems?.[0] ?? f.s,
     });
     setCur(f);
+    setSelectedId(f.id);
     setSeed(null);
     setOpen(window.matchMedia("(max-width: 860px)").matches);
     setFormulaAddress(f.id);
@@ -598,6 +601,7 @@ export default function App() {
       category: f.systems?.[0] ?? f.s,
     });
     setCur(f);
+    setSelectedId(f.id);
     setSeed({ key: e.at, vals: e.vals, units: e.units });
     setOpen(window.matchMedia("(max-width: 860px)").matches);
     setFormulaAddress(f.id);
@@ -793,7 +797,7 @@ export default function App() {
       formula={f}
       sub={sub}
       compact={compact}
-      current={f.id === cur.id}
+      current={selectedId === f.id}
       onOpen={openFormula}
       onMouseMove={spot}
     />
@@ -1067,7 +1071,7 @@ export default function App() {
                     key={formulaKey(f)}
                     formula={f}
                     index={F.indexOf(f)}
-                    current={f.id === cur.id}
+                    current={selectedId === f.id}
                     onOpen={openFormula}
                     onMouseMove={spot}
                   />
