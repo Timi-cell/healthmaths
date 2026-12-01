@@ -22,6 +22,8 @@ import type { ProfileShareResult } from "./ProfileDialog";
 import SystemSheet from "./SystemSheet";
 import WhatsNewDialog from "./WhatsNewDialog";
 import type { CategoryMode } from "./SystemSheet";
+import Snowfall from "./Snowfall";
+import { useChristmas } from "./useChristmas";
 import { WHATS_NEW } from "@/lib/whats-new";
 import { pickTip } from "@/lib/tips";
 import {
@@ -149,6 +151,8 @@ export default function App() {
   const profileTipShown = useRef(false);
   const previousOnline = useRef<boolean | null>(null);
   const themeTransitionTimer = useRef<number | null>(null);
+
+  const isChristmas = useChristmas();
 
   const visibleUpdates = WHATS_NEW.filter(
     (item) => !whatsNew.dismissed.includes(item.id),
@@ -750,7 +754,16 @@ export default function App() {
       <header className={greetingName ? "header-with-greeting" : undefined}>
         <div className="top">
           <div className="logo">
-            <ChristmasLogo size={36} alt="" />
+            <ChristmasLogo width={36} height={36} alt="" />
+            {!isChristmas && (
+              <img
+                className="logo-mark"
+                src="/icon-192.png"
+                width={36}
+                height={36}
+                alt=""
+              />
+            )}
             HealthMaths
           </div>
           <div className="topr">
@@ -1215,7 +1228,16 @@ export default function App() {
       >
         <div className="privacy-dialog-heading">
           <div className="logo">
-            <ChristmasLogo size={36} alt="" />
+            <ChristmasLogo width={36} height={36} alt="" />
+            {!isChristmas && (
+              <img
+                className="logo-mark"
+                src="/icon-192.png"
+                width={36}
+                height={36}
+                alt=""
+              />
+            )}
           </div>
           <button
             className="dialog-close"
@@ -1380,6 +1402,7 @@ export default function App() {
           </button>
         ))}
       </nav>
+      <Snowfall />
     </div>
   );
 }

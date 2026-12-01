@@ -3080,3 +3080,50 @@ dialog.sheet {
   height: 18px;
   flex: none;
 }
+
+.christmas-logo {
+  border-radius: 12px;
+  box-shadow: 0 8px 24px -6px rgba(13, 148, 136, 0.45);
+}
+
+.snowfall {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  overflow: hidden;
+}
+
+.snowfall-flake {
+  position: absolute;
+  top: -10px;
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+  opacity: 0.8;
+  animation: snowfall linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes snowfall {
+  to {
+    transform: translateY(110vh) translateX(var(--drift, 0)) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall-flake {
+    animation: none;
+    display: none;
+  }
+}
+
+html[data-theme="dark"] .christmas-logo {
+  box-shadow: 0 8px 24px -6px rgba(13, 148, 136, 0.35);
+}
+
+html[data-theme="green"] .christmas-logo {
+  box-shadow: 0 8px 24px -6px rgba(34, 197, 94, 0.35);
+}

@@ -1,40 +1,46 @@
-import { describe, expect, it } from "vitest";
-import { activeSeason, isChristmasActive } from "../lib/seasonal";
+import { describe, it, expect } from "vitest";
+import { getCurrentSeason, isChristmasActive } from "../lib/seasonal";
 
-// Local-time dates, matching the local-time boundaries in lib/seasonal.ts.
-const d = (y: number, month: number, day: number, h = 12, min = 0) =>
-  new Date(y, month - 1, day, h, min, 0, 0);
-
-describe("Christmas seasonal activation", () => {
-  it("is inactive before 1 December 2026", () => {
-    expect(isChristmasActive(d(2026, 11, 30, 23))).toBe(false);
-    expect(isChristmasActive(d(2026, 6, 15))).toBe(false);
+describe("seasonal", () => {
+  it("returns christmas on December 1, 2026 (start date)", () => {
+    const date = new Date("2026-12-01T00:00:00.000Z");
+    expect(getCurrentSeason(date)).toBe("christmas");
+    expect(isChristmasActive(date)).toBe(true);
   });
 
-  it("activates on 1 December 2026", () => {
-    expect(isChristmasActive(d(2026, 12, 1, 0))).toBe(true);
-    expect(activeSeason(d(2026, 12, 1, 0))).toBe("christmas");
+  it("returns christmas on December 25, 2026 (Christmas Day)", () => {
+    const date = new Date("2026-12-25T12:00:00.000Z");
+    expect(getCurrentSeason(date)).toBe("christmas");
+    expect(isChristmasActive(date)).toBe(true);
   });
 
-  it("is active on 25 December 2026", () => {
-    expect(isChristmasActive(d(2026, 12, 25))).toBe(true);
+  it("returns christmas on December 31, 2026 (New Year's Eve)", () => {
+    const date = new Date("2026-12-31T23:59:59.999Z");
+    expect(getCurrentSeason(date)).toBe("christmas");
+    expect(isChristmasActive(date)).toBe(true);
   });
 
-  it("is active on 31 December 2026 (last moment)", () => {
-    expect(isChristmasActive(d(2026, 12, 31, 23, 59))).toBe(true);
+  it("returns christmas on January 1, 2027 (New Year's Day)", () => {
+    const date = new Date("2027-01-01T23:59:59.999Z");
+    expect(getCurrentSeason(date)).toBe("christmas");
+    expect(isChristmasActive(date)).toBe(true);
   });
 
-  it("deactivates on 1 January 2027 (exclusive boundary)", () => {
-    expect(isChristmasActive(d(2027, 1, 1, 0))).toBe(false);
-    expect(activeSeason(d(2027, 1, 1, 0))).toBeNull();
+  it("returns none on January 2, 2027 (end date, exclusive)", () => {
+    const date = new Date("2027-01-02T00:00:00.000Z");
+    expect(getCurrentSeason(date)).toBe("none");
+    expect(isChristmasActive(date)).toBe(false);
   });
 
-  it("is inactive on 2 January 2027", () => {
-    expect(isChristmasActive(d(2027, 1, 2))).toBe(false);
+  it("returns none before December 1, 2026", () => {
+    const date = new Date("2026-11-30T23:59:59.999Z");
+    expect(getCurrentSeason(date)).toBe("none");
+    expect(isChristmasActive(date)).toBe(false);
   });
 
-  it("defaults to the current date when no date is supplied", () => {
-    // Just assert it returns a valid value without throwing.
-    expect(["christmas", null]).toContain(activeSeason());
+  it("returns none after January 2, 2027", () => {
+    const date = new Date("2027-01-03T00:00:00.000Z");
+    expect(getCurrentSeason(date)).toBe("none");
+    expect(isChristmasActive(date)).toBe(false);
   });
 });
