@@ -34,6 +34,10 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase,
     title,
     description,
+    icons: {
+      icon: "/icon.png",
+      apple: "/apple-icon.png",
+    },
     openGraph: {
       type: "website",
       siteName: "HealthMaths",
@@ -48,7 +52,12 @@ export async function generateMetadata(): Promise<Metadata> {
         },
       ],
     },
-    twitter: { card: "summary", title, description, images: ["/icon-512.png"] },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+      images: ["/icon-512.png"],
+    },
   };
 }
 export const viewport: Viewport = {

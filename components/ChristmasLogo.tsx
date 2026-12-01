@@ -1,5 +1,4 @@
 "use client";
-import { useChristmas } from "./useChristmas";
 
 interface ChristmasLogoProps {
   width: number;
@@ -14,15 +13,9 @@ export default function ChristmasLogo({
   alt = "HealthMaths",
   className,
 }: ChristmasLogoProps) {
-  const isChristmas = useChristmas();
-
-  if (!isChristmas) {
-    return null;
-  }
-
   return (
     <img
-      src="/icon.jpg"
+      src="/icon.png"
       width={width}
       height={height}
       alt={alt}

@@ -1,10 +1,8 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
 import ChristmasLogo from "./ChristmasLogo";
-import { useChristmas } from "./useChristmas";
 
 export default function WelcomeScreen() {
-  const isChristmas = useChristmas();
   const [message, setMessage] = useState("Maths in Healthcare, made easier.");
   const timeout = useRef<number | null>(null);
 
@@ -50,9 +48,6 @@ export default function WelcomeScreen() {
   return (
     <div className="welcome" role="status" aria-live="polite">
       <ChristmasLogo width={96} height={96} alt="HealthMaths" />
-      {!isChristmas && (
-        <img src="/icon-192.png" width="96" height="96" alt="HealthMaths" />
-      )}
       <span className="sr-only">Loading HealthMaths</span>
       <div className="welcome-track" aria-hidden="true">
         <span />
