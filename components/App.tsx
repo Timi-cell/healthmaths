@@ -39,9 +39,11 @@ import {
   initializeAnalyticsConsent,
   isAnalyticsConfigured,
   sendProfileDetailsToPostHog,
+  clearProfileFromPostHog,
   setAnalyticsConsent,
   track,
   type AnalyticsMetadata,
+  type ProfileShareAction,
 } from "@/lib/analytics";
 import { SearchTracker } from "@/lib/search-tracking";
 import {
@@ -1177,25 +1179,33 @@ export default function App() {
           nextProfile,
           shareDetails,
         ): Promise<ProfileShareResult> => {
+          const wasShared = shareProfileData;
           saveLocalProfile(nextProfile);
           setProfileDataConsent(shareDetails);
           setProfile(nextProfile);
           setShareProfileData(shareDetails);
           setProfileStorageError(null);
-          return shareDetails
-            ? sendProfileDetailsToPostHog(nextProfile)
-            : "not-consented";
+
+          if (shareDetails && !wasShared) {
+            return sendProfileDetailsToPostHog(nextProfile, "shared");
+          }
+          if (shareDetails && wasShared) {
+            return sendProfileDetailsToPostHog(nextProfile, "updated");
+          }
+          if (!shareDetails && wasShared) {
+            return clearProfileFromPostHog();
+          }
+          return "not-consented";
         }}
         onClear={() => {
-          // Explicitly clearing a shared profile must withdraw the person
-          // properties already sent to PostHog. Send the $unset while profile
-          // consent is still recorded, then clear the local profile (which also
-          // resets the profile-data consent flag).
-          void clearProfileFromPostHog();
+          const wasShared = shareProfileData;
           clearLocalProfile();
           setProfile(null);
           setShareProfileData(false);
           setProfileStorageError(null);
+          if (wasShared) {
+            void clearProfileFromPostHog();
+          }
         }}
       />
       <dialog

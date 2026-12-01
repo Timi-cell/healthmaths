@@ -168,8 +168,11 @@ const PROFILE_PROPERTIES = [
   "student_level",
 ] as const;
 
+export type ProfileShareAction = "shared" | "updated";
+
 export async function sendProfileDetailsToPostHog(
   profile: ProfileDetails,
+  action: ProfileShareAction = "shared",
 ): Promise<"sent" | "offline" | "not-consented" | "not-configured" | "failed"> {
   if (!isAnalyticsConfigured()) return "not-configured";
   if (getAnalyticsConsent() !== true || !getProfileDataConsent())
@@ -185,7 +188,7 @@ export async function sendProfileDetailsToPostHog(
   };
   const properties = {
     $set: profileProperties,
-    profile_action: "shared",
+    profile_action: action,
     app_version: process.env.NEXT_PUBLIC_APP_VERSION ?? "1.0.0",
     device_type: deviceType(),
     online: true,
@@ -249,6 +252,7 @@ export async function clearProfileFromPostHog(): Promise<
 function makeEvent(
   event: AnalyticsEvent,
   metadata: AnalyticsMetadata,
+  insertId?: string,
 ): QueuedEvent {
   const safeMetadata: AnalyticsMetadata = {};
   if (typeof metadata.formula_name === "string")
@@ -271,7 +275,7 @@ function makeEvent(
   )
     safeMetadata.theme = metadata.theme;
   return {
-    id: newId(),
+    id: insertId ?? newId(),
     event,
     properties: {
       ...safeMetadata,
@@ -291,13 +295,14 @@ function enqueue(event: QueuedEvent) {
 export function track(
   event: AnalyticsEvent,
   metadata: AnalyticsMetadata = {},
+  insertId?: string,
 ) {
   if (getAnalyticsConsent() !== true || !isAnalyticsConfigured()) return;
   attachOnlineResetListener();
 
   const isOffline =
     typeof navigator === "undefined" || navigator.onLine === false;
-  const events: QueuedEvent[] = [makeEvent(event, metadata)];
+  const events: QueuedEvent[] = [makeEvent(event, metadata, insertId)];
 
   if (isOffline && !offlineSessionStarted && event !== "offline_mode_used") {
     offlineSessionStarted = true;

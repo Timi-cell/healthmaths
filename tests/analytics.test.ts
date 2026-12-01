@@ -687,6 +687,161 @@ describe("PostHog person property management", () => {
   });
 });
 
+describe("profile sharing action semantics", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("sends profile_action: shared on first share", async () => {
+    const storage = memoryStorage();
+    vi.stubGlobal("localStorage", storage);
+    vi.stubGlobal("navigator", { onLine: true });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+    setAnalyticsConsent(true);
+    storage.setItem("healthmaths:v1:profile-data-consent", "yes");
+
+    const result = await sendProfileDetailsToPostHog(
+      {
+        username: "Amina",
+        institution: "Test University",
+        professionCourse: "Nursing",
+        studentLevel: "Year 2",
+      },
+      "shared",
+    );
+
+    expect(result).toBe("sent");
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(payload.event).toBe("profile_details_shared");
+    expect(payload.properties.profile_action).toBe("shared");
+    expect(payload.properties.$set).toBeDefined();
+    expect(payload.properties.$unset).toBeUndefined();
+  });
+
+  it("sends profile_action: updated when editing an already-shared profile", async () => {
+    const storage = memoryStorage();
+    vi.stubGlobal("localStorage", storage);
+    vi.stubGlobal("navigator", { onLine: true });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+    setAnalyticsConsent(true);
+    storage.setItem("healthmaths:v1:profile-data-consent", "yes");
+
+    const result = await sendProfileDetailsToPostHog(
+      {
+        username: "Amina Updated",
+        institution: "Test University",
+        professionCourse: "Nursing",
+        studentLevel: "Year 3",
+      },
+      "updated",
+    );
+
+    expect(result).toBe("sent");
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(payload.event).toBe("profile_details_shared");
+    expect(payload.properties.profile_action).toBe("updated");
+    expect(payload.properties.$set).toBeDefined();
+    expect(payload.properties.$unset).toBeUndefined();
+  });
+
+  it("sends profile_action: cleared when withdrawing shared details", async () => {
+    const storage = memoryStorage();
+    vi.stubGlobal("localStorage", storage);
+    vi.stubGlobal("navigator", { onLine: true });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+    setAnalyticsConsent(true);
+    storage.setItem("healthmaths:v1:profile-data-consent", "yes");
+
+    const result = await clearProfileFromPostHog();
+
+    expect(result).toBe("sent");
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(payload.event).toBe("profile_details_shared");
+    expect(payload.properties.profile_action).toBe("cleared");
+    expect(payload.properties.$unset).toBeDefined();
+    expect(payload.properties.$set).toBeUndefined();
+  });
+
+  it("uses the same distinct_id across shared, updated, and cleared actions", async () => {
+    const storage = memoryStorage();
+    vi.stubGlobal("localStorage", storage);
+    vi.stubGlobal("navigator", { onLine: true });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+    setAnalyticsConsent(true);
+    storage.setItem("healthmaths:v1:profile-data-consent", "yes");
+    storage.setItem("healthmaths:v1:analytics-id", '"persistent-analytics-id"');
+
+    await sendProfileDetailsToPostHog(
+      { username: "A", institution: "I", professionCourse: "P", studentLevel: "S" },
+      "shared",
+    );
+    await sendProfileDetailsToPostHog(
+      { username: "B", institution: "I", professionCourse: "P", studentLevel: "S" },
+      "updated",
+    );
+    await clearProfileFromPostHog();
+
+    const distinctIds = fetchMock.mock.calls.map((call) =>
+      JSON.parse(call[1].body).distinct_id,
+    );
+    expect(distinctIds[0]).toBe(distinctIds[1]);
+    expect(distinctIds[1]).toBe(distinctIds[2]);
+    expect(distinctIds[0]).toBe("persistent-analytics-id");
+  });
+
+  it("never sends email to PostHog in any profile action", async () => {
+    const storage = memoryStorage();
+    vi.stubGlobal("localStorage", storage);
+    vi.stubGlobal("navigator", { onLine: true });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+    setAnalyticsConsent(true);
+    storage.setItem("healthmaths:v1:profile-data-consent", "yes");
+
+    await sendProfileDetailsToPostHog(
+      {
+        username: "Amina",
+        institution: "Test University",
+        professionCourse: "Nursing",
+        studentLevel: "Year 2",
+      },
+      "shared",
+    );
+    await sendProfileDetailsToPostHog(
+      {
+        username: "Amina Updated",
+        institution: "Test University",
+        professionCourse: "Nursing",
+        studentLevel: "Year 3",
+      },
+      "updated",
+    );
+    await clearProfileFromPostHog();
+
+    for (const call of fetchMock.mock.calls) {
+      const payload = JSON.parse(call[1].body);
+      expect(payload.properties.email).toBeUndefined();
+      expect(JSON.stringify(payload)).not.toContain("email");
+    }
+  });
+});
+
 describe("consent withdrawal removes data but preserves analytics ID behavior", () => {
   afterEach(() => {
     vi.unstubAllGlobals();

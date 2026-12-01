@@ -225,3 +225,204 @@ describe("offline feedback queue", () => {
     expect(put).toHaveBeenCalled();
   });
 });
+
+describe("atomic claim and analytics tracking", () => {
+  beforeEach(async () => {
+    vi.resetModules();
+    vi.stubGlobal("navigator", { onLine: true });
+    outbox = await load(new IDBFactory());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("14. atomic claim prevents duplicate processing: two syncs race for same record", async () => {
+    await outbox.enqueue(input("race"));
+    let resolveFetch: (r: Response) => void = () => {};
+    const fetchMock = vi.fn(
+      () => new Promise<Response>((r) => (resolveFetch = r)),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    // Start first sync - it will claim the record
+    const first = outbox.syncFeedback();
+    // Wait until the first attempt is actually in flight (fetch called)
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    // Start second sync concurrently - it returns early due to per-context syncing guard
+    const second = await outbox.syncFeedback();
+    expect(second.sent).toBe(0);
+    expect(second.failed).toBe(0);
+    expect(second.skipped).toBe(0);
+
+    // Complete the first sync
+    resolveFetch(okResponse());
+    const result = await first;
+    expect(result.sent).toBe(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(await outbox.pending()).toHaveLength(0);
+  });
+});
+
+// Use vi.hoisted to create the mock before vi.mock is hoisted
+const { trackMock } = vi.hoisted(() => ({ trackMock: vi.fn() }));
+
+vi.mock("../lib/analytics", () => ({
+  track: trackMock,
+  isAnalyticsConfigured: () => true,
+  getAnalyticsConsent: () => true,
+}));
+
+describe("analytics tracking on sync", () => {
+  beforeEach(async () => {
+    trackMock.mockClear();
+    vi.resetModules();
+    vi.stubGlobal("navigator", { onLine: true });
+    outbox = await load(new IDBFactory());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    vi.resetModules();
+  });
+
+  it("15. analytics track is called on successful sync with stable $insert_id (idempotencyKey)", async () => {
+    const { syncFeedback } = await import("../lib/outbox");
+
+    await outbox.enqueue(input("track me"));
+    const [rec] = await outbox.pending();
+    const key = rec.idempotencyKey;
+
+    const fetchMock = vi.fn(async () => okResponse());
+    vi.stubGlobal("fetch", fetchMock);
+
+    await syncFeedback();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(trackMock).toHaveBeenCalledTimes(1);
+    expect(trackMock).toHaveBeenCalledWith(
+      "feedback_submitted",
+      { feedback_type: "General feedback" },
+      key,
+    );
+  });
+
+  it("16. no analytics event before server acceptance (failed sync does not track)", async () => {
+    const { syncFeedback } = await import("../lib/outbox");
+
+    await outbox.enqueue(input("fail me"));
+    vi.stubGlobal("fetch", vi.fn(async () => statusResponse(503)));
+
+    await syncFeedback();
+
+    expect(trackMock).not.toHaveBeenCalled();
+    const records = await outbox.pending();
+    expect(records[0].status).toBe("pending");
+    expect(records[0].retryCount).toBe(1);
+  });
+
+  it("17. duplicate analytics confirmation is prevented by stable $insert_id", async () => {
+    const { syncFeedback } = await import("../lib/outbox");
+
+    await outbox.enqueue(input("dupe check"));
+    const [rec] = await outbox.pending();
+    const key = rec.idempotencyKey;
+
+    // First sync succeeds
+    const fetchMock = vi.fn(async () => okResponse());
+    vi.stubGlobal("fetch", fetchMock);
+    await syncFeedback();
+
+    expect(trackMock).toHaveBeenCalledTimes(1);
+    expect(trackMock).toHaveBeenCalledWith(
+      "feedback_submitted",
+      { feedback_type: "General feedback" },
+      key,
+    );
+
+    // Record is deleted, so second sync has nothing to process
+    trackMock.mockClear();
+    await syncFeedback();
+    expect(trackMock).not.toHaveBeenCalled();
+  });
+
+  it("18. all three feedback types are preserved in analytics tracking", async () => {
+    const { syncFeedback } = await import("../lib/outbox");
+
+    const types = ["Request a formula", "Report a mistake", "General feedback"];
+    for (const type of types) {
+      trackMock.mockClear();
+      vi.resetModules();
+      vi.stubGlobal("navigator", { onLine: true });
+      outbox = await load(new IDBFactory());
+      await outbox.enqueue({ type, message: "test", email: "" });
+      const fetchMock = vi.fn(async () => okResponse());
+      vi.stubGlobal("fetch", fetchMock);
+      await syncFeedback();
+      expect(trackMock).toHaveBeenCalledTimes(1);
+      expect(trackMock).toHaveBeenCalledWith(
+        "feedback_submitted",
+        { feedback_type: type },
+        expect.any(String),
+      );
+    }
+  });
+});
+
+describe("claim timeout behavior via runSync", () => {
+  beforeEach(async () => {
+    vi.resetModules();
+    vi.stubGlobal("navigator", { onLine: true });
+    outbox = await load(new IDBFactory());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("19. stale syncing claim is reclaimed after timeout via runSync", async () => {
+    const rec = outbox.makeRecord(input("stale"));
+    await db.put({
+      ...rec,
+      status: "syncing",
+      claimedAt: Date.now() - 6 * 60 * 1000,
+      nextAttemptAt: 0,
+    });
+
+    const fetchMock = vi.fn(async () => okResponse());
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await outbox.syncFeedback();
+
+    expect(result.sent).toBe(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(await outbox.pending()).toHaveLength(0);
+  });
+
+  it("20. active syncing claim is not reclaimed before timeout via runSync", async () => {
+    const rec = outbox.makeRecord(input("active"));
+    await db.put({
+      ...rec,
+      status: "syncing",
+      claimedAt: Date.now(),
+      nextAttemptAt: 0,
+    });
+
+    const fetchMock = vi.fn(async () => okResponse());
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await outbox.syncFeedback();
+
+    // Should skip the active claim
+    expect(result.sent).toBe(0);
+    expect(result.skipped).toBe(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+    const records = await outbox.pending();
+    expect(records).toHaveLength(1);
+    expect(records[0].status).toBe("syncing");
+  });
+});

@@ -35,6 +35,15 @@ export interface FeedbackDB {
   get(id: string): Promise<FeedbackRecord | undefined>;
   put(record: FeedbackRecord): Promise<void>;
   delete(id: string): Promise<void>;
+  /**
+   * Atomically claim a record for sending.
+   * Returns the claimed record with status="syncing" on success,
+   * or null if record not found or status didn't match expectedStatus.
+   */
+  claimRecord(
+    id: string,
+    expectedStatus: FeedbackStatus,
+  ): Promise<FeedbackRecord | null>;
   clear(): Promise<void>;
 }
 

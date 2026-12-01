@@ -54,6 +54,8 @@ self.addEventListener("message", (e) => {
 });
 
 // --- Offline feedback synchronisation ------------------------------------
+const CLAIM_TIMEOUT_MS = 5 * 60 * 1000;
+
 function feedbackBackoff(retryCount) {
   const exp = Math.min(
     5 * 60 * 1000,
@@ -80,25 +82,35 @@ async function syncFeedback() {
     .filter(
       (r) =>
         r &&
-        r.status === "pending" &&
-        typeof r.nextAttemptAt === "number" &&
-        r.nextAttemptAt <= Date.now(),
+        (r.status === "pending" || r.status === "syncing") &&
+        typeof r.nextAttemptAt === "number",
     )
     .sort((a, b) => a.at - b.at);
 
   let sent = 0;
   const deliveredTypes = [];
   for (const rec of records) {
-    const claimed = {
-      ...rec,
-      status: "syncing",
-      claimedAt: Date.now(),
-      lastAttemptAt: Date.now(),
-    };
-    try {
-      await db.put(claimed);
-    } catch {
-      return;
+    if (rec.status === "failed") {
+      continue;
+    }
+
+    let claimed;
+    if (rec.status === "syncing") {
+      // Reclaim a stale claim or skip an active one
+      if (rec.claimedAt && Date.now() - rec.claimedAt > CLAIM_TIMEOUT_MS) {
+        claimed = await db.claimRecord(rec.id, "syncing");
+        if (!claimed) continue;
+      } else {
+        continue;
+      }
+    } else if (rec.status === "pending") {
+      if (rec.nextAttemptAt > Date.now()) {
+        continue;
+      }
+      claimed = await db.claimRecord(rec.id, "pending");
+      if (!claimed) continue;
+    } else {
+      continue;
     }
 
     let res;
@@ -107,16 +119,16 @@ async function syncFeedback() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Idempotency-Key": rec.idempotencyKey,
+          "Idempotency-Key": claimed.idempotencyKey,
         },
         body: JSON.stringify({
-          type: rec.type,
-          message: rec.message,
-          email: rec.email,
+          type: claimed.type,
+          message: claimed.message,
+          email: claimed.email,
         }),
       });
     } catch {
-      const retryCount = rec.retryCount + 1;
+      const retryCount = claimed.retryCount + 1;
       try {
         await db.put({
           ...claimed,
@@ -134,7 +146,7 @@ async function syncFeedback() {
 
     if (res.ok) {
       try {
-        await db.delete(rec.id);
+        await db.delete(claimed.id);
         sent++;
         if (typeof rec.type === "string") deliveredTypes.push(rec.type);
       } catch {
@@ -157,7 +169,7 @@ async function syncFeedback() {
       continue;
     }
 
-    const retryCount = rec.retryCount + 1;
+    const retryCount = claimed.retryCount + 1;
     const exhausted = retryCount >= FEEDBACK_MAX_RETRIES;
     try {
       await db.put({

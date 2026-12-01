@@ -206,81 +206,89 @@ async function runSync(endpoint: string): Promise<SyncResult> {
       continue;
     }
 
+    let claimed: FeedbackRecord | null = null;
+
     if (rec.status === "syncing") {
       // Reclaim a stale claim (a worker died mid-send) or skip an active one.
       if (rec.claimedAt && Date.now() - rec.claimedAt > CLAIM_TIMEOUT_MS) {
-        await db().put({ ...rec, status: "pending", claimedAt: null });
+        claimed = await db().claimRecord(rec.id, "syncing");
+        if (!claimed) {
+          result.skipped++;
+          continue;
+        }
+        // reclaimed has status="syncing" with updated claimedAt, proceed with it
       } else {
         result.skipped++;
         continue;
       }
     }
 
-    const current = rec.status === "syncing" ? { ...rec, status: "pending" as const, claimedAt: null } : rec;
-    if (current.nextAttemptAt > Date.now()) {
-      result.skipped++;
-      continue;
+    // Try to atomically claim a pending record
+    if (rec.status === "pending") {
+      if (rec.nextAttemptAt > Date.now()) {
+        result.skipped++;
+        continue;
+      }
+      claimed = await db().claimRecord(rec.id, "pending");
+      if (!claimed) {
+        // Another sync got it first, or status changed
+        result.skipped++;
+        continue;
+      }
     }
 
-    const claimed: FeedbackRecord = {
-      ...current,
-      status: "syncing",
-      claimedAt: Date.now(),
-      lastAttemptAt: Date.now(),
-    };
-    await db().put(claimed);
+    // If we have a claimed record (either reclaimed stale syncing or newly claimed pending), process it
+    if (claimed) {
+      let res: Response;
+      try {
+        res = await post(endpoint, claimed);
+      } catch {
+        const retryCount = claimed.retryCount + 1;
+        await db().put({
+          ...claimed,
+          status: "pending",
+          claimedAt: null,
+          retryCount,
+          lastError: "network",
+          nextAttemptAt: Date.now() + backoffDelay(retryCount),
+        });
+        result.failed++;
+        break; // still offline: stop this cycle
+      }
 
-    let res: Response;
-    try {
-      res = await post(endpoint, claimed);
-    } catch {
+      if (res.ok) {
+        await db().delete(claimed.id);
+        // Track analytics on successful server acceptance with stable $insert_id
+        track("feedback_submitted", { feedback_type: claimed.type }, claimed.idempotencyKey);
+        result.sent++;
+        continue;
+      }
+
+      if (isPermanentStatus(res.status)) {
+        await db().put({
+          ...claimed,
+          status: "failed",
+          claimedAt: null,
+          lastError: `http-${res.status}`,
+        });
+        result.failed++;
+        continue; // permanent for this record only
+      }
+
+      // Retryable (5xx, 408, 429, unexpected).
       const retryCount = claimed.retryCount + 1;
+      const exhausted = retryCount >= MAX_RETRIES;
       await db().put({
         ...claimed,
-        status: "pending",
+        status: exhausted ? "failed" : "pending",
         claimedAt: null,
         retryCount,
-        lastError: "network",
+        lastError: `http-${res.status}`,
         nextAttemptAt: Date.now() + backoffDelay(retryCount),
       });
       result.failed++;
-      break; // still offline: stop this cycle
+      break; // server trouble: stop to avoid aggressive requests
     }
-
-    if (res.ok) {
-      await db().delete(claimed.id);
-      // The server accepted this submission. Record it exactly once here; the
-      // record is deleted, so a retry or a concurrent drain cannot deliver (and
-      // therefore cannot track) the same submission again.
-      track("feedback_submitted", { feedback_type: claimed.type });
-      result.sent++;
-      continue;
-    }
-
-    if (isPermanentStatus(res.status)) {
-      await db().put({
-        ...claimed,
-        status: "failed",
-        claimedAt: null,
-        lastError: `http-${res.status}`,
-      });
-      result.failed++;
-      continue; // permanent for this record only
-    }
-
-    // Retryable (5xx, 408, 429, unexpected).
-    const retryCount = claimed.retryCount + 1;
-    const exhausted = retryCount >= MAX_RETRIES;
-    await db().put({
-      ...claimed,
-      status: exhausted ? "failed" : "pending",
-      claimedAt: null,
-      retryCount,
-      lastError: `http-${res.status}`,
-      nextAttemptAt: Date.now() + backoffDelay(retryCount),
-    });
-    result.failed++;
-    break; // server trouble: stop to avoid aggressive requests
   }
 
   return result;
