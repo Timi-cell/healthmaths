@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  memo,
   useRef,
   useState,
   type CSSProperties,
@@ -22,7 +23,6 @@ import type { ProfileShareResult } from "./ProfileDialog";
 import SystemSheet from "./SystemSheet";
 import WhatsNewDialog from "./WhatsNewDialog";
 import type { CategoryMode } from "./SystemSheet";
-import Snowfall from "./Snowfall";
 import { WHATS_NEW } from "@/lib/whats-new";
 import { pickTip } from "@/lib/tips";
 import {
@@ -95,6 +95,69 @@ const TABS: [Tab, string, string][] = [
   ["history", "history", "History"],
   ["whatsNew", "new", "What's New"],
 ];
+
+const FormulaButton = memo(function FormulaButton({
+  formula,
+  sub,
+  compact,
+  current,
+  onOpen,
+  onMouseMove,
+}: {
+  formula: Formula;
+  sub?: string;
+  compact?: boolean;
+  current: boolean;
+  onOpen: (formula: Formula) => void;
+  onMouseMove: (event: MouseEvent<HTMLButtonElement>) => void;
+}) {
+  return (
+    <button
+      className={`item${compact ? " rc" : ""}`}
+      aria-current={current}
+      style={{ "--h": HU[formula.systems?.[0] ?? formula.s] } as CSSProperties}
+      onMouseMove={onMouseMove}
+      onClick={() => onOpen(formula)}
+    >
+      <div>
+        <b>{formula.n}</b>
+        {!compact && (
+          <span>
+            {sub ??
+              (formula.kind === "outcome-measure"
+                ? "Outcome measure"
+                : (formula.systems?.[0] ?? formula.s))}
+          </span>
+        )}
+      </div>
+    </button>
+  );
+});
+
+const FormulaListEntry = memo(function FormulaListEntry({
+  formula,
+  index,
+  current,
+  onOpen,
+  onMouseMove,
+}: {
+  formula: Formula;
+  index: number;
+  current: boolean;
+  onOpen: (formula: Formula) => void;
+  onMouseMove: (event: MouseEvent<HTMLButtonElement>) => void;
+}) {
+  return (
+    <AnimatedListEntry index={index}>
+      <FormulaButton
+        formula={formula}
+        current={current}
+        onOpen={onOpen}
+        onMouseMove={onMouseMove}
+      />
+    </AnimatedListEntry>
+  );
+});
 
 export default function App() {
   const [q, setQ] = useState("");
@@ -327,7 +390,7 @@ export default function App() {
         setCur(formula);
         setSeed(null);
         setTab("all");
-        setOpen(true);
+        setOpen(window.matchMedia("(max-width: 860px)").matches);
       } else {
         restoreFormulaListScroll.current = formulaListScroll.current;
         formulaListScroll.current = null;
@@ -488,28 +551,29 @@ export default function App() {
     }));
   }, []);
 
-  const revealCalculator = () => {
+  const revealCalculator = useCallback(() => {
     if (window.matchMedia("(min-width: 861px)").matches) {
-      requestAnimationFrame(() =>
-        calculator.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        }),
-      );
+      requestAnimationFrame(() => {
+        const panel = calculator.current;
+        if (!panel) return;
+        const { top, bottom } = panel.getBoundingClientRect();
+        if (top < window.innerHeight && bottom > 0) return;
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     }
-  };
-  const setFormulaAddress = (id?: string, replace = false) => {
+  }, []);
+  const setFormulaAddress = useCallback((id?: string, replace = false) => {
     const address = id ? `/?f=${encodeURIComponent(id)}` : "/";
     if (`${window.location.pathname}${window.location.search}` === address)
       return;
     if (replace) window.history.replaceState(window.history.state, "", address);
     else window.history.pushState(window.history.state, "", address);
-  };
-  const markFormulaOpened = () => {
+  }, []);
+  const markFormulaOpened = useCallback(() => {
     setFormulaOpened(true);
     save(KEYS.formulaOpened, true);
-  };
-  const openFormula = (f: Formula) => {
+  }, []);
+  const openFormula = useCallback((f: Formula) => {
     formulaListScroll.current =
       document.scrollingElement?.scrollTop ?? window.scrollY;
     markFormulaOpened();
@@ -519,10 +583,10 @@ export default function App() {
     });
     setCur(f);
     setSeed(null);
-    setOpen(true);
+    setOpen(window.matchMedia("(max-width: 860px)").matches);
     setFormulaAddress(f.id);
     revealCalculator();
-  };
+  }, [markFormulaOpened, revealCalculator, setFormulaAddress]);
   const openEntry = (e: Entry) => {
     const f = F.find((x) => x.id === e.fid);
     if (!f) return;
@@ -535,7 +599,7 @@ export default function App() {
     });
     setCur(f);
     setSeed({ key: e.at, vals: e.vals, units: e.units });
-    setOpen(true);
+    setOpen(window.matchMedia("(max-width: 860px)").matches);
     setFormulaAddress(f.id);
     revealCalculator();
   };
@@ -646,11 +710,11 @@ export default function App() {
   const triggerInstallPrompt = () => {
     setInstallPromptKey((k) => k + 1);
   };
-  const spot = (e: MouseEvent<HTMLButtonElement>) => {
+  const spot = useCallback((e: MouseEvent<HTMLButtonElement>) => {
     const c = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - c.left}px`);
     e.currentTarget.style.setProperty("--my", `${e.clientY - c.top}px`);
-  };
+  }, []);
   const hue = (f?: Formula) =>
     ({ "--h": f ? HU[f.systems?.[0] ?? f.s] : 262 }) as CSSProperties;
   const navigationLabel = (key: Tab, label: string) => {
@@ -724,26 +788,15 @@ export default function App() {
   const formulaKey = (f: Formula, sub?: string, compact?: boolean) =>
     `${f.id}:${sub ?? "main"}:${compact ? "compact" : "full"}`;
   const formulaBtn = (f: Formula, sub?: string, compact?: boolean) => (
-    <button
+    <FormulaButton
       key={formulaKey(f, sub, compact)}
-      className={`item${compact ? " rc" : ""}`}
-      aria-current={f.id === cur.id}
-      style={hue(f)}
+      formula={f}
+      sub={sub}
+      compact={compact}
+      current={f.id === cur.id}
+      onOpen={openFormula}
       onMouseMove={spot}
-      onClick={() => openFormula(f)}
-    >
-      <div>
-        <b>{f.n}</b>
-        {!compact && (
-          <span>
-            {sub ??
-              (f.kind === "outcome-measure"
-                ? "Outcome measure"
-                : (f.systems?.[0] ?? f.s))}
-          </span>
-        )}
-      </div>
-    </button>
+    />
   );
 
   return (
@@ -1010,9 +1063,14 @@ export default function App() {
             {tab === "all" &&
               (shown.length ? (
                 shown.map((f, index) => (
-                  <AnimatedListEntry key={formulaKey(f)} index={index}>
-                    {formulaBtn(f)}
-                  </AnimatedListEntry>
+                  <FormulaListEntry
+                    key={formulaKey(f)}
+                    formula={f}
+                    index={index}
+                    current={f.id === cur.id}
+                    onOpen={openFormula}
+                    onMouseMove={spot}
+                  />
                 ))
               ) : (
                 <div className="empty">
@@ -1381,7 +1439,6 @@ export default function App() {
           </button>
         ))}
       </nav>
-      <Snowfall />
     </div>
   );
 }

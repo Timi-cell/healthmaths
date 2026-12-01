@@ -23,9 +23,7 @@ export function useScrollAnimation<
 ] {
   const ref = useRef<T>(null);
   const [isVisible, setIsVisible] = useState(false);
-  const observerRef = useRef<IntersectionObserver | null>(null);
   const hasAnimatedRef = useRef(false);
-  const isCurrentlyIntersectingRef = useRef(false);
   const animationTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -45,30 +43,13 @@ export function useScrollAnimation<
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            if (!isCurrentlyIntersectingRef.current) {
-              isCurrentlyIntersectingRef.current = true;
-              if (!hasAnimatedRef.current) {
-                hasAnimatedRef.current = true;
-                const delay = Math.min(index * 20, 150);
-                animationTimeoutRef.current = window.setTimeout(() => {
-                  setIsVisible(true);
-                }, delay);
-              } else {
-                setIsVisible(true);
-              }
-            }
-          } else {
-            if (isCurrentlyIntersectingRef.current) {
-              isCurrentlyIntersectingRef.current = false;
-              hasAnimatedRef.current = false;
-              if (animationTimeoutRef.current !== null) {
-                window.clearTimeout(animationTimeoutRef.current);
-                animationTimeoutRef.current = null;
-              }
-              setIsVisible(false);
-            }
-          }
+          if (!entry.isIntersecting || hasAnimatedRef.current) return;
+          hasAnimatedRef.current = true;
+          observer.unobserve(entry.target);
+          const delay = Math.min(index * 4, 24);
+          animationTimeoutRef.current = window.setTimeout(() => {
+            setIsVisible(true);
+          }, delay);
         });
       },
       {
@@ -77,12 +58,10 @@ export function useScrollAnimation<
       },
     );
 
-    observerRef.current = observer;
     observer.observe(element);
 
     return () => {
       observer.disconnect();
-      observerRef.current = null;
       if (animationTimeoutRef.current !== null) {
         window.clearTimeout(animationTimeoutRef.current);
       }
