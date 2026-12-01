@@ -39,7 +39,6 @@ import {
   initializeAnalyticsConsent,
   isAnalyticsConfigured,
   sendProfileDetailsToPostHog,
-  clearProfileFromPostHog,
   setAnalyticsConsent,
   track,
   type AnalyticsMetadata,
