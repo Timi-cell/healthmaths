@@ -54,7 +54,7 @@ export default function ChristmasLayer() {
     };
   }, []);
 
-  const flakes = useMemo(() => makeFlakes(34), []);
+  const flakes = useMemo(() => makeFlakes(16), []);
   if (!active) return null;
 
   return (
