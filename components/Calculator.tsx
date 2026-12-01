@@ -11,6 +11,7 @@ import { HU, type Formula } from "@/lib/formulas";
 import { U, r } from "@/lib/units";
 import { formatResultForCopy } from "@/lib/share";
 import { track } from "@/lib/analytics";
+import { CalculationDeduper, calculationSignature } from "@/lib/calculation-dedup";
 import Gauge from "./Gauge";
 import type { Entry, Theme } from "@/lib/store";
 
@@ -167,6 +168,7 @@ export default function Calculator({
   const [submitted, setSubmitted] = useState(Boolean(seed));
   const calculationStarted = useRef(false);
   const interpretationTracked = useRef(false);
+  const calculationDeduper = useRef(new CalculationDeduper());
   const draftKey = `healthmaths:v1:draft:${f.id}`;
   const selectionOnly =
     f.in.length > 0 && f.in.every((input) => Boolean(input.o));
@@ -264,6 +266,25 @@ export default function Calculator({
     res && outU
       ? `${resultValue(res.val)}${f.out === "date" ? "" : ` ${outU}`}`
       : "";
+  // Canonical identity of a completed calculation. The automatic settle effect
+  // and the manual Get Result action both funnel through this signature so the
+  // same calculation is reported once, while changed inputs (a new signature)
+  // remain countable.
+  const signature = calculationSignature({
+    formulaId: f.id,
+    text,
+    vals,
+    units,
+  });
+  const reportCalculation = () => {
+    if (!calculationDeduper.current.shouldReport(signature)) return;
+    onResult({ fid: f.id, n: f.n, t: text, vals, units });
+    if (calculationStarted.current)
+      track("calculation_completed", {
+        formula_name: f.n,
+        category: f.systems?.[0] ?? f.s,
+      });
+  };
   const formulaUrl = () =>
     `${window.location.origin}/?f=${encodeURIComponent(f.id)}`;
 
@@ -277,19 +298,15 @@ export default function Calculator({
     )
       return;
     const id = setTimeout(() => {
-      onResult({ fid: f.id, n: f.n, t: text, vals, units });
-      if (calculationStarted.current)
-        track("calculation_completed", {
-          formula_name: f.n,
-          category: f.systems?.[0] ?? f.s,
-        });
+      reportCalculation();
     }, 1500);
     return () => clearTimeout(id);
-  }, [selectionOnly, text, f.id, f.n, f.s, f.systems, vals, units, onResult]);
+  }, [selectionOnly, text, signature, f.id, f.n, f.s, f.systems, vals, units, onResult]);
 
   const reset = () => {
     calculationStarted.current = false;
     interpretationTracked.current = false;
+    calculationDeduper.current.reset();
     setVals({});
     setUnits({});
     setPick(null);
@@ -319,12 +336,7 @@ export default function Calculator({
   }, [f.id, f.s, f.systems, res, selectionOnly, submitted]);
   const getResult = () => {
     if (!res || !text || submitted) return;
-    onResult({ fid: f.id, n: f.n, t: text, vals, units });
-    if (calculationStarted.current)
-      track("calculation_completed", {
-        formula_name: f.n,
-        category: f.systems?.[0] ?? f.s,
-      });
+    reportCalculation();
     setSubmitted(true);
   };
   const notify = (message: string) =>

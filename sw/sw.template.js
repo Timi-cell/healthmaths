@@ -87,6 +87,7 @@ async function syncFeedback() {
     .sort((a, b) => a.at - b.at);
 
   let sent = 0;
+  const deliveredTypes = [];
   for (const rec of records) {
     const claimed = {
       ...rec,
@@ -135,6 +136,7 @@ async function syncFeedback() {
       try {
         await db.delete(rec.id);
         sent++;
+        if (typeof rec.type === "string") deliveredTypes.push(rec.type);
       } catch {
         /* record stays; a later run will retry (server is idempotent-ish) */
       }
@@ -177,7 +179,9 @@ async function syncFeedback() {
       includeUncontrolled: true,
       type: "window",
     });
-    clients.forEach((c) => c.postMessage({ type: "FEEDBACK_SYNCED", sent }));
+    clients.forEach((c) =>
+      c.postMessage({ type: "FEEDBACK_SYNCED", sent, feedbackTypes: deliveredTypes }),
+    );
   }
 }
 

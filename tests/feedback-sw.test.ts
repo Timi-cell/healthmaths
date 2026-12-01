@@ -49,6 +49,7 @@ const record = (message: string, over: Partial<Rec> = {}): Rec => ({
 
 function makeSw(fetchImpl: (url: string, init: RequestInit) => Promise<unknown>) {
   const listeners: Record<string, ((e: any) => void)[]> = {};
+  const posted: any[] = [];
   const sandbox: Record<string, unknown> = {
     console,
     Date,
@@ -76,7 +77,16 @@ function makeSw(fetchImpl: (url: string, init: RequestInit) => Promise<unknown>)
       delete: async () => true,
       match: async () => null,
     },
-    clients: { matchAll: async () => [], claim: async () => {} },
+    clients: {
+      matchAll: async () => [
+        {
+          postMessage: (message: unknown) => {
+            posted.push(message);
+          },
+        },
+      ],
+      claim: async () => {},
+    },
     addEventListener: (t: string, fn: (e: any) => void) => {
       (listeners[t] ||= []).push(fn);
     },
@@ -109,7 +119,7 @@ function makeSw(fetchImpl: (url: string, init: RequestInit) => Promise<unknown>)
     return promise!;
   };
 
-  return { db, runSyncEvent, runMessage };
+  return { db, runSyncEvent, runMessage, posted };
 }
 
 const ok = () => ({ ok: true, status: 200 });
@@ -173,5 +183,32 @@ describe("service worker feedback sync", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(await sw.db.getAll()).toHaveLength(0);
+  });
+
+  it("reports the delivered feedback types to the page for analytics", async () => {
+    const sw = makeSw((async () => ok()) as never);
+    await sw.db.put(record("a", { type: "Request a formula" }));
+    await sw.db.put(record("b", { type: "Report a mistake" }));
+
+    await sw.runSyncEvent();
+
+    const message = sw.posted.find(
+      (m) => m && m.type === "FEEDBACK_SYNCED",
+    );
+    expect(message).toBeTruthy();
+    expect(message.sent).toBe(2);
+    expect(message.feedbackTypes).toEqual([
+      "Request a formula",
+      "Report a mistake",
+    ]);
+  });
+
+  it("does not message the page when nothing was delivered", async () => {
+    const sw = makeSw((async () => status(503)) as never);
+    await sw.db.put(record("a"));
+
+    await sw.runSyncEvent();
+
+    expect(sw.posted).toHaveLength(0);
   });
 });

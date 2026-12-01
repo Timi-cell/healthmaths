@@ -33,6 +33,7 @@ import {
 } from "@/lib/profile";
 import { failedRecords, registerBackgroundSync, syncFeedback } from "@/lib/outbox";
 import {
+  clearProfileFromPostHog,
   flushAnalytics,
   getAnalyticsConsent,
   initializeAnalyticsConsent,
@@ -379,12 +380,26 @@ export default function App() {
     document.addEventListener("visibilitychange", onVisible);
     const sw = navigator.serviceWorker;
     const onSwMessage = (e: MessageEvent) => {
-      if (e.data && e.data.type === "FEEDBACK_SYNCED" && e.data.sent > 0)
-        window.dispatchEvent(
-          new CustomEvent("healthmaths:toast", {
-            detail: "Your feedback has been sent successfully.",
-          }),
-        );
+      const data = e.data as
+        | { type?: unknown; sent?: unknown; feedbackTypes?: unknown }
+        | null;
+      if (!data || data.type !== "FEEDBACK_SYNCED" || !(Number(data.sent) > 0))
+        return;
+      // The service worker delivered queued feedback while the app was open but
+      // idle. Record each accepted submission exactly once; the worker only
+      // reports records it successfully delivered and deleted.
+      const types = Array.isArray(data.feedbackTypes)
+        ? data.feedbackTypes.filter(
+            (value): value is string => typeof value === "string",
+          )
+        : [];
+      for (const feedbackType of types)
+        track("feedback_submitted", { feedback_type: feedbackType });
+      window.dispatchEvent(
+        new CustomEvent("healthmaths:toast", {
+          detail: "Your feedback has been sent successfully.",
+        }),
+      );
     };
     sw?.addEventListener("message", onSwMessage);
     return () => {
@@ -1172,6 +1187,11 @@ export default function App() {
             : "not-consented";
         }}
         onClear={() => {
+          // Explicitly clearing a shared profile must withdraw the person
+          // properties already sent to PostHog. Send the $unset while profile
+          // consent is still recorded, then clear the local profile (which also
+          // resets the profile-data consent flag).
+          void clearProfileFromPostHog();
           clearLocalProfile();
           setProfile(null);
           setShareProfileData(false);

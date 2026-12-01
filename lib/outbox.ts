@@ -249,6 +249,10 @@ async function runSync(endpoint: string): Promise<SyncResult> {
 
     if (res.ok) {
       await db().delete(claimed.id);
+      // The server accepted this submission. Record it exactly once here; the
+      // record is deleted, so a retry or a concurrent drain cannot deliver (and
+      // therefore cannot track) the same submission again.
+      track("feedback_submitted", { feedback_type: claimed.type });
       result.sent++;
       continue;
     }

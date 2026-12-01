@@ -776,3 +776,82 @@ describe("existing analytics behaviour remains intact", () => {
     expect(fetchMock).toHaveBeenCalled();
   });
 });
+
+describe("repeated profile edits keep one PostHog identity", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("reuses the same distinct_id and $set-updates the username on each save", async () => {
+    const storage = memoryStorage();
+    vi.stubGlobal("localStorage", storage);
+    vi.stubGlobal("navigator", { onLine: true });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+    setAnalyticsConsent(true);
+    storage.setItem("healthmaths:v1:profile-data-consent", "yes");
+
+    await sendProfileDetailsToPostHog({
+      username: "Amina",
+      institution: "Test University",
+      professionCourse: "Nursing",
+      studentLevel: "Year 2",
+    });
+    await sendProfileDetailsToPostHog({
+      username: "Amina Bello",
+      institution: "Test University",
+      professionCourse: "Nursing",
+      studentLevel: "Year 3",
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const first = JSON.parse(fetchMock.mock.calls[0][1].body);
+    const second = JSON.parse(fetchMock.mock.calls[1][1].body);
+
+    // Same installation -> same person identity, no new anonymous id.
+    expect(second.distinct_id).toBe(first.distinct_id);
+    expect(storage.getItem("healthmaths:v1:analytics-id")).not.toBeNull();
+
+    // Both saves $set the current person properties; the latest username wins.
+    expect(second.properties.$set.username).toBe("Amina Bello");
+    expect(second.properties.$set.student_level).toBe("Year 3");
+    expect(second.properties.profile_action).toBe("shared");
+    // Email is never sent.
+    expect(second.properties.email).toBeUndefined();
+    expect(second.properties.$set.email).toBeUndefined();
+  });
+
+  it("does not create a new analytics id when a profile is saved", async () => {
+    const storage = memoryStorage();
+    vi.stubGlobal("localStorage", storage);
+    vi.stubGlobal("navigator", { onLine: true });
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "test-project-key");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://example.test");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+    setAnalyticsConsent(true);
+    storage.setItem("healthmaths:v1:profile-data-consent", "yes");
+
+    await sendProfileDetailsToPostHog({
+      username: "Amina",
+      institution: "Test University",
+      professionCourse: "Nursing",
+      studentLevel: "Year 2",
+    });
+    const idAfterFirst = storage.getItem("healthmaths:v1:analytics-id");
+
+    await sendProfileDetailsToPostHog({
+      username: "Amina Bello",
+      institution: "Test University",
+      professionCourse: "Nursing",
+      studentLevel: "Year 2",
+    });
+    const idAfterSecond = storage.getItem("healthmaths:v1:analytics-id");
+
+    expect(idAfterFirst).not.toBeNull();
+    expect(idAfterSecond).toBe(idAfterFirst);
+  });
+});
