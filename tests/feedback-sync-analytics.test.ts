@@ -58,7 +58,7 @@ describe("feedback_submitted tracking on synchronisation", () => {
     expect(mockTrack).toHaveBeenCalledTimes(1);
     expect(mockTrack).toHaveBeenCalledWith("feedback_submitted", {
       feedback_type: "Request a formula",
-    });
+    }, expect.any(String));
   });
 
   it("2. does not record anything when delivery fails (5xx)", async () => {
@@ -87,7 +87,7 @@ describe("feedback_submitted tracking on synchronisation", () => {
     expect(mockTrack).toHaveBeenCalledTimes(1);
     expect(mockTrack).toHaveBeenCalledWith("feedback_submitted", {
       feedback_type: "General feedback",
-    });
+    }, expect.any(String));
     expect(await outbox.pending()).toHaveLength(0);
   });
 
@@ -110,7 +110,7 @@ describe("feedback_submitted tracking on synchronisation", () => {
       await outbox.syncFeedback();
       expect(mockTrack).toHaveBeenCalledWith("feedback_submitted", {
         feedback_type: type,
-      });
+      }, expect.any(String));
     }
   });
 
