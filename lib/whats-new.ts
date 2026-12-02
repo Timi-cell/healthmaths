@@ -49,4 +49,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     ],
     date: "Nov 29, 2026",
   },
+  {
+    id: "2026-12-christmas-update",
+    title: "December with HealthMaths🎄",
+    body: [
+      "HealthMaths has been updated with a festive theme for the holiday season. We hope you enjoy the new look and feel of the app and we wish you a happy new month!",
+    ],
+    date: "Dec 1, 2026",
+  },
 ];

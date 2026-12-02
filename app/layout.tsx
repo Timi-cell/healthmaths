@@ -82,7 +82,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(()=>{try{var t=JSON.parse(localStorage.getItem('healthmaths:v1:theme')||'null');if(t==='dark'||t==='green')document.documentElement.dataset.theme=t}catch{}try{if(sessionStorage.getItem('healthmaths:update-reload-pending')==='true'){sessionStorage.removeItem('healthmaths:update-reload-pending');document.documentElement.dataset.updating='true';document.documentElement.dataset.showIntro='true';document.documentElement.dataset.introStart=String(Date.now())}}catch{}})();",
+              "(()=>{try{var t=JSON.parse(localStorage.getItem('healthmaths:v1:theme')||'null');if(t==='dark'||t==='green')document.documentElement.dataset.theme=t}catch{}document.documentElement.dataset.showIntro='true';document.documentElement.dataset.introStart=String(Date.now());try{if(sessionStorage.getItem('healthmaths:update-reload-pending')==='true'){sessionStorage.removeItem('healthmaths:update-reload-pending');document.documentElement.dataset.updating='true'}}catch{}})();",
           }}
         />
       </head>
