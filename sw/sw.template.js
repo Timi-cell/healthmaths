@@ -11,7 +11,14 @@
 // POSTs each record to /api/feedback, deleting it only after a server ack.
 importScripts("/feedback-db.js");
 const VERSION = "healthmaths-__VERSION__";
-const CORE = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
+const CORE = [
+  "/",
+  "/manifest.webmanifest",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon.png",
+  "/apple-icon.png",
+];
 const ASSET = /\/_next\/static\/[^"'\\\s)<>]+/g;
 const FEEDBACK_SYNC_TAG = "healthmaths-feedback-sync";
 const FEEDBACK_ENDPOINT = "/api/feedback";
