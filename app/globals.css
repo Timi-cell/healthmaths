@@ -326,11 +326,30 @@
   height: 21px;
   stroke-width: 2;
 }
-.update-list {
-  display: grid;
-  gap: 12px;
-  max-height: min(42dvh, 360px);
-  overflow-y: auto;
+.month-group {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.month-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+.month-title {
+  font-weight: 700;
+  font-size: 1rem;
+}
+.month-count {
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-left: auto;
 }
 .update-card {
   border: 1px solid var(--line);

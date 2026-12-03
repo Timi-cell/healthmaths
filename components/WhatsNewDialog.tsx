@@ -29,7 +29,35 @@ export default function WhatsNewDialog({
   onExplore,
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [expandedIds, setExpandedIds] = useState<string[]>([]);
+  const [expandedMonths, setExpandedMonths] = useState<string[]>([]);
+  const [expandedUpdates, setExpandedUpdates] = useState<string[]>([]);
+
+  const grouped = (() => {
+    const map = new Map<string, { key: string; label: string; sort: number; entries: WhatsNewEntry[] }>();
+    for (const entry of entries) {
+      const parsed = entry.date ? new Date(entry.date) : null;
+      const valid = parsed && !Number.isNaN(parsed.getTime());
+      const label = valid
+        ? parsed!.toLocaleDateString("en-US", { month: "long", year: "numeric" })
+        : "Updates";
+      const sort = valid ? parsed!.getFullYear() * 100 + parsed!.getMonth() : -1;
+      if (!map.has(label)) map.set(label, { key: label, label, sort, entries: [] });
+      map.get(label)!.entries.push(entry);
+    }
+    const groups = Array.from(map.values()).sort((a, b) => b.sort - a.sort);
+    if (groups.length && expandedMonths.length === 0) {
+      // default expand newest month
+    }
+    return groups;
+  })();
+
+  useEffect(() => {
+    if (grouped.length) {
+      setExpandedMonths((current) =>
+        current.length ? current : [grouped[0].label],
+      );
+    }
+  }, [grouped]);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -64,61 +92,87 @@ export default function WhatsNewDialog({
       </div>
       {entries.length ? (
         <div className="update-list">
-          {entries.map((entry) => {
-            const expanded = expandedIds.includes(entry.id);
-            const unread = unreadIds.includes(entry.id);
-            const opened = openedIds.includes(entry.id);
-            const contentId = `whats-new-content-${entry.id}`;
-
+          {grouped.map((group) => {
+            const monthExpanded = expandedMonths.includes(group.label);
+            const monthId = `month-${group.label}`;
             return (
-              <article
-                className={`update-card ${unread ? "is-unread" : "is-read"}${expanded ? " is-open" : ""}`}
-                key={entry.id}
-              >
+              <section className="month-group" key={group.label}>
                 <button
-                  className="update-accordion-toggle"
+                  className="month-toggle"
                   type="button"
-                  aria-expanded={expanded}
-                  aria-controls={contentId}
+                  aria-expanded={monthExpanded}
+                  aria-controls={monthId}
                   onClick={() => {
-                    if (expanded) {
-                      setExpandedIds((current) =>
-                        current.filter((id) => id !== entry.id),
-                      );
-                    } else {
-                      setExpandedIds((current) =>
-                        current.includes(entry.id)
-                          ? current
-                          : [...current, entry.id],
-                      );
-                      onRead(entry.id);
-                    }
+                    setExpandedMonths((current) =>
+                      current.includes(group.label)
+                        ? current.filter((m) => m !== group.label)
+                        : [...current, group.label],
+                    );
                   }}
                 >
-                  <span className="update-accordion-title">
-                    <strong>{entry.title}</strong>
-                    <span className="update-status">
-                      {opened ? "Opened" : unread ? "New update" : "Read"}
-                    </span>
-                  </span>
-                  {entry.date && <time>{entry.date}</time>}
+                  <span className="month-title">{group.label}</span>
+                  <span className="month-count">{group.entries.length} updates</span>
                   <span className="update-chevron" aria-hidden="true" />
                 </button>
-                <div id={contentId} className="update-content" hidden={!expanded}>
-                  {entry.body.map((paragraph, index) => (
-                    <p key={`${entry.id}-${index}`}>{paragraph}</p>
-                  ))}
-                  {entry.action && (
-                    <button
-                      className="btn update-card-action"
-                      type="button"
-                      onClick={() => onExplore(entry.action!.formulaId)}
-                    >
-                      {entry.action.label}
-                    </button>
-                  )}
+                <div id={monthId} hidden={!monthExpanded}>
+                  {group.entries.map((entry) => {
+                    const expanded = expandedUpdates.includes(entry.id);
+                    const unread = unreadIds.includes(entry.id);
+                    const opened = openedIds.includes(entry.id);
+                    const contentId = `whats-new-content-${entry.id}`;
+
+                    return (
+                      <article
+                        className={`update-card ${unread ? "is-unread" : "is-read"}${expanded ? " is-open" : ""}`}
+                        key={entry.id}
+                      >
+                        <button
+                          className="update-accordion-toggle"
+                          type="button"
+                          aria-expanded={expanded}
+                          aria-controls={contentId}
+                          onClick={() => {
+                            if (expanded) {
+                              setExpandedUpdates((current) =>
+                                current.filter((id) => id !== entry.id),
+                              );
+                            } else {
+                              setExpandedUpdates((current) =>
+                                current.includes(entry.id)
+                                  ? current
+                                  : [...current, entry.id],
+                              );
+                              onRead(entry.id);
+                            }
+                          }}
+                        >
+                          <span className="update-accordion-title">
+                            <strong>{entry.title}</strong>
+                            <span className="update-status">
+                              {opened ? "Opened" : unread ? "New update" : "Read"}
+                            </span>
+                          </span>
+                          <span className="update-chevron" aria-hidden="true" />
+                        </button>
+                        <div id={contentId} className="update-content" hidden={!expanded}>
+                          {entry.body.map((paragraph, index) => (
+                            <p key={`${entry.id}-${index}`}>{paragraph}</p>
+                          ))}
+                          {entry.action && (
+                            <button
+                              className="btn update-card-action"
+                              type="button"
+                              onClick={() => onExplore(entry.action!.formulaId)}
+                            >
+                              {entry.action.label}
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
-              </article>
+              </section>
             );
           })}
         </div>
