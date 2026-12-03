@@ -18,6 +18,7 @@ export const U: Record<string, Record<string, number>> = {
   rate: { "mL/hr": 1, "mL/day": 1 / 24 },
   area: { "m²": 1 },
   idx: { "kg/m²": 1 },
+  cal: { "kcal": 1, "kcal/day": 1, "kcal/min": 1, "kcal/hr": 1 },
   crcl: { "mL/min": 1 },
   ratio: { mmHg: 1 },
   date: { "calendar date": 1 },

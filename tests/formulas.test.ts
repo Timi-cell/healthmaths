@@ -429,7 +429,7 @@ describe("unit conversions (base = value x factor)", () => {
 
 describe("registry integrity (catches mistakes when you add formulas)", () => {
   it("contains the 111 existing formulas plus the 3 paediatrics formulas", () =>
-    expect(F).toHaveLength(114));
+    expect(F).toHaveLength(126));
   it("includes the intended formula additions", () => {
     expect(F.map((f) => f.id)).toEqual(
       expect.arrayContaining([

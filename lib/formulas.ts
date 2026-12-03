@@ -2,6 +2,7 @@ import { r } from "./units";
 import { cardio, cardioZG, cardioIC, cardioHU } from "./cardio";
 import { anthropometry, anthropometryZG } from "./anthropometry";
 import { pedsLfaZ, pedsMUACScreen, pedsWfaZ } from "./pediatrics/formulas";
+import { physicalActivity } from "./physicalActivity";
 
 export type V = Record<string, number>;
 export type Result =
@@ -2679,6 +2680,9 @@ Object.assign(ZG, anthropometryZG);
 
 // Merge the paediatrics pack (lib/pediatrics/formulas.ts)
 F.push(pedsWfaZ, pedsLfaZ, pedsMUACScreen);
+
+// Merge the physical activity pack (lib/physicalActivity.ts)
+F.push(...physicalActivity);
 
 const systemByTopic: Record<string, string> = {
   Haemodynamics: "Cardiovascular",
