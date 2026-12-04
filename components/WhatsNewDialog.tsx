@@ -112,7 +112,7 @@ export default function WhatsNewDialog({
                 >
                   <span className="month-title">{group.label}</span>
                   <span className="month-count">
-                  {group.entries.length} {group.entries.length === 1 ? "update" : "updates"}
+                  {group.entries.length} {group.entries.length === 1 ? " update" : " updates"}
                 </span>
                   <span className="update-chevron" aria-hidden="true" />
                 </button>
