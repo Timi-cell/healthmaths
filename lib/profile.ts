@@ -96,3 +96,14 @@ export function getProfileDataConsent(): boolean {
 export function setProfileDataConsent(enabled: boolean): void {
   localStorage.setItem(PROFILE_DATA_CONSENT_KEY, enabled ? "yes" : "no");
 }
+
+
+export function isProfileComplete(profile: LocalProfile | null): boolean {
+  if (!profile) return false;
+  if (!profile.username.trim()) return false;
+  if (!profile.email.trim() || !isValidEmail(profile.email.trim())) return false;
+  if (!profile.institution.trim()) return false;
+  if (!profile.professionCourse.trim()) return false;
+  if (!profile.studentLevel.trim()) return false;
+  return true;
+}

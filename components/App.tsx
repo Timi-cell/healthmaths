@@ -29,6 +29,7 @@ import {
   clearLocalProfile,
   getProfileDataConsent,
   loadLocalProfile,
+  isProfileComplete,
   setProfileDataConsent,
   saveLocalProfile,
   type LocalProfile,
@@ -217,6 +218,8 @@ export default function App() {
   const privacyDialog = useRef<HTMLDialogElement>(null);
   const appOpened = useRef(false);
   const profileTipShown = useRef(false);
+  const profileReminderTimer = useRef<number | null>(null);
+  const profileReminderStarted = useRef(false);
   const previousOnline = useRef<boolean | null>(null);
   const themeTransitionTimer = useRef<number | null>(null);
 
@@ -297,6 +300,41 @@ export default function App() {
       }),
     );
   }, [ready, introComplete, profile]);
+  // Automatic profile completion reminder: open immediately on launch if incomplete.
+  useEffect(() => {
+    if (!ready || !introComplete || profileReminderStarted.current) return;
+    profileReminderStarted.current = true;
+    if (!isProfileComplete(profile)) setProfileOpen(true);
+  }, [ready, introComplete, profile]);
+  // Schedule a repeat 2 minutes after dismissal while profile remains incomplete.
+  useEffect(() => {
+    if (!ready || !introComplete) return;
+    if (isProfileComplete(profile)) {
+      if (profileReminderTimer.current !== null) {
+        window.clearTimeout(profileReminderTimer.current);
+        profileReminderTimer.current = null;
+      }
+      return;
+    }
+    if (profileOpen) {
+      if (profileReminderTimer.current !== null) {
+        window.clearTimeout(profileReminderTimer.current);
+        profileReminderTimer.current = null;
+      }
+      return;
+    }
+    if (profileReminderTimer.current !== null) return;
+    profileReminderTimer.current = window.setTimeout(() => {
+      profileReminderTimer.current = null;
+      if (!isProfileComplete(profile)) setProfileOpen(true);
+    }, 120000);
+    return () => {
+      if (profileReminderTimer.current !== null) {
+        window.clearTimeout(profileReminderTimer.current);
+        profileReminderTimer.current = null;
+      }
+    };
+  }, [ready, introComplete, profile, profileOpen]);
   useEffect(() => {
     const finishIntro = () => setIntroComplete(true);
     if (document.documentElement.dataset.showIntro !== "true") {
