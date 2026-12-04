@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import UpdateModal from "@/components/UpdateModal";
 import { track } from "@/lib/analytics";
 
 export default function RegisterSW() {
   const [toast, setToast] = useState("");
   const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const toastTimeout = useRef<number | null>(null);
+  const dismissedWorker = useRef<ServiceWorker | null>(null);
 
-  // Small messages from anywhere in the app: window.dispatchEvent(new CustomEvent('healthmaths:toast', { detail: '...' }))
   useEffect(() => {
     const showUpdatedToast = () => {
       setToast("App Updated!");
@@ -65,7 +67,6 @@ export default function RegisterSW() {
       return;
     let reloading = false;
     let wantsUpdate = false;
-    let reportedWaiting = false;
     let disposed = false;
     let cleanupRegistrationListeners = () => {};
     const sw = navigator.serviceWorker;
@@ -86,6 +87,14 @@ export default function RegisterSW() {
     };
     const appWindow = window as Window & { __applyUpdate?: () => void };
 
+    const presentUpdate = (worker: ServiceWorker) => {
+      if (dismissedWorker.current === worker) return;
+      if (!navigator.onLine) return;
+      if (!sw.controller) return;
+      setWaiting(worker);
+      setUpdateModalOpen(true);
+    };
+
     sw.register("/sw.js")
       .then((reg) => {
         if (disposed) return;
@@ -93,27 +102,31 @@ export default function RegisterSW() {
           if (navigator.onLine) reg.update().catch(() => {});
         };
 
-        // A new version has downloaded and is waiting for the user's go-ahead.
         const showWaitingUpdate = (worker: ServiceWorker) => {
-          setWaiting(worker);
-          if (!reportedWaiting) {
-            reportedWaiting = true;
-          }
+          if (reg.waiting !== worker) return;
+          presentUpdate(worker);
         };
         if (reg.waiting && sw.controller) showWaitingUpdate(reg.waiting);
         const onUpdateFound = () => {
           const w = reg.installing;
           w?.addEventListener("statechange", () => {
-            if (w.state === "installed" && sw.controller)
+            if (w.state === "installed" && sw.controller && reg.waiting === w)
               showWaitingUpdate(w);
           });
         };
         reg.addEventListener("updatefound", onUpdateFound);
-        // Check at startup, when connectivity returns, and when the app resumes.
         checkForUpdate();
-        const onOnline = () => checkForUpdate();
+        const onOnline = () => {
+          checkForUpdate();
+          if (reg.waiting && sw.controller && dismissedWorker.current !== reg.waiting)
+            presentUpdate(reg.waiting);
+        };
         const onVisibility = () => {
-          if (document.visibilityState === "visible") checkForUpdate();
+          if (document.visibilityState === "visible") {
+            checkForUpdate();
+            if (reg.waiting && sw.controller && dismissedWorker.current !== reg.waiting && navigator.onLine)
+              presentUpdate(reg.waiting);
+          }
         };
         addEventListener("online", onOnline);
         document.addEventListener("visibilitychange", onVisibility);
@@ -128,7 +141,6 @@ export default function RegisterSW() {
     sw.addEventListener("controllerchange", onControllerChange);
     appWindow.__applyUpdate = applyUpdate;
 
-    // Ask the browser not to evict our saved data and cached app when storage is tight.
     navigator.storage?.persist?.().catch(() => {});
     sw.ready
       .then(() => {
@@ -151,25 +163,34 @@ export default function RegisterSW() {
     };
   }, []);
 
-  const update = () => {
+  const handleUpdate = () => {
     (window as Window & { __applyUpdate?: () => void }).__applyUpdate?.();
     document.documentElement.dataset.showIntro = "true";
     document.documentElement.dataset.introStart = String(Date.now());
     document.documentElement.dataset.updating = "true";
     window.dispatchEvent(new Event("healthmaths:updating"));
     waiting?.postMessage({ type: "SKIP_WAITING" });
+    setUpdateModalOpen(false);
   };
 
-  if (waiting && toast !== "App Updated!")
-    return (
-      <div className="toast" role="status">
-        <span>We've added some updates!</span>
-        <button onClick={update}>Update HealthMaths</button>
-      </div>
-    );
-  return toast ? (
-    <div className="toast" role="status">
-      {toast}
-    </div>
-  ) : null;
+  const handleIgnore = () => {
+    if (waiting) dismissedWorker.current = waiting;
+    setUpdateModalOpen(false);
+    setWaiting(null);
+  };
+
+  return (
+    <>
+      <UpdateModal
+        open={updateModalOpen}
+        onUpdate={handleUpdate}
+        onIgnore={handleIgnore}
+      />
+      {toast ? (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      ) : null}
+    </>
+  );
 }
