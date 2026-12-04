@@ -95,6 +95,10 @@ const TABS: [Tab, string, string][] = [
   ["history", "history", "History"],
   ["whatsNew", "new", "What's New"],
 ];
+// Two-panel, independently scrollable workspace. Kept in sync with the
+// matching media query in globals.css so scroll save/restore targets the
+// element that actually owns scrolling at the current viewport.
+const WORKSPACE_QUERY = "(min-width: 861px) and (min-height: 600px)";
 
 const FormulaButton = memo(function FormulaButton({
   formula,
@@ -206,6 +210,7 @@ export default function App() {
   const [installPromptKey, setInstallPromptKey] = useState(0);
   const search = useRef<HTMLInputElement>(null);
   const calculator = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLElement>(null);
   const formulaListScroll = useRef<number | null>(null);
   const restoreFormulaListScroll = useRef<number | null>(null);
   const deleteDialog = useRef<HTMLDialogElement>(null);
@@ -531,7 +536,10 @@ export default function App() {
     let restoreFrame = 0;
     const frame = window.requestAnimationFrame(() => {
       restoreFrame = window.requestAnimationFrame(() => {
-        if (document.scrollingElement) {
+        const list = listRef.current;
+        if (window.matchMedia(WORKSPACE_QUERY).matches && list) {
+          list.scrollTop = scrollTop;
+        } else if (document.scrollingElement) {
           document.scrollingElement.scrollTop = scrollTop;
         } else {
           window.scrollTo(0, scrollTop);
@@ -575,9 +583,18 @@ export default function App() {
     setFormulaOpened(true);
     save(KEYS.formulaOpened, true);
   }, []);
+  // On the desktop workspace the formula list owns its own scrolling; elsewhere
+  // the page scrolls. Read from whichever element is actually scrollable so
+  // scroll restoration stays correct across breakpoints.
+  const readFormulaListScroll = useCallback(
+    () =>
+      window.matchMedia(WORKSPACE_QUERY).matches && listRef.current
+        ? listRef.current.scrollTop
+        : (document.scrollingElement?.scrollTop ?? window.scrollY),
+    [],
+  );
   const openFormula = useCallback((f: Formula) => {
-    formulaListScroll.current =
-      document.scrollingElement?.scrollTop ?? window.scrollY;
+    formulaListScroll.current = readFormulaListScroll();
     markFormulaOpened();
     track("formula_viewed", {
       formula_name: f.n,
@@ -589,12 +606,11 @@ export default function App() {
     setOpen(window.matchMedia("(max-width: 860px)").matches);
     setFormulaAddress(f.id);
     revealCalculator();
-  }, [markFormulaOpened, revealCalculator, setFormulaAddress]);
+  }, [markFormulaOpened, readFormulaListScroll, revealCalculator, setFormulaAddress]);
   const openEntry = (e: Entry) => {
     const f = F.find((x) => x.id === e.fid);
     if (!f) return;
-    formulaListScroll.current =
-      document.scrollingElement?.scrollTop ?? window.scrollY;
+    formulaListScroll.current = readFormulaListScroll();
     markFormulaOpened();
     track("formula_viewed", {
       formula_name: f.n,
@@ -1063,7 +1079,7 @@ export default function App() {
             ))}
           </div>
 
-          <nav className="list" aria-label="Formulas">
+          <nav className="list" aria-label="Formulas" ref={listRef}>
             {tab === "all" &&
               (shown.length ? (
                 shown.map((f) => (
