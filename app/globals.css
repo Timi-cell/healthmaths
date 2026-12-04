@@ -2151,6 +2151,59 @@ dialog {
 .delete-dialog .actions .btn.danger {
   background: var(--danger);
 }
+.update-dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: clamp(24px, 5vw, 34px);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(13, 148, 136, 0.10), transparent 48%),
+    var(--bg);
+}
+.update-dialog-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  margin-bottom: 18px;
+  border: 1px solid color-mix(in srgb, var(--action) 30%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--action) 12%, transparent);
+  color: var(--action);
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+.update-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.update-dialog > p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.update-dialog .actions {
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+.update-dialog .actions .btn {
+  min-height: 46px;
+}
+@media (max-width: 480px) {
+  .update-dialog .actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .update-dialog .actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
 dialog::backdrop {
   background: rgba(8, 26, 32, 0.62);
   backdrop-filter: blur(6px);
@@ -2158,6 +2211,7 @@ dialog::backdrop {
 }
 #feedback-dialog[open],
 .delete-dialog[open],
+.update-dialog[open],
 .privacy-dialog[open],
 .profile-dialog[open] {
   animation: modal-arrive 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;

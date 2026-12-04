@@ -38,7 +38,7 @@ export default function UpdateModal({
   return (
     <dialog
       ref={dialogRef}
-      className="update-modal"
+      className="update-dialog"
       aria-labelledby="update-modal-title"
       aria-describedby="update-modal-desc"
       onClose={onIgnore}
@@ -46,44 +46,38 @@ export default function UpdateModal({
         if (e.target === e.currentTarget) onIgnore();
       }}
     >
-      <div className="update-modal-card">
-        <div className="update-modal-icon" aria-hidden="true">
-          <svg
-            width="40"
-            height="40"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M21 12a9 9 0 1 1-3-6.7" />
-            <path d="M21 3v6h-6" />
-          </svg>
-        </div>
-        <h2 id="update-modal-title">A new update for you</h2>
-        <p id="update-modal-desc">
-          We&apos;ve made improvements to HealthMaths. Update now to enjoy the
-          latest experience.
-        </p>
-        <div className="update-modal-actions">
-          <button
-            ref={primaryRef}
-            type="button"
-            className="btn primary update-modal-primary"
-            onClick={onUpdate}
-          >
-            Update app
-          </button>
-          <button
-            type="button"
-            className="btn update-modal-secondary"
-            onClick={onIgnore}
-          >
-            Ignore update
-          </button>
-        </div>
+      <div className="update-dialog-icon" aria-hidden="true">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M21 12a9 9 0 1 1-3-6.7" />
+          <path d="M21 3v6h-6" />
+        </svg>
+      </div>
+      <h2 id="update-modal-title">A new update for you</h2>
+      <p id="update-modal-desc">
+        We&apos;ve made improvements to HealthMaths. Update now to enjoy the
+        latest experience.
+      </p>
+      <div className="actions">
+        <button
+          ref={primaryRef}
+          type="button"
+          className="btn primary"
+          onClick={onUpdate}
+        >
+          Update app
+        </button>
+        <button type="button" className="btn" onClick={onIgnore}>
+          Ignore update
+        </button>
       </div>
     </dialog>
   );
