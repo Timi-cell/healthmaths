@@ -61,7 +61,7 @@ export default function UpdateModal({
           <path d="M21 3v6h-6" />
         </svg>
       </div>
-      <h2 id="update-modal-title">A new update for you</h2>
+      <h2 id="update-modal-title">A New Update For You</h2>
       <p id="update-modal-desc">
         We&apos;ve made improvements to HealthMaths. Update now to enjoy the
         latest experience.
