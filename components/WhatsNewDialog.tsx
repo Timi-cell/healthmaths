@@ -52,12 +52,12 @@ export default function WhatsNewDialog({
   })();
 
   useEffect(() => {
-    if (grouped.length) {
-      setExpandedMonths((current) =>
-        current.length ? current : [grouped[0].label],
-      );
-    }
-  }, [grouped]);
+    if (!open) return;
+    const first = grouped[0]?.label;
+    setExpandedMonths(first ? [first] : []);
+    setExpandedUpdates([]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -111,7 +111,9 @@ export default function WhatsNewDialog({
                   }}
                 >
                   <span className="month-title">{group.label}</span>
-                  <span className="month-count">{group.entries.length} updates</span>
+                  <span className="month-count">
+                  {group.entries.length} {group.entries.length === 1 ? "update" : "updates"}
+                </span>
                   <span className="update-chevron" aria-hidden="true" />
                 </button>
                 <div id={monthId} hidden={!monthExpanded}>
@@ -149,7 +151,7 @@ export default function WhatsNewDialog({
                           <span className="update-accordion-title">
                             <strong>{entry.title}</strong>
                             <span className="update-status">
-                              {opened ? "Opened" : unread ? "New update" : "Read"}
+                              {opened ? "Opened" : unread ? "New" : "Read"}
                             </span>
                           </span>
                           <span className="update-chevron" aria-hidden="true" />

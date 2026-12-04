@@ -355,6 +355,7 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--glass);
+  margin-bottom: 12px;
   animation: soft-rise 280ms ease both;
   transition:
     border-color 180ms ease,
