@@ -1136,7 +1136,7 @@ export const F: Formula[] = [
           "PCV = (RBC × MCV) ÷ 10",
           `PCV = (${r(v.rbc, 2)} × ${r(v.mcv, 1)}) ÷ 10 = ${r(value, 1)}%`,
         ],
-        note: `${status} (${r(value, 1)}%): ${finding} the ${reference.label.toLowerCase()} reference interval of ${low}–${high}%. ${implication} Interpret with haemoglobin, RBC indices, clinical context and the laboratory report.`,
+        note: `Classification: ${status} (${r(value, 1)}%). ${finding === "below" ? "Below" : finding === "above" ? "Above" : "Within"} the ${reference.label.toLowerCase()} reference interval of ${low}–${high}%. ${implication} Interpret with haemoglobin, RBC indices, clinical context and the laboratory report.`,
       };
     },
   },
