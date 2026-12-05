@@ -1141,6 +1141,49 @@ export const F: Formula[] = [
     },
   },
   {
+    id: "anemia-severity-pcv",
+    n: "Anemia severity from PCV",
+    al: "pcv anaemia anemia haemoglobin hemoglobin severity who",
+    s: "Haematology",
+    d: "Estimates haemoglobin from PCV and classifies anaemia severity using WHO 2024 adult thresholds.",
+    src: "WHO 2024 haemoglobin thresholds for adults aged 15-65 years; PCV / 3 approximation",
+    lim: "Educational estimation only. PCV is not haemoglobin; PCV / 3 is approximate. Use laboratory-measured haemoglobin for diagnosis. Adult non-pregnant thresholds; do not apply to pregnant women or children.",
+    in: [
+      { id: "pcv", l: "PCV (%)", d: "pct", min: 1, max: 75, u: "%" },
+      { id: "sex", l: "Sex reference category", o: ["Male", "Female"] },
+    ],
+    out: "alb",
+    dg: 1,
+    math: { label: "Estimated Hb", numerator: "PCV (%)", denominator: "3" },
+    departments: ["Haematology", "Medicine"],
+    more: [
+      "PCV is not the same measurement as haemoglobin. PCV / 3 is an approximate relationship that can vary with red cell size, hydration and other clinical factors.",
+      "Anaemia severity should be determined using directly measured haemoglobin. The estimated classification does not identify the cause of anaemia.",
+      "WHO thresholds apply to adults aged 15-65 years and non-pregnant women. Do not apply these adult thresholds to pregnant women or children.",
+      "A normal estimated haemoglobin does not definitively exclude anaemia.",
+    ],
+    f: (v) => {
+      if (!Number.isFinite(v.pcv) || v.pcv <= 0 || v.pcv > 75) {
+        return { err: "Enter a valid PCV value greater than zero and within a plausible range." };
+      }
+      const hb = v.pcv / 3;
+      const population = v.sex === 0 ? "men" : "nonPregnantWomen";
+      const classification = classifyAdultHb(hb, population);
+      const thresholds =
+        population === "men"
+          ? "Men: no anaemia >=13.0, mild 11.0-12.9, moderate 8.0-10.9, severe <8.0 g/dL"
+          : "Non-pregnant women: no anaemia >=12.0, mild 11.0-11.9, moderate 8.0-10.9, severe <8.0 g/dL";
+      return {
+        val: hb,
+        steps: [
+          "Estimated Hb (g/dL) = PCV (%) / 3",
+          `Estimated Hb = ${r(v.pcv, 2)} / 3 = ${r(hb, 1)} g/dL`,
+        ],
+        note: `Entered PCV: ${r(v.pcv, 1)}%. Sex reference category: ${v.sex === 0 ? "Male" : "Female"}. Estimated haemoglobin: ${r(hb, 1)} g/dL. Estimated classification: ${classification}. Applicable WHO thresholds: ${thresholds}. Important: PCV-to-haemoglobin is an approximation, not a direct measurement; diagnose and grade anaemia using laboratory-measured haemoglobin.`,
+      };
+    },
+  },
+  {
     id: "anc",
     n: "Absolute neutrophil count (ANC)",
     al: "absolute neutrophil count anc neutrophils bands white blood cell mls",
