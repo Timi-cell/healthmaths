@@ -1741,6 +1741,73 @@ main {
   padding: 9px 15px;
   border-radius: 14px;
 }
+.result-block {
+  margin-top: 16px;
+  padding: 15px 17px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  background: rgba(8, 26, 32, 0.2);
+}
+.result-block h3 {
+  margin: 0 0 9px;
+  font-size: 0.96rem;
+  letter-spacing: 0.01em;
+}
+.result-block p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.stage-breakdown ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stage-breakdown li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.45;
+}
+.stage-breakdown li.active {
+  border-color: rgba(213, 244, 230, 0.72);
+  background: rgba(213, 244, 230, 0.2);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 #d5f4e6;
+}
+.stage-code {
+  min-width: 3.2em;
+  font-weight: 800;
+}
+.stage-range {
+  min-width: 5.2em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+.stage-description {
+  flex: 1 1 12em;
+}
+.stage-current {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #d5f4e6;
+  color: #0f3d3a;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .result-actions {
   display: flex;
   flex-wrap: wrap;

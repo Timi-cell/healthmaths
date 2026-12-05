@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { F, GC, HU, IC, ZG, type V } from "../lib/formulas";
+import {
+  F,
+  GC,
+  GFR_STAGES,
+  HU,
+  IC,
+  PCV_REFERENCE,
+  WHO_HB_ADULT,
+  ZG,
+  classifyAdultHb,
+  gfrResultBlocks,
+  gfrStageFor,
+  type V,
+} from "../lib/formulas";
 import { U } from "../lib/units";
 
 const run = (id: string, v: V) => {
@@ -32,6 +45,64 @@ describe("formula maths", () => {
   });
   it("eGFR CKD-EPI 2021: female, 60 y, creatinine 1 mg/dL", () =>
     expect(run("egfr", { a: 60, c: 1, x: 0 }).val).toBeCloseTo(64.5, 0));
+  it("eGFR CKD-EPI 2021: male, 60 y, creatinine 1 mg/dL", () =>
+    expect(run("egfr", { a: 60, c: 1, x: 1 }).val).toBeCloseTo(86.2, 0));
+  it("eGFR rejects an age below 18 years", () =>
+    expect(F.find((f) => f.id === "egfr")!.f({ a: 17, c: 1, x: 0 })).toHaveProperty(
+      "err",
+    ));
+  it("PCV: RBC 5.0 ×10¹²/L and MCV 90 fL gives 45%", () =>
+    expect(run("pcv", { rbc: 5, mcv: 90, sex: 0 }).val).toBeCloseTo(45, 5));
+  it("PCV: female reference marks 34.4% as low", () => {
+    const result = run("pcv", { rbc: 4.3, mcv: 80, sex: 1 });
+    expect(result.val).toBeCloseTo(34.4, 5);
+    expect(result.note).toContain("Low PCV");
+    expect(result.note).toContain("36–46%");
+  });
+  it("PCV: male reference marks 45% as within range", () => {
+    const result = run("pcv", { rbc: 5, mcv: 90, sex: 0 });
+    expect(result.note).toContain("Within reference range");
+    expect(result.note).toContain("41–53%");
+  });
+  it("PCV: male reference marks 55% as high", () => {
+    const result = run("pcv", { rbc: 5.5, mcv: 100, sex: 0 });
+    expect(result.val).toBeCloseTo(55, 5);
+    expect(result.note).toContain("High PCV");
+  });
+  it("PCV rejects missing or invalid inputs", () => {
+    const formula = F.find((f) => f.id === "pcv")!;
+    expect(formula.f({})).toHaveProperty("err");
+    expect(formula.f({ rbc: 0, mcv: 90, sex: 0 })).toHaveProperty("err");
+    expect(formula.f({ rbc: 5, mcv: 0, sex: 0 })).toHaveProperty("err");
+  });
+  it("PCV units convert ×10⁶/µL to ×10¹²/L one-to-one", () =>
+    expect(U.rbc["×10⁶/µL"]).toBe(U.rbc["×10¹²/L"]));
+  it("haemoglobin reference data includes WHO adult thresholds and conversion", () => {
+    expect(WHO_HB_ADULT.nonPregnantWomen.noAnaemia).toBe(12);
+    expect(WHO_HB_ADULT.men.noAnaemia).toBe(13);
+    expect(WHO_HB_ADULT.nonPregnantWomen.mild).toEqual([11, 11.9]);
+    expect(WHO_HB_ADULT.men.mild).toEqual([11, 12.9]);
+    expect(1 * U.hb["g/L"]).toBeCloseTo(0.1, 5);
+  });
+  it("haemoglobin classification distinguishes mild, moderate and severe anaemia", () => {
+    expect(classifyAdultHb(12.5, "nonPregnantWomen")).toBe("No anaemia");
+    expect(classifyAdultHb(11.5, "nonPregnantWomen")).toBe("Mild anaemia");
+    expect(classifyAdultHb(9, "nonPregnantWomen")).toBe("Moderate anaemia");
+    expect(classifyAdultHb(7.9, "nonPregnantWomen")).toBe("Severe anaemia");
+    expect(classifyAdultHb(13.2, "men")).toBe("No anaemia");
+    expect(classifyAdultHb(12, "men")).toBe("Mild anaemia");
+    expect(classifyAdultHb(10, "men")).toBe("Moderate anaemia");
+    expect(classifyAdultHb(7.9, "men")).toBe("Severe anaemia");
+  });
+  it("PCV reference and limitations communicate pregnancy and paediatric exclusions", () => {
+    const formula = F.find((f) => f.id === "pcv")!;
+    const more = Array.isArray(formula.more) ? formula.more.join(" ") : formula.more;
+    expect(more).toContain("trimester-specific");
+    expect(more).toContain("age-specific");
+    expect(more).toContain("do not independently establish its cause");
+    expect(PCV_REFERENCE.male.pcv).toEqual([41, 53]);
+    expect(PCV_REFERENCE.female.haemoglobin).toEqual([12, 15]);
+  });
   it("ANC: WBC 5.2, neutrophils 60%, bands 2%", () =>
     expect(run("anc", { w: 5.2, n: 60, b: 2 }).val).toBeCloseTo(3.224, 3));
   it("FENa: urine Na 40, serum Na 140, urine Cr 100, serum Cr 1", () =>
@@ -250,6 +321,99 @@ describe("formula maths", () => {
   });
 });
 
+describe("eGFR GFR staging", () => {
+  it.each([
+    [95, "G1"],
+    [75, "G2"],
+    [52, "G3a"],
+    [35, "G3b"],
+    [20, "G4"],
+    [12, "G5"],
+  ])("maps eGFR %i to %s", (value, code) => {
+    expect(gfrStageFor(value).code).toBe(code);
+  });
+
+  it.each([
+    [90, "G1"],
+    [60, "G2"],
+    [45, "G3a"],
+    [30, "G3b"],
+    [15, "G4"],
+    [14.9, "G5"],
+  ])("assigns boundary eGFR %i to %s", (value, code) => {
+    expect(gfrStageFor(value).code).toBe(code);
+  });
+
+  it("uses the exact six-category breakdown and descriptions", () => {
+    expect(
+      GFR_STAGES.map(({ code, range, interpretation }) => ({
+        code,
+        range,
+        interpretation,
+      })),
+    ).toEqual([
+      { code: "G1", range: "≥90", interpretation: "Normal or high" },
+      { code: "G2", range: "60–89", interpretation: "Mildly decreased" },
+      {
+        code: "G3a",
+        range: "45–59",
+        interpretation: "Mildly to moderately decreased",
+      },
+      {
+        code: "G3b",
+        range: "30–44",
+        interpretation: "Moderately to severely decreased",
+      },
+      { code: "G4", range: "15–29", interpretation: "Severely decreased" },
+      { code: "G5", range: "<15", interpretation: "Kidney failure" },
+    ]);
+  });
+
+  it("highlights the dynamically selected category and no other", () => {
+    const blocks = gfrResultBlocks(52);
+    const breakdown = blocks.find((block) => block.type === "stages");
+    if (!breakdown || breakdown.type !== "stages")
+      throw new Error("GFR stage breakdown is missing.");
+    expect(breakdown.items.filter((item) => item.active).map((item) => item.code)).toEqual([
+      "G3a",
+    ]);
+  });
+
+  it("eGFR result blocks highlight the category from the calculated value", () => {
+    const result = run("egfr", { a: 60, c: 1, x: 0 });
+    const breakdown = result.blocks?.find((block) => block.type === "stages");
+    if (!breakdown || breakdown.type !== "stages")
+      throw new Error("GFR stage breakdown is missing.");
+    expect(breakdown.items.filter((item) => item.active).map((item) => item.code)).toEqual([
+      "G2",
+    ]);
+  });
+
+  it("presents category, interpretation, breakdown, then clinical context", () => {
+    const titles = gfrResultBlocks(12)
+      .map((block) => block.title)
+      .filter(Boolean);
+    expect(titles).toEqual([
+      "GFR Category",
+      "Interpretation",
+      "GFR Stage Breakdown",
+      "Clinical context",
+    ]);
+  });
+
+  it("includes the full clinical context and avoids a standalone diagnosis claim", () => {
+    const context = gfrResultBlocks(12).find(
+      (block) => block.type === "text" && block.title === "Clinical context",
+    );
+    if (!context || context.type !== "text")
+      throw new Error("Clinical context is missing.");
+    expect(context.text).toContain("do not independently establish a diagnosis");
+    expect(context.text).toContain("at least three months");
+    expect(context.text).toContain("Albuminuria");
+    expect(context.text).toContain("should not be treated as a complete diagnosis");
+  });
+});
+
 describe("anthropometry formula maths", () => {
   it("WHR: waist 90 cm, hip 100 cm", () =>
     expect(run("whr", { waist: 90, hip: 100 }).val).toBeCloseTo(0.9, 4));
@@ -428,12 +592,13 @@ describe("unit conversions (base = value x factor)", () => {
 });
 
 describe("registry integrity (catches mistakes when you add formulas)", () => {
-  it("contains the 111 existing formulas plus the 3 paediatrics formulas", () =>
-    expect(F).toHaveLength(126));
+  it("contains 127 formulas", () =>
+    expect(F).toHaveLength(127));
   it("includes the intended formula additions", () => {
     expect(F.map((f) => f.id)).toEqual(
       expect.arrayContaining([
         "potassium-deficit",
+        "pcv",
         "serum-osmolality",
         "osmolar-gap",
         "free-water-deficit",

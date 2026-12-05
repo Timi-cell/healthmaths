@@ -28,6 +28,8 @@ export const U: Record<string, Record<string, number>> = {
   egfr: { "mL/min/1.73 m²": 1 },
   diopter: { D: 1 },
   wbc: { "×10⁹/L": 1 },
+  rbc: { "×10¹²/L": 1, "×10⁶/µL": 1 },
+  mcv: { fL: 1 },
   urea: { "mmol/L": 1 },
   gtt: { "gtt/min": 1 },
   walkDist: { m: 1, cm: 0.01, ft: 0.3048 },

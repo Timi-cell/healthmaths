@@ -5,8 +5,17 @@ import { pedsLfaZ, pedsMUACScreen, pedsWfaZ } from "./pediatrics/formulas";
 import { physicalActivity } from "./physicalActivity";
 
 export type V = Record<string, number>;
+export type ResultStage = {
+  code: string;
+  range: string;
+  interpretation: string;
+  active?: boolean;
+};
+export type ResultBlock =
+  | { type: "text"; title: string; text: string }
+  | { type: "stages"; title: string; items: ResultStage[] };
 export type Result =
-  | { val: number; steps: string[]; note?: string }
+  | { val: number; steps: string[]; note?: string; blocks?: ResultBlock[] }
   | { err: string };
 export type Input = {
   id: string;
@@ -45,6 +54,126 @@ export type Formula = {
   kind?: "outcome-measure";
   f: (v: V) => Result;
 };
+
+export const GFR_STAGES = [
+  {
+    code: "G1",
+    range: "≥90",
+    interpretation: "Normal or high",
+    min: 90,
+    max: Infinity,
+  },
+  {
+    code: "G2",
+    range: "60–89",
+    interpretation: "Mildly decreased",
+    min: 60,
+    max: 90,
+  },
+  {
+    code: "G3a",
+    range: "45–59",
+    interpretation: "Mildly to moderately decreased",
+    min: 45,
+    max: 60,
+  },
+  {
+    code: "G3b",
+    range: "30–44",
+    interpretation: "Moderately to severely decreased",
+    min: 30,
+    max: 45,
+  },
+  {
+    code: "G4",
+    range: "15–29",
+    interpretation: "Severely decreased",
+    min: 15,
+    max: 30,
+  },
+  {
+    code: "G5",
+    range: "<15",
+    interpretation: "Kidney failure",
+    min: 0,
+    max: 15,
+  },
+] as const;
+
+export const PCV_REFERENCE = {
+  male: {
+    label: "Adult male",
+    pcv: [41, 53],
+    haemoglobin: [13.0, 17.0],
+  },
+  female: {
+    label: "Adult female",
+    pcv: [36, 46],
+    haemoglobin: [12.0, 15.0],
+  },
+} as const;
+
+export const WHO_HB_ADULT = {
+  nonPregnantWomen: {
+    noAnaemia: 12.0,
+    mild: [11.0, 11.9],
+    moderate: [8.0, 10.9],
+    severeBelow: 8.0,
+  },
+  men: {
+    noAnaemia: 13.0,
+    mild: [11.0, 12.9],
+    moderate: [8.0, 10.9],
+    severeBelow: 8.0,
+  },
+} as const;
+
+export function gfrStageFor(value: number) {
+  return (
+    GFR_STAGES.find((stage) => value >= stage.min && value < stage.max) ??
+    GFR_STAGES[GFR_STAGES.length - 1]
+  );
+}
+
+export function gfrResultBlocks(value: number): ResultBlock[] {
+  const current = gfrStageFor(value);
+  return [
+    { type: "text", title: "GFR Category", text: current.code },
+    {
+      type: "text",
+      title: "Interpretation",
+      text: current.interpretation,
+    },
+    {
+      type: "stages",
+      title: "GFR Stage Breakdown",
+      items: GFR_STAGES.map((stage) => ({
+        code: stage.code,
+        range: stage.range,
+        interpretation: stage.interpretation,
+        active: stage.code === current.code,
+      })),
+    },
+    {
+      type: "text",
+      title: "Clinical context",
+      text: "GFR categories describe the level of kidney function; they do not independently establish a diagnosis of chronic kidney disease. CKD requires kidney abnormalities or markers of kidney damage persisting for at least three months. G1 and G2 alone do not establish CKD in the absence of other evidence of kidney damage. Albuminuria and the clinical context are important when assessing CKD. An isolated eGFR result should not be treated as a complete diagnosis.",
+    },
+  ];
+}
+
+export type AdultHbPopulation = "nonPregnantWomen" | "men";
+
+export function classifyAdultHb(
+  value: number,
+  population: AdultHbPopulation,
+): "No anaemia" | "Mild anaemia" | "Moderate anaemia" | "Severe anaemia" {
+  const thresholds = WHO_HB_ADULT[population];
+  if (value >= thresholds.noAnaemia) return "No anaemia";
+  if (value >= thresholds.mild[0]) return "Mild anaemia";
+  if (value >= thresholds.moderate[0]) return "Moderate anaemia";
+  return "Severe anaemia";
+}
 
 // The formula registry: add a new calculator by adding one object here.
 export const F: Formula[] = [
@@ -908,6 +1037,8 @@ export const F: Formula[] = [
     departments: ["Medicine", "Nephrology"],
     more: "The 2021 CKD-EPI creatinine equation estimates eGFR in mL/min/1.73 m² without a race coefficient. The sex-specific constants are κ = 0.7 and α = −0.241 for females, and κ = 0.9 and α = −0.302 for males. eGFR is an estimate, not a direct measurement, and creatinine-based estimates can be misleading when kidney function is changing rapidly or muscle mass is atypical. Interpret with clinical context and current local guidance.",
     f: (v) => {
+      if (!Number.isFinite(v.a) || !Number.isFinite(v.c) || v.a < 18)
+        return { err: "This adult eGFR equation requires age 18 years or older." };
       const female = v.x === 0;
       const kappa = female ? 0.7 : 0.9;
       const alpha = female ? -0.241 : -0.302;
@@ -925,6 +1056,87 @@ export const F: Formula[] = [
           `eGFR = 142 × min(${r(ratio, 3)}, 1)^${alpha} × max(${r(ratio, 3)}, 1)^−1.200 × 0.9938^${r(v.a, 0)}${female ? " × 1.012" : ""}`,
           `eGFR = ${r(value, 0)} mL/min/1.73 m²`,
         ],
+        blocks: gfrResultBlocks(value),
+      };
+    },
+  },
+  {
+    id: "pcv",
+    n: "Packed cell volume (PCV) / haematocrit",
+    al: "pcv packed cell volume haematocrit hematocrit anaemia anemia haemoglobin hemoglobin red cell count mcv",
+    s: "Haematology",
+    d: "Calculates packed cell volume (haematocrit) from the red blood cell count and mean corpuscular volume, with adult sex-specific interpretation.",
+    src: "Standard PCV = RBC × MCV ÷ 10; WHO 2024 haemoglobin thresholds",
+    lim: "Educational adult reference intervals only. The reporting laboratory's own reference interval should take precedence. PCV alone does not confirm anaemia or determine its cause; interpret with haemoglobin, RBC indices, clinical context and the full blood count.",
+    in: [
+      {
+        id: "rbc",
+        l: "Red blood cell count (RBC)",
+        d: "rbc",
+        min: 0.1,
+        max: 10,
+        u: "×10¹²/L",
+      },
+      {
+        id: "mcv",
+        l: "Mean corpuscular volume (MCV)",
+        d: "mcv",
+        min: 10,
+        max: 200,
+        u: "fL",
+      },
+      {
+        id: "sex",
+        l: "Sex for adult reference interval",
+        o: ["Male", "Female"],
+      },
+    ],
+    out: "pct",
+    dg: 1,
+    math: {
+      label: "PCV",
+      numerator: "RBC (×10¹²/L) × MCV (fL)",
+      denominator: "10",
+    },
+    departments: ["Haematology", "Medicine"],
+    more: [
+      "PCV (packed cell volume), also called haematocrit, is the proportion of blood occupied by red cells. It is calculated from the red-cell count and mean corpuscular volume. It is not the same as haemoglobin and is not calculated here from haemoglobin.",
+      "Adult reference intervals used for this educational interpretation: male PCV 41–53% and haemoglobin 13.0–17.0 g/dL; female PCV 36–46% and haemoglobin 12.0–15.0 g/dL. These are approximate adult reference intervals, not universal laboratory limits; the reporting laboratory's own reference interval should take precedence.",
+      "WHO 2024 haemoglobin thresholds for adults aged 15–65 years (1 g/dL = 10 g/L): non-pregnant women — no anaemia ≥12.0 g/dL, mild anaemia 11.0–11.9 g/dL, moderate anaemia 8.0–10.9 g/dL, severe anaemia <8.0 g/dL; men — no anaemia ≥13.0 g/dL, mild anaemia 11.0–12.9 g/dL, moderate anaemia 8.0–10.9 g/dL, severe anaemia <8.0 g/dL.",
+      "Pregnancy requires trimester-specific WHO cutoffs; do not apply non-pregnant female thresholds to pregnant users. Children and adolescents require age-specific thresholds; do not apply adult ranges to paediatric patients. WHO thresholds define anaemia but do not independently establish its cause, and PCV alone cannot determine the severity or cause of anaemia.",
+    ],
+    f: (v) => {
+      if (
+        !Number.isFinite(v.rbc) ||
+        !Number.isFinite(v.mcv) ||
+        v.rbc <= 0 ||
+        v.mcv <= 0
+      )
+        return { err: "Enter valid red blood cell count and MCV values." };
+      const value = (v.rbc * v.mcv) / 10;
+      const reference = v.sex === 0 ? PCV_REFERENCE.male : PCV_REFERENCE.female;
+      const [low, high] = reference.pcv;
+      const status =
+        value < low ? "Low PCV" : value > high ? "High PCV" : "Within reference range";
+      const finding =
+        value < low
+          ? "below"
+          : value > high
+            ? "above"
+            : "within";
+      const implication =
+        value < low
+          ? "A low PCV may support suspicion of anaemia, but it does not confirm anaemia or its cause."
+          : value > high
+            ? "A high PCV may be seen with dehydration or a raised red-cell mass; interpret it with the clinical context and laboratory report."
+            : "A PCV within the selected reference interval does not exclude anaemia or other red-cell disorders.";
+      return {
+        val: value,
+        steps: [
+          "PCV = (RBC × MCV) ÷ 10",
+          `PCV = (${r(v.rbc, 2)} × ${r(v.mcv, 1)}) ÷ 10 = ${r(value, 1)}%`,
+        ],
+        note: `${status} (${r(value, 1)}%): ${finding} the ${reference.label.toLowerCase()} reference interval of ${low}–${high}%. ${implication} Interpret with haemoglobin, RBC indices, clinical context and the laboratory report.`,
       };
     },
   },

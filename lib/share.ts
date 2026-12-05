@@ -1,5 +1,5 @@
 import { U } from "./units";
-import type { Formula } from "./formulas";
+import type { Formula, ResultBlock } from "./formulas";
 
 export function formatResultForCopy(
   formula: Formula,
@@ -8,6 +8,7 @@ export function formatResultForCopy(
   units: Record<string, string>,
   interpretation: string | undefined,
   url: string,
+  blocks?: ResultBlock[],
 ) {
   const inputs = formula.in
     .map((input) => {
@@ -21,6 +22,17 @@ export function formatResultForCopy(
   const lines = [`${formula.n}: ${result}`, `Inputs: ${inputs}`];
 
   if (interpretation) lines.push(`Interpretation: ${interpretation}`);
+  for (const block of blocks ?? []) {
+    if (block.type === "stages") {
+      lines.push(`${block.title}:`);
+      for (const item of block.items)
+        lines.push(
+          `${item.code} (${item.range}): ${item.interpretation}`,
+        );
+    } else {
+      lines.push(`${block.title}: ${block.text}`);
+    }
+  }
   lines.push(`Calculated with HealthMaths: ${url}`);
   return lines.join("\n");
 }

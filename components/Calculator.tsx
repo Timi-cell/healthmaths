@@ -368,6 +368,7 @@ export default function Calculator({
       units,
       res.note,
       formulaUrl(),
+      res.blocks,
     );
     try {
       await copyText(content);
@@ -506,6 +507,35 @@ export default function Calculator({
             </div>
             <Gauge f={f} val={res.val} outU={outU} />
             {res.note && <p className="note">{res.note}</p>}
+            {res.blocks?.map((block, index) =>
+              block.type === "stages" ? (
+                <div className="result-block stage-breakdown" key={index}>
+                  <h3>{block.title}</h3>
+                  <ul>
+                    {block.items.map((item) => (
+                      <li
+                        className={item.active ? "active" : undefined}
+                        key={item.code}
+                      >
+                        <span className="stage-code">{item.code}</span>
+                        <span className="stage-range">({item.range})</span>
+                        <span className="stage-description">
+                          {item.interpretation}
+                        </span>
+                        {item.active && (
+                          <span className="stage-current">Current</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <div className="result-block" key={index}>
+                  <h3>{block.title}</h3>
+                  <p>{block.text}</p>
+                </div>
+              ),
+            )}
             <div className="result-actions">
               <button className="btn" onClick={copyResult}>
                 Copy Result
