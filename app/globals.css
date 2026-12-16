@@ -192,6 +192,196 @@
 .profile-actions .btn {
   min-height: 46px;
 }
+
+/* ---- profile type tabs (student / professional) ---- */
+.profile-tabs {
+  display: flex;
+  width: 100%;
+  margin: 18px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--glass);
+  position: relative;
+  overflow: hidden;
+}
+.profile-tabs::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  background: var(--accent);
+  border-radius: 12px;
+  z-index: 0;
+  transition:
+    transform 320ms cubic-bezier(0.42, 0, 0.28, 1),
+    background-color 320ms ease;
+}
+.profile-tabs[data-state="professional"]::after {
+  transform: translateX(100%);
+}
+.profile-tabs button {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--muted);
+  transition: color 320ms ease;
+}
+.profile-tabs button[data-selected="true"] {
+  color: var(--brand);
+}
+.profile-tabs button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* ---- animated field panels per tab ---- */
+.profile-fields {
+  position: relative;
+  width: 100%;
+}
+.profile-fields > div {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+.profile-fields > div[data-active] {
+  position: relative;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---- searchable country dropdown ---- */
+.country-combobox {
+  margin: 14px 0 0;
+  width: 100%;
+}
+.country-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.country-label .required {
+  color: var(--warn);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.country-field {
+  position: relative;
+  width: 100%;
+}
+.country-combobox input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  box-sizing: border-box;
+}
+.country-combobox input:focus {
+  border-color: var(--action);
+  outline: 0;
+  box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.2);
+}
+.country-combobox input:disabled {
+  background: color-mix(in srgb, var(--muted) 12%, var(--field));
+  color: var(--muted);
+  border-color: color-mix(in srgb, var(--muted) 24%, var(--line));
+  cursor: default;
+}
+.country-combobox button[type="button"] {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  padding: 0;
+}
+.country-combobox button[type="button"]:hover {
+  color: var(--ink);
+}
+.country-listbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  bottom: auto;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--field);
+  color: var(--ink);
+  box-shadow: var(--sh);
+  z-index: 46;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.country-drop-up {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+.country-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
+}
+.country-option:last-child {
+  border-bottom: 0;
+}
+.country-option-highlighted {
+  background: color-mix(in srgb, var(--action) 18%, transparent);
+  outline: none;
+}
+.country-option-selected {
+  background: var(--accent);
+  color: var(--brand);
+  font-weight: 700;
+}
+.country-option-empty {
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.country-option[aria-disabled="true"] {
+  cursor: not-allowed;
+}
 .privacy-dialog-heading {
   display: flex;
   align-items: center;
@@ -2090,15 +2280,25 @@ footer a {
 }
 @supports (view-transition-name: root) {
   ::view-transition-old(root) {
-    animation: none;
+    animation: theme-reveal-out 480ms cubic-bezier(0.42, 0, 0.28, 1) both;
   }
   ::view-transition-new(root) {
-    animation: theme-fade 260ms ease-in-out both;
+    animation: theme-reveal-in 480ms cubic-bezier(0.42, 0, 0.28, 1) both;
   }
-  @keyframes theme-fade {
-    from { opacity: 0; }
+  @keyframes theme-reveal-in {
+    from {
+      clip-path: circle(0% at 50% 50%);
+    }
     to {
-      opacity: 1;
+      clip-path: circle(150% at 50% 50%);
+    }
+  }
+  @keyframes theme-reveal-out {
+    from {
+      clip-path: circle(150% at 50% 50%);
+    }
+    to {
+      clip-path: circle(0% at 50% 50%);
     }
   }
 }
@@ -3009,7 +3209,8 @@ dialog.sheet {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-new(root) {
+  ::view-transition-new(root),
+  ::view-transition-old(root) {
     animation: none;
   }
   :root.theme-transitioning,

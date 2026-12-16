@@ -222,6 +222,7 @@ export default function App() {
   const profileReminderStarted = useRef(false);
   const previousOnline = useRef<boolean | null>(null);
   const themeTransitionTimer = useRef<number | null>(null);
+  const themeTransitionInProgress = useRef(false);
 
   const visibleUpdates = WHATS_NEW.filter(
     (item) => !whatsNew.dismissed.includes(item.id),
@@ -714,7 +715,7 @@ export default function App() {
     }));
   };
   const selectTheme = (next: Theme) => {
-    if (next === theme) return;
+    if (next === theme || themeTransitionInProgress.current) return;
     const root = document.documentElement;
     const applyTheme = () => {
       setTheme(next);
@@ -729,11 +730,29 @@ export default function App() {
       themeTransitionTimer.current = null;
     }
     const transitionDocument = document as Document & {
-      startViewTransition?: (callback: () => void) => unknown;
+      startViewTransition?: (callback: () => void) => {
+        finished?: Promise<unknown>;
+      };
     };
     if (!prefersReducedMotion && transitionDocument.startViewTransition) {
       root.classList.remove("theme-transitioning");
-      transitionDocument.startViewTransition(applyTheme);
+      themeTransitionInProgress.current = true;
+      const transition = transitionDocument.startViewTransition?.(applyTheme);
+      const finished =
+        transition && typeof (transition as any).finished?.then === "function"
+          ? (transition as any).finished
+          : null;
+      if (finished) {
+        finished.then(() => {
+          themeTransitionInProgress.current = false;
+          themeTransitionTimer.current = null;
+        });
+      } else {
+        themeTransitionTimer.current = window.setTimeout(() => {
+          themeTransitionInProgress.current = false;
+          themeTransitionTimer.current = null;
+        }, 520);
+      }
       return;
     }
     if (!prefersReducedMotion) {
@@ -741,7 +760,7 @@ export default function App() {
       themeTransitionTimer.current = window.setTimeout(() => {
         root.classList.remove("theme-transitioning");
         themeTransitionTimer.current = null;
-      }, 350);
+      }, 260);
     } else {
       root.classList.remove("theme-transitioning");
     }

@@ -1,12 +1,25 @@
 import { isValidEmail } from "./email";
 
-export type LocalProfile = {
+export type ProfileType = "student" | "professional";
+
+export type StudentProfile = {
+  type: "student";
   username: string;
   email: string;
   institution: string;
-  professionCourse: string;
-  studentLevel: string;
+  courseOfStudy: string;
+  level: string;
 };
+
+export type ProfessionalProfile = {
+  type: "professional";
+  username: string;
+  email: string;
+  profession: string;
+  countryCode: string;
+};
+
+export type LocalProfile = StudentProfile | ProfessionalProfile;
 
 export const PROFILE_STORAGE_KEY = "healthmaths:v1:profile";
 export const PROFILE_DATA_CONSENT_KEY = "healthmaths:v1:profile-data-consent";
@@ -48,19 +61,69 @@ export const NIGERIAN_HEALTH_INSTITUTIONS = [
   "Federal University of Health Sciences, Otukpo",
 ];
 
-const isLocalProfile = (value: unknown): value is LocalProfile =>
+const STUDIO_LEVELS = [
+  "100 Level",
+  "200 Level",
+  "300 Level",
+  "400 Level",
+  "500 Level",
+  "600 Level",
+];
+
+export function schoolLevels(): readonly string[] {
+  return STUDIO_LEVELS;
+}
+
+// Legacy profile shape saved before profile types were introduced.
+type LegacyProfile = {
+  username: string;
+  email: string;
+  institution: string;
+  professionCourse: string;
+  studentLevel: string;
+};
+
+const isLegacyProfile = (value: unknown): value is LegacyProfile =>
   typeof value === "object" &&
   value !== null &&
   "username" in value &&
-  typeof value.username === "string" &&
+  typeof (value as LegacyProfile).username === "string" &&
   "email" in value &&
-  typeof value.email === "string" &&
-  "institution" in value &&
-  typeof value.institution === "string" &&
-  "professionCourse" in value &&
-  typeof value.professionCourse === "string" &&
-  "studentLevel" in value &&
-  typeof value.studentLevel === "string";
+  typeof (value as LegacyProfile).email === "string";
+
+// Accepts both the current typed profile and legacy stored profiles so
+// existing users never lose their saved data.
+const isLocalProfile = (value: unknown): value is LocalProfile =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof (value as Record<string, unknown>).username === "string" &&
+  typeof (value as Record<string, unknown>).email === "string";
+
+// Migrates legacy (pre-type) stored profiles to the student profile type.
+// Legacy profiles have no `type` field, so they are treated as student
+// profiles with professionCourse -> courseOfStudy and studentLevel -> level.
+function normalizeProfile(profile: LocalProfile): LocalProfile {
+  if (profile.type === "professional") return profile;
+  const legacy = profile as Record<string, unknown>;
+  return {
+    type: "student",
+    username: profile.username,
+    email: profile.email,
+    institution: typeof legacy.institution === "string" ? legacy.institution : "",
+    courseOfStudy:
+      typeof legacy.courseOfStudy === "string"
+        ? legacy.courseOfStudy
+        : typeof legacy.professionCourse === "string"
+        ? legacy.professionCourse
+        : "",
+    level:
+      typeof legacy.level === "string"
+        ? legacy.level
+        : typeof legacy.studentLevel === "string"
+        ? legacy.studentLevel
+        : "",
+  };
+}
 
 export function loadLocalProfile(): LocalProfile | null {
   const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
@@ -70,7 +133,7 @@ export function loadLocalProfile(): LocalProfile | null {
   if (!isLocalProfile(parsed)) {
     throw new Error("Saved profile data has an unexpected format.");
   }
-  return parsed;
+  return normalizeProfile(parsed);
 }
 
 export function saveLocalProfile(profile: LocalProfile): void {
@@ -97,13 +160,17 @@ export function setProfileDataConsent(enabled: boolean): void {
   localStorage.setItem(PROFILE_DATA_CONSENT_KEY, enabled ? "yes" : "no");
 }
 
-
 export function isProfileComplete(profile: LocalProfile | null): boolean {
   if (!profile) return false;
   if (!profile.username.trim()) return false;
   if (!profile.email.trim() || !isValidEmail(profile.email.trim())) return false;
-  if (!profile.institution.trim()) return false;
-  if (!profile.professionCourse.trim()) return false;
-  if (!profile.studentLevel.trim()) return false;
+  if (profile.type === "student") {
+    if (!profile.institution.trim()) return false;
+    if (!profile.courseOfStudy.trim()) return false;
+    if (!profile.level.trim()) return false;
+  } else {
+    if (!profile.profession.trim()) return false;
+    if (!profile.countryCode.trim()) return false;
+  }
   return true;
 }

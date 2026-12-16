@@ -87,9 +87,10 @@ describe("privacy-safe analytics queue", () => {
 
     const result = await sendProfileDetailsToPostHog({
       username: "Amina",
+      type: "student",
       institution: "Test University",
-      professionCourse: "Nursing",
-      studentLevel: "Year 2",
+      courseOfStudy: "Nursing",
+      level: "Year 2",
     });
 
     expect(result).toBe("not-consented");
@@ -109,9 +110,10 @@ describe("privacy-safe analytics queue", () => {
 
     const result = await sendProfileDetailsToPostHog({
       username: "Amina",
+      type: "student",
       institution: "Test University",
-      professionCourse: "Nursing",
-      studentLevel: "Year 2",
+      courseOfStudy: "Nursing",
+      level: "Year 2",
     });
 
     const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
@@ -121,20 +123,22 @@ describe("privacy-safe analytics queue", () => {
     expect(payload.properties).toHaveProperty("profile_action", "shared");
     expect(payload.properties.$set).toEqual({
       username: "Amina",
+      profile_type: "student",
       institution: "Test University",
-      profession_course: "Nursing",
-      student_level: "Year 2",
+      course_of_study: "Nursing",
+      level: "Year 2",
     });
     expect(Object.keys(payload.properties.$set)).toEqual([
       "username",
+      "profile_type",
       "institution",
-      "profession_course",
-      "student_level",
+      "course_of_study",
+      "level",
     ]);
     expect(payload.properties).not.toHaveProperty("username");
     expect(payload.properties).not.toHaveProperty("institution");
-    expect(payload.properties).not.toHaveProperty("profession_course");
-    expect(payload.properties).not.toHaveProperty("student_level");
+    expect(payload.properties).not.toHaveProperty("course_of_study");
+    expect(payload.properties).not.toHaveProperty("level");
     expect(payload.properties.email).toBeUndefined();
   });
 
@@ -151,9 +155,10 @@ describe("privacy-safe analytics queue", () => {
 
     const result = await sendProfileDetailsToPostHog({
       username: "Amina",
+      type: "student",
       institution: "",
-      professionCourse: "",
-      studentLevel: "",
+      courseOfStudy: "",
+      level: "",
     });
 
     expect(result).toBe("offline");
@@ -174,9 +179,10 @@ describe("privacy-safe analytics queue", () => {
 
     const result = await sendProfileDetailsToPostHog({
       username: "Amina",
+      type: "student",
       institution: "Test University",
-      professionCourse: "Nursing",
-      studentLevel: "Year 2",
+      courseOfStudy: "Nursing",
+      level: "Year 2",
     });
 
     expect(result).toBe("failed");
@@ -542,11 +548,14 @@ describe("PostHog person property management", () => {
     expect(payload.properties).toHaveProperty("profile_action", "cleared");
     expect(payload.properties.$unset).toEqual([
       "username",
+      "profile_type",
       "institution",
-      "profession_course",
-      "student_level",
+      "course_of_study",
+      "level",
+      "profession",
+      "country_code",
     ]);
-    expect(payload.properties.$unset).toHaveLength(4);
+    expect(payload.properties.$unset).toHaveLength(7);
   });
 
   it("does not clear profile without analytics consent", async () => {
@@ -670,9 +679,10 @@ describe("PostHog person property management", () => {
 
     await sendProfileDetailsToPostHog({
       username: "Amina",
+      type: "student",
       institution: "Test University",
-      professionCourse: "Nursing",
-      studentLevel: "Year 2",
+      courseOfStudy: "Nursing",
+      level: "Year 2",
     });
 
     const firstPayload = JSON.parse(fetchMock.mock.calls[0][1].body);
@@ -708,13 +718,13 @@ describe("profile sharing action semantics", () => {
     const result = await sendProfileDetailsToPostHog(
       {
         username: "Amina",
+        type: "student",
         institution: "Test University",
-        professionCourse: "Nursing",
-        studentLevel: "Year 2",
+        courseOfStudy: "Nursing",
+        level: "Year 2",
       },
       "shared",
     );
-
     expect(result).toBe("sent");
     const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(payload.event).toBe("profile_details_shared");
@@ -737,9 +747,10 @@ describe("profile sharing action semantics", () => {
     const result = await sendProfileDetailsToPostHog(
       {
         username: "Amina Updated",
+        type: "student",
         institution: "Test University",
-        professionCourse: "Nursing",
-        studentLevel: "Year 3",
+        courseOfStudy: "Nursing",
+        level: "Year 3",
       },
       "updated",
     );
@@ -786,11 +797,11 @@ describe("profile sharing action semantics", () => {
     storage.setItem("healthmaths:v1:analytics-id", '"persistent-analytics-id"');
 
     await sendProfileDetailsToPostHog(
-      { username: "A", institution: "I", professionCourse: "P", studentLevel: "S" },
+      { username: "A", type: "student", institution: "I", courseOfStudy: "P", level: "S" },
       "shared",
     );
     await sendProfileDetailsToPostHog(
-      { username: "B", institution: "I", professionCourse: "P", studentLevel: "S" },
+      { username: "B", type: "student", institution: "I", courseOfStudy: "P", level: "S" },
       "updated",
     );
     await clearProfileFromPostHog();
@@ -817,18 +828,20 @@ describe("profile sharing action semantics", () => {
     await sendProfileDetailsToPostHog(
       {
         username: "Amina",
+        type: "student",
         institution: "Test University",
-        professionCourse: "Nursing",
-        studentLevel: "Year 2",
+        courseOfStudy: "Nursing",
+        level: "Year 2",
       },
       "shared",
     );
     await sendProfileDetailsToPostHog(
       {
         username: "Amina Updated",
+        type: "student",
         institution: "Test University",
-        professionCourse: "Nursing",
-        studentLevel: "Year 3",
+        courseOfStudy: "Nursing",
+        level: "Year 3",
       },
       "updated",
     );
@@ -952,15 +965,17 @@ describe("repeated profile edits keep one PostHog identity", () => {
 
     await sendProfileDetailsToPostHog({
       username: "Amina",
+      type: "student",
       institution: "Test University",
-      professionCourse: "Nursing",
-      studentLevel: "Year 2",
+      courseOfStudy: "Nursing",
+      level: "Year 2",
     });
     await sendProfileDetailsToPostHog({
-      username: "Amina Bello",
+        username: "Amina Bello",
+        type: "student",
       institution: "Test University",
-      professionCourse: "Nursing",
-      studentLevel: "Year 3",
+      courseOfStudy: "Nursing",
+      level: "Year 3",
     });
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -973,7 +988,7 @@ describe("repeated profile edits keep one PostHog identity", () => {
 
     // Both saves $set the current person properties; the latest username wins.
     expect(second.properties.$set.username).toBe("Amina Bello");
-    expect(second.properties.$set.student_level).toBe("Year 3");
+    expect(second.properties.$set.level).toBe("Year 3");
     expect(second.properties.profile_action).toBe("shared");
     // Email is never sent.
     expect(second.properties.email).toBeUndefined();
@@ -992,17 +1007,19 @@ describe("repeated profile edits keep one PostHog identity", () => {
 
     await sendProfileDetailsToPostHog({
       username: "Amina",
+      type: "student",
       institution: "Test University",
-      professionCourse: "Nursing",
-      studentLevel: "Year 2",
+      courseOfStudy: "Nursing",
+      level: "Year 2",
     });
     const idAfterFirst = storage.getItem("healthmaths:v1:analytics-id");
 
     await sendProfileDetailsToPostHog({
-      username: "Amina Bello",
+        username: "Amina Bello",
+        type: "student",
       institution: "Test University",
-      professionCourse: "Nursing",
-      studentLevel: "Year 2",
+      courseOfStudy: "Nursing",
+      level: "Year 2",
     });
     const idAfterSecond = storage.getItem("healthmaths:v1:analytics-id");
 

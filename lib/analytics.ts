@@ -24,9 +24,12 @@ export type AnalyticsMetadata = {
 };
 type ProfileDetails = {
   username: string;
-  institution: string;
-  professionCourse: string;
-  studentLevel: string;
+  type: "student" | "professional";
+  institution?: string;
+  courseOfStudy?: string;
+  level?: string;
+  profession?: string;
+  countryCode?: string;
 };
 
 type QueuedEvent = {
@@ -163,9 +166,12 @@ export function setAnalyticsConsent(enabled: boolean) {
 
 const PROFILE_PROPERTIES = [
   "username",
+  "profile_type",
   "institution",
-  "profession_course",
-  "student_level",
+  "course_of_study",
+  "level",
+  "profession",
+  "country_code",
 ] as const;
 
 export type ProfileShareAction = "shared" | "updated";
@@ -180,12 +186,23 @@ export async function sendProfileDetailsToPostHog(
   if (typeof navigator === "undefined" || navigator.onLine === false)
     return "offline";
 
-  const profileProperties = {
+  const profileProperties: Record<string, string> = {
     username: profile.username.trim().slice(0, 60),
-    institution: profile.institution.trim().slice(0, 120),
-    profession_course: profile.professionCourse.trim().slice(0, 120),
-    student_level: profile.studentLevel.trim().slice(0, 80),
+    profile_type: profile.type,
   };
+  if (profile.type === "student") {
+    if (profile.institution)
+      profileProperties.institution = profile.institution.trim().slice(0, 120);
+    if (profile.courseOfStudy)
+      profileProperties.course_of_study = profile.courseOfStudy.trim().slice(0, 120);
+    if (profile.level)
+      profileProperties.level = profile.level.trim().slice(0, 80);
+  } else {
+    if (profile.profession)
+      profileProperties.profession = profile.profession.trim().slice(0, 120);
+    if (profile.countryCode)
+      profileProperties.country_code = profile.countryCode.trim().slice(0, 2);
+  }
   const properties = {
     $set: profileProperties,
     profile_action: action,

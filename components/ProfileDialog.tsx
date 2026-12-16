@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { NIGERIAN_HEALTH_INSTITUTIONS, type LocalProfile } from "@/lib/profile";
+import {
+  NIGERIAN_HEALTH_INSTITUTIONS,
+  schoolLevels,
+  type LocalProfile,
+  type ProfileType,
+} from "@/lib/profile";
+import { findCountryByCode } from "@/lib/countries";
 import { isValidEmail } from "@/lib/email";
 import Icon from "./Icon";
+import CountryComboBox from "./CountryComboBox";
 
 type Props = {
   open: boolean;
@@ -27,12 +34,42 @@ export type ProfileShareResult =
   | "not-configured"
   | "failed";
 
-const emptyProfile: LocalProfile = {
+type ProfileTab = "student" | "professional";
+
+type StudentDraft = {
+  type: "student";
+  username: string;
+  email: string;
+  institution: string;
+  courseOfStudy: string;
+  level: string;
+};
+
+type ProfessionalDraft = {
+  type: "professional";
+  username: string;
+  email: string;
+  profession: string;
+  countryCode: string;
+  countryName: string;
+};
+
+const emptyStudent: StudentDraft = {
+  type: "student",
   username: "",
   email: "",
   institution: "",
-  professionCourse: "",
-  studentLevel: "",
+  courseOfStudy: "",
+  level: "",
+};
+
+const emptyProfessional: ProfessionalDraft = {
+  type: "professional",
+  username: "",
+  email: "",
+  profession: "",
+  countryCode: "",
+  countryName: "",
 };
 
 export default function ProfileDialog({
@@ -47,7 +84,12 @@ export default function ProfileDialog({
   onClear,
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [draft, setDraft] = useState<LocalProfile>(emptyProfile);
+  const [studentDraft, setStudentDraft] = useState<StudentDraft>(emptyStudent);
+  const [
+    professionalDraft,
+    setProfessionalDraft,
+  ] = useState<ProfessionalDraft>(emptyProfessional);
+  const [tab, setTab] = useState<ProfileTab>("student");
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -55,29 +97,37 @@ export default function ProfileDialog({
   const [shareDetails, setShareDetails] = useState(false);
   const wasOpen = useRef(false);
 
-  const hasDraftInstitution =
-    !!draft.institution &&
-    NIGERIAN_HEALTH_INSTITUTIONS.includes(draft.institution);
-  const institutionChoice = hasDraftInstitution
-    ? draft.institution
-    : draft.institution
-      ? "Other"
-      : "";
+  const isStudent = tab === "student";
 
   const showSaved = !!profile && !editing;
 
-  const institutionValue =
-    draft.institution === "Other"
-      ? otherInstitution.trim()
-      : draft.institution;
-  const requiredFieldsValid =
-    draft.username.trim() !== "" &&
-    draft.email.trim() !== "" &&
-    isValidEmail(draft.email.trim()) &&
-    draft.institution !== "" &&
-    (draft.institution !== "Other" || otherInstitution.trim() !== "") &&
-    draft.professionCourse.trim() !== "" &&
-    draft.studentLevel.trim() !== "";
+  const requiredFieldsValid = isStudent
+    ? studentDraft.username.trim() !== "" &&
+      studentDraft.email.trim() !== "" &&
+      isValidEmail(studentDraft.email.trim()) &&
+      (() => {
+        const hasInstitution =
+          !!studentDraft.institution &&
+          NIGERIAN_HEALTH_INSTITUTIONS.includes(studentDraft.institution);
+        const choice = hasInstitution
+          ? studentDraft.institution
+          : studentDraft.institution
+            ? "Other"
+            : "";
+        const value =
+          choice === "Other" ? otherInstitution.trim() : studentDraft.institution;
+        return (
+          value !== "" &&
+          (choice !== "Other" || otherInstitution.trim() !== "") &&
+          studentDraft.courseOfStudy.trim() !== "" &&
+          studentDraft.level.trim() !== ""
+        );
+      })()
+    : professionalDraft.username.trim() !== "" &&
+      professionalDraft.email.trim() !== "" &&
+      isValidEmail(professionalDraft.email.trim()) &&
+      professionalDraft.profession.trim() !== "" &&
+      professionalDraft.countryCode.trim() !== "";
   const consentSatisfied = shareDetails || !analyticsEnabled;
   const canSave = !showSaved && requiredFieldsValid && consentSatisfied;
 
@@ -90,40 +140,66 @@ export default function ProfileDialog({
 
   useEffect(() => {
     if (open && !wasOpen.current) {
-      const savedInstitution = profile?.institution ?? "";
-      const isListedInstitution =
-        NIGERIAN_HEALTH_INSTITUTIONS.includes(savedInstitution);
-      setDraft(
-        profile
-          ? {
-              ...profile,
-              institution:
-                savedInstitution && !isListedInstitution
-                  ? "Other"
-                  : savedInstitution,
-            }
-          : emptyProfile,
-      );
-      setOtherInstitution(
-        savedInstitution && !isListedInstitution ? savedInstitution : "",
-      );
+      const saved = profile;
+      const type: ProfileType = (saved && saved.type) ?? "student";
+      setTab(type);
+      if (saved) {
+        if (saved.type === "student") {
+          setStudentDraft({
+            type: "student",
+            username: saved.username,
+            email: saved.email,
+            institution: saved.institution,
+            courseOfStudy: saved.courseOfStudy,
+            level: saved.level,
+          });
+        } else {
+          const country = findCountryByCode(saved.countryCode);
+          setProfessionalDraft({
+            type: "professional",
+            username: saved.username,
+            email: saved.email,
+            profession: saved.profession,
+            countryCode: saved.countryCode,
+            countryName: country?.name ?? "",
+          });
+        }
+      } else {
+        setStudentDraft(emptyStudent);
+        setProfessionalDraft(emptyProfessional);
+      }
       setEditing(false);
-      setError(storageError);
+      setError(null);
       setStatus(null);
       setShareDetails(shareProfileData);
     }
     wasOpen.current = open;
   }, [open, profile, shareProfileData, storageError]);
 
-  const update = (key: keyof LocalProfile, value: string) => {
-    setDraft((current) => ({ ...current, [key]: value }));
+  const updateStudentField = (key: keyof StudentDraft, value: string) => {
     setError(null);
     setStatus(null);
+    setStudentDraft((current) => ({ ...current, [key]: value }));
+  };
+
+  const updateProfessionalField = (key: keyof ProfessionalDraft, value: string) => {
+    setError(null);
+    setStatus(null);
+    setProfessionalDraft((current) => ({ ...current, [key]: value }));
+  };
+
+  const updateCountry = (code: string, name: string) => {
+    setError(null);
+    setStatus(null);
+    setProfessionalDraft((current) => ({
+      ...current,
+      countryCode: code,
+      countryName: name,
+    }));
   };
 
   const startEditing = () => {
     setEditing(true);
-    setShareDetails(false);
     setError(null);
     setStatus(null);
   };
@@ -131,13 +207,44 @@ export default function ProfileDialog({
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (showSaved || !requiredFieldsValid || !consentSatisfied) return;
-    const next = {
-      username: draft.username.trim(),
-      email: draft.email.trim(),
-      institution: institutionValue,
-      professionCourse: draft.professionCourse.trim(),
-      studentLevel: draft.studentLevel.trim(),
-    };
+
+    let next: LocalProfile;
+    if (isStudent) {
+      const institutionChoice =
+        !!studentDraft.institution &&
+        NIGERIAN_HEALTH_INSTITUTIONS.includes(studentDraft.institution)
+          ? studentDraft.institution
+          : studentDraft.institution
+            ? "Other"
+            : "";
+      const studentNext: StudentDraft = {
+        type: "student",
+        username: studentDraft.username.trim(),
+        email: studentDraft.email.trim(),
+        institution:
+          institutionChoice === "Other"
+            ? otherInstitution.trim()
+            : studentDraft.institution,
+        courseOfStudy: studentDraft.courseOfStudy.trim(),
+        level: studentDraft.level.trim(),
+      };
+      next = studentNext;
+      setStudentDraft((current) => ({ ...current, ...studentNext }));
+    } else {
+      const professionalNext: ProfessionalDraft = {
+        type: "professional",
+        username: professionalDraft.username.trim(),
+        email: professionalDraft.email.trim(),
+        profession: professionalDraft.profession.trim(),
+        countryCode: professionalDraft.countryCode.trim(),
+        countryName: professionalDraft.countryName,
+      };
+      next = professionalNext;
+      setProfessionalDraft((current) => ({
+        ...current,
+        ...professionalNext,
+      }));
+    }
 
     if (next.email && !isValidEmail(next.email)) {
       setError("Please enter a valid email address.");
@@ -147,7 +254,6 @@ export default function ProfileDialog({
 
     try {
       const shareResult = await onSave(next, shareDetails);
-      setDraft(next);
       setEditing(false);
       setError(null);
       if (shareDetails && shareResult !== "sent") {
@@ -184,7 +290,8 @@ export default function ProfileDialog({
   const clear = () => {
     try {
       onClear();
-      setDraft(emptyProfile);
+      setStudentDraft(emptyStudent);
+      setProfessionalDraft(emptyProfessional);
       setOtherInstitution("");
       setShareDetails(false);
       setEditing(false);
@@ -206,6 +313,8 @@ export default function ProfileDialog({
       setStatus(null);
     }
   };
+
+  const levels = schoolLevels();
 
   return (
     <dialog
@@ -230,7 +339,6 @@ export default function ProfileDialog({
           <Icon name="close" />
         </button>
       </div>
-      {/* <span className="eyebrow">On this device only</span> */}
       <div className="profile-title-row">
         <h2 id="profile-title">Your profile</h2>
         {showSaved && (
@@ -243,122 +351,344 @@ export default function ProfileDialog({
           </button>
         )}
       </div>
-      {/* <p className="profile-intro">
-        Save a local profile for your reference. Your username labels the
-        Profile button; these details do not change calculator behavior. There
-        is no account, and this profile is not sent to HealthMaths or included
-        in analytics.
-      </p>
-      <p className="profile-privacy">
-        Your details are stored in this browser&apos;s local storage, which is
-        not encrypted. Anyone with access to this browser or device may be able
-        to see them. Email is optional.
-      </p> */}
-      {/* <p className="profile-privacy">
-        Profile details stay in this browser unless you separately choose to
-        share them below. Browser storage is not encrypted. Email is never sent
-        to PostHog.
-      </p> */}
       <form className="profile-form" onSubmit={submit}>
-        <div className="row">
-          <label htmlFor="profile-username">Username</label>
-          <input
-            id="profile-username"
-            autoComplete="nickname"
-            maxLength={60}
-            required
-            disabled={showSaved}
-            placeholder="Enter your username here..."
-            value={draft.username}
-            onChange={(event) => update("username", event.target.value)}
-          />
-        </div>
-        <div className="row">
-          <label htmlFor="profile-email">Email</label>
-          <input
-            id="profile-email"
-            type="text"
-            inputMode="email"
-            autoComplete="email"
-            required
-            maxLength={254}
-            disabled={showSaved}
-            placeholder="Enter your email here..."
-            value={draft.email}
-            onChange={(event) => {
-              const value = event.target.value;
-              event.currentTarget.setCustomValidity(
-                value.trim() && !isValidEmail(value.trim())
-                  ? "Enter a valid email address."
-                  : "",
-              );
-              update("email", value);
-            }}
-          />
-        </div>
-        <div className="row">
-          <label htmlFor="profile-institution">Institution</label>
-          <select
-            id="profile-institution"
-            value={institutionChoice}
-            required
-            disabled={showSaved}
-            onChange={(event) => {
-              update("institution", event.target.value);
-              if (event.target.value !== "Other") setOtherInstitution("");
-            }}
-          >
-            <option value="">Select an institution</option>
-            {NIGERIAN_HEALTH_INSTITUTIONS.map((institution) => (
-              <option key={institution} value={institution}>
-                {institution}
-              </option>
-            ))}
-            <option value="Other">Other</option>
-          </select>
-        </div>
-        {institutionChoice === "Other" && (
-          <div className="row">
-            <label htmlFor="profile-other-institution">Other institution</label>
-            <input
-              id="profile-other-institution"
-              maxLength={120}
-              disabled={showSaved}
-              placeholder="Enter other institution here..."
-              required
-              value={otherInstitution}
-              onChange={(event) => {
-                setOtherInstitution(event.target.value);
-                setError(null);
-                setStatus(null);
-              }}
-            />
-          </div>
+        {!showSaved && (
+          <>
+            <div
+              className="profile-tabs"
+              role="tablist"
+              aria-label="Profile type"
+              data-state={tab}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "student"}
+                data-selected={tab === "student"}
+                onClick={() => {
+                  setTab("student");
+                  setError(null);
+                  setStatus(null);
+                }}
+              >
+                I&apos;m a Student
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "professional"}
+                data-selected={tab === "professional"}
+                onClick={() => {
+                  setTab("professional");
+                  setError(null);
+                  setStatus(null);
+                }}
+              >
+                I&apos;m a Professional
+              </button>
+            </div>
+            <div className="profile-fields" data-tab={tab}>
+              {tab === "student" && (
+                <div data-active>
+                  <div className="row">
+                    <label htmlFor="profile-username">Username</label>
+                    <input
+                      id="profile-username"
+                      autoComplete="nickname"
+                      maxLength={60}
+                      required
+                      disabled={showSaved}
+                      placeholder="Enter your username here..."
+                      value={studentDraft.username}
+                      onChange={(event) =>
+                        updateStudentField("username", event.target.value)
+                      }
+                    />
+                  </div>
+                  <div className="row">
+                    <label htmlFor="profile-email">Email</label>
+                    <input
+                      id="profile-email"
+                      type="text"
+                      inputMode="email"
+                      autoComplete="email"
+                      required
+                      maxLength={254}
+                      disabled={showSaved}
+                      placeholder="Enter your email here..."
+                      value={studentDraft.email}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        event.currentTarget.setCustomValidity(
+                          value.trim() && !isValidEmail(value.trim())
+                            ? "Enter a valid email address."
+                            : "",
+                        );
+                        updateStudentField("email", value);
+                      }}
+                    />
+                  </div>
+                  <div className="row">
+                    <label htmlFor="profile-institution">Institution</label>
+                    <select
+                      id="profile-institution"
+                      value={
+                        !!studentDraft.institution &&
+                        NIGERIAN_HEALTH_INSTITUTIONS.includes(
+                          studentDraft.institution,
+                        )
+                          ? studentDraft.institution
+                          : studentDraft.institution
+                            ? "Other"
+                            : ""
+                      }
+                      required
+                      disabled={showSaved}
+                      onChange={(event) => {
+                        updateStudentField("institution", event.target.value);
+                        if (event.target.value !== "Other")
+                          setOtherInstitution("");
+                      }}
+                    >
+                      <option value="">Select an institution</option>
+                      {NIGERIAN_HEALTH_INSTITUTIONS.map((institution) => (
+                        <option key={institution} value={institution}>
+                          {institution}
+                        </option>
+                      ))}
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  {(
+                    !!studentDraft.institution &&
+                    studentDraft.institution === "Other"
+                  ) && (
+                    <div className="row">
+                      <label htmlFor="profile-other-institution">
+                        Other institution
+                      </label>
+                      <input
+                        id="profile-other-institution"
+                        maxLength={120}
+                        disabled={showSaved}
+                        placeholder="Enter other institution here..."
+                        required
+                        value={otherInstitution}
+                        onChange={(event) => {
+                          setOtherInstitution(event.target.value);
+                          setError(null);
+                          setStatus(null);
+                        }}
+                      />
+                    </div>
+                  )}
+                  <div className="row">
+                    <label htmlFor="profile-course-of-study">
+                      Course of study
+                    </label>
+                    <input
+                      id="profile-course-of-study"
+                      maxLength={120}
+                      disabled={showSaved}
+                      placeholder="Enter your course of study..."
+                      required
+                      value={studentDraft.courseOfStudy}
+                      onChange={(event) =>
+                        updateStudentField("courseOfStudy", event.target.value)
+                      }
+                    />
+                  </div>
+                  <div className="row">
+                    <label htmlFor="profile-level">Level in school</label>
+                    <select
+                      id="profile-level"
+                      value={studentDraft.level}
+                      required
+                      disabled={showSaved}
+                      onChange={(event) =>
+                        updateStudentField("level", event.target.value)
+                      }
+                    >
+                      <option value="">Select your level</option>
+                      {levels.map((level) => (
+                        <option key={level} value={level}>
+                          {level}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
+              {tab === "professional" && (
+                <div data-active>
+                  <div className="row">
+                    <label htmlFor="profile-username">Username</label>
+                    <input
+                      id="profile-username"
+                      autoComplete="nickname"
+                      maxLength={60}
+                      required
+                      disabled={showSaved}
+                      placeholder="Enter your username here..."
+                      value={professionalDraft.username}
+                      onChange={(event) =>
+                        updateProfessionalField("username", event.target.value)
+                      }
+                    />
+                  </div>
+                  <div className="row">
+                    <label htmlFor="profile-email">Email</label>
+                    <input
+                      id="profile-email"
+                      type="text"
+                      inputMode="email"
+                      autoComplete="email"
+                      required
+                      maxLength={254}
+                      disabled={showSaved}
+                      placeholder="Enter your email here..."
+                      value={professionalDraft.email}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        event.currentTarget.setCustomValidity(
+                          value.trim() && !isValidEmail(value.trim())
+                            ? "Enter a valid email address."
+                            : "",
+                        );
+                        updateProfessionalField("email", value);
+                      }}
+                    />
+                  </div>
+                  <div className="row">
+                    <label htmlFor="profile-profession">Profession</label>
+                    <input
+                      id="profile-profession"
+                      maxLength={120}
+                      disabled={showSaved}
+                      placeholder="e.g. Medical Doctor, Nurse, Pharmacist..."
+                      required
+                      value={professionalDraft.profession}
+                      onChange={(event) =>
+                        updateProfessionalField("profession", event.target.value)
+                      }
+                    />
+                  </div>
+                  <div className="row">
+                    <label htmlFor="profile-country">
+                      Country of residence
+                    </label>
+                    <CountryComboBox
+                      id="profile-country"
+                      label="Country of residence"
+                      value={professionalDraft.countryCode}
+                      onChange={updateCountry}
+                      required
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
         )}
-        <div className="row">
-          <label htmlFor="profile-profession">Profession/Course of study</label>
-          <input
-            id="profile-profession"
-            maxLength={120}
-            disabled={showSaved}
-            placeholder="Enter your profession/course of study..."
-            required
-            value={draft.professionCourse}
-            onChange={(event) => update("professionCourse", event.target.value)}
-          />
-        </div>
-        <div className="row">
-          <label htmlFor="profile-level">School level, if you're a student</label>
-          <input
-            id="profile-level"
-            maxLength={80}
-            disabled={showSaved}
-            required
-            placeholder="Enter your school level here..."
-            value={draft.studentLevel}
-            onChange={(event) => update("studentLevel", event.target.value)}
-          />
-        </div>
+        {showSaved && (
+          <>
+            <div className="row">
+              <label htmlFor="profile-username">Username</label>
+              <input
+                id="profile-username"
+                autoComplete="nickname"
+                maxLength={60}
+                required
+                disabled
+                placeholder="Enter your username here..."
+                value={profile.username}
+                readOnly
+              />
+            </div>
+            <div className="row">
+              <label htmlFor="profile-email">Email</label>
+              <input
+                id="profile-email"
+                type="text"
+                inputMode="email"
+                autoComplete="email"
+                required
+                maxLength={254}
+                disabled
+                placeholder="Enter your email here..."
+                value={profile.email}
+                readOnly
+              />
+            </div>
+            {profile.type === "student" && (
+              <>
+                <div className="row">
+                  <label htmlFor="profile-institution">Institution</label>
+                  <input
+                    id="profile-institution"
+                    maxLength={120}
+                    disabled
+                    placeholder="Institution"
+                    value={profile.institution}
+                    readOnly
+                  />
+                </div>
+                <div className="row">
+                  <label htmlFor="profile-course-of-study">
+                    Course of study
+                  </label>
+                  <input
+                    id="profile-course-of-study"
+                    maxLength={120}
+                    disabled
+                    placeholder="Course of study"
+                    value={profile.courseOfStudy}
+                    readOnly
+                  />
+                </div>
+                <div className="row">
+                  <label htmlFor="profile-level">Level in school</label>
+                  <input
+                    id="profile-level"
+                    maxLength={80}
+                    disabled
+                    placeholder="Level in school"
+                    value={profile.level}
+                    readOnly
+                  />
+                </div>
+              </>
+            )}
+            {profile.type === "professional" && (
+              <>
+                <div className="row">
+                  <label htmlFor="profile-profession">Profession</label>
+                  <input
+                    id="profile-profession"
+                    maxLength={120}
+                    disabled
+                    placeholder="Profession"
+                    value={profile.profession}
+                    readOnly
+                  />
+                </div>
+                <div className="row">
+                  <label htmlFor="profile-country">
+                    Country of residence
+                  </label>
+                  <input
+                    id="profile-country"
+                    maxLength={120}
+                    disabled
+                    placeholder="Country of residence"
+                    value={findCountryByCode(profile.countryCode)?.name || profile.countryCode}
+                    readOnly
+                  />
+                </div>
+              </>
+            )}
+          </>
+        )}
         <div className="profile-share">
           <label>
             <input
