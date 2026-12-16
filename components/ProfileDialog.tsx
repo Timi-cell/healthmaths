@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   NIGERIAN_HEALTH_INSTITUTIONS,
+<<<<<<< ours
   schoolLevels,
   type LocalProfile,
   type ProfileType,
@@ -11,8 +12,24 @@ import { findCountryByCode } from "@/lib/countries";
 import { isValidEmail } from "@/lib/email";
 import Icon from "./Icon";
 import CountryComboBox from "./CountryComboBox";
+=======
+  type LocalProfile,
+  type ProfileType,
+  emptyProfile,
+} from "@/lib/profile";
+import { isValidEmail } from "@/lib/email";
+import Icon from "./Icon";
+import CountrySelector from "./CountrySelector";
+>>>>>>> theirs
 
-type Props = {
+export type ProfileShareResult =
+  | "sent"
+  | "offline"
+  | "not-consented"
+  | "not-configured"
+  | "failed";
+
+export type ProfileDialogProps = {
   open: boolean;
   profile: LocalProfile | null;
   storageError: string | null;
@@ -27,6 +44,7 @@ type Props = {
   onClear: () => void;
 };
 
+<<<<<<< ours
 export type ProfileShareResult =
   | "sent"
   | "offline"
@@ -72,6 +90,8 @@ const emptyProfessional: ProfessionalDraft = {
   countryName: "",
 };
 
+=======
+>>>>>>> theirs
 export default function ProfileDialog({
   open,
   profile,
@@ -82,7 +102,7 @@ export default function ProfileDialog({
   onComplete,
   onSave,
   onClear,
-}: Props) {
+}: ProfileDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const [studentDraft, setStudentDraft] = useState<StudentDraft>(emptyStudent);
   const [
@@ -101,6 +121,7 @@ export default function ProfileDialog({
 
   const showSaved = !!profile && !editing;
 
+<<<<<<< ours
   const requiredFieldsValid = isStudent
     ? studentDraft.username.trim() !== "" &&
       studentDraft.email.trim() !== "" &&
@@ -128,6 +149,22 @@ export default function ProfileDialog({
       isValidEmail(professionalDraft.email.trim()) &&
       professionalDraft.profession.trim() !== "" &&
       professionalDraft.countryCode.trim() !== "";
+=======
+  const institutionValue =
+    draft.institution === "Other"
+      ? otherInstitution.trim()
+      : draft.institution;
+  const requiredFieldsValid =
+    draft.username.trim() !== "" &&
+    draft.email.trim() !== "" &&
+    isValidEmail(draft.email.trim()) &&
+    draft.institution.trim() !== "" &&
+    (draft.institution !== "Other" || otherInstitution.trim() !== "") &&
+    draft.professionCourse.trim() !== "" &&
+    (draft.type === "student"
+      ? draft.studentLevel.trim() !== ""
+      : draft.country.trim() !== "");
+>>>>>>> theirs
   const consentSatisfied = shareDetails || !analyticsEnabled;
   const canSave = !showSaved && requiredFieldsValid && consentSatisfied;
 
@@ -140,6 +177,7 @@ export default function ProfileDialog({
 
   useEffect(() => {
     if (open && !wasOpen.current) {
+<<<<<<< ours
       const saved = profile;
       const type: ProfileType = (saved && saved.type) ?? "student";
       setTab(type);
@@ -168,6 +206,27 @@ export default function ProfileDialog({
         setStudentDraft(emptyStudent);
         setProfessionalDraft(emptyProfessional);
       }
+=======
+      const savedInstitution = profile?.institution ?? "";
+      const isListedInstitution =
+        NIGERIAN_HEALTH_INSTITUTIONS.includes(savedInstitution);
+      setDraft(
+        profile
+          ? {
+              ...profile,
+              institution:
+                savedInstitution && !isListedInstitution
+                  ? "Other"
+                  : savedInstitution,
+              type: profile.type ?? "student",
+              country: profile.country ?? "",
+            }
+          : emptyProfile,
+      );
+      setOtherInstitution(
+        savedInstitution && !isListedInstitution ? savedInstitution : "",
+      );
+>>>>>>> theirs
       setEditing(false);
       setError(null);
       setStatus(null);
@@ -198,6 +257,12 @@ export default function ProfileDialog({
     }));
   };
 
+  const setType = (next: ProfileType) => {
+    setDraft((current) => ({ ...current, type: next }));
+    setError(null);
+    setStatus(null);
+  };
+
   const startEditing = () => {
     setEditing(true);
     setError(null);
@@ -207,6 +272,7 @@ export default function ProfileDialog({
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (showSaved || !requiredFieldsValid || !consentSatisfied) return;
+<<<<<<< ours
 
     let next: LocalProfile;
     if (isStudent) {
@@ -245,6 +311,17 @@ export default function ProfileDialog({
         ...professionalNext,
       }));
     }
+=======
+    const next: LocalProfile = {
+      username: draft.username.trim(),
+      email: draft.email.trim(),
+      institution: institutionValue,
+      professionCourse: draft.professionCourse.trim(),
+      studentLevel: draft.studentLevel.trim(),
+      type: draft.type,
+      country: draft.country,
+    };
+>>>>>>> theirs
 
     if (next.email && !isValidEmail(next.email)) {
       setError("Please enter a valid email address.");
@@ -314,7 +391,12 @@ export default function ProfileDialog({
     }
   };
 
+<<<<<<< ours
   const levels = schoolLevels();
+=======
+  const tabLabel = (type: ProfileType) =>
+    type === "student" ? "Student" : "Professional";
+>>>>>>> theirs
 
   return (
     <dialog
@@ -351,6 +433,35 @@ export default function ProfileDialog({
           </button>
         )}
       </div>
+<<<<<<< ours
+=======
+      {!showSaved && (
+        <div className="profile-tabs" role="tablist" aria-label="Profile type">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={draft.type === "student"}
+            className={`profile-tab${
+              draft.type === "student" ? " profile-tab--active" : ""
+            }`}
+            onClick={() => setType("student")}
+          >
+            {tabLabel("student")}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={draft.type === "professional"}
+            className={`profile-tab${
+              draft.type === "professional" ? " profile-tab--active" : ""
+            }`}
+            onClick={() => setType("professional")}
+          >
+            {tabLabel("professional")}
+          </button>
+        </div>
+      )}
+>>>>>>> theirs
       <form className="profile-form" onSubmit={submit}>
         {!showSaved && (
           <>
@@ -689,6 +800,55 @@ export default function ProfileDialog({
             )}
           </>
         )}
+<<<<<<< ours
+=======
+        <div className="row">
+          <label htmlFor="profile-profession">
+            {draft.type === "student"
+              ? "Course of study"
+              : "Profession"}
+          </label>
+          <input
+            id="profile-profession"
+            maxLength={120}
+            disabled={showSaved}
+            placeholder="Enter your profession or course of study..."
+            required
+            value={draft.professionCourse}
+            onChange={(event) =>
+              update("professionCourse", event.target.value)
+            }
+          />
+        </div>
+        {draft.type === "student" && (
+          <div className="row">
+            <label htmlFor="profile-level">School level</label>
+            <input
+              id="profile-level"
+              maxLength={80}
+              disabled={showSaved}
+              required
+              placeholder="Enter your school level here..."
+              value={draft.studentLevel}
+              onChange={(event) => update("studentLevel", event.target.value)}
+            />
+          </div>
+        )}
+        {draft.type === "professional" && (
+          <div className="row">
+            <label htmlFor="profile-country">Country</label>
+            <CountrySelector
+              value={draft.country}
+              onChange={(code) => {
+                setDraft((current) => ({ ...current, country: code }));
+                setError(null);
+                setStatus(null);
+              }}
+              disabled={showSaved}
+            />
+          </div>
+        )}
+>>>>>>> theirs
         <div className="profile-share">
           <label>
             <input

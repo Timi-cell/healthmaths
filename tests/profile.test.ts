@@ -45,6 +45,8 @@ const legacyProfile = {
   institution: "Other College of Health Sciences",
   professionCourse: "Nursing",
   studentLevel: "Year 3",
+  type: "student",
+  country: "",
 };
 
 describe("local profile storage", () => {

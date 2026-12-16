@@ -1,8 +1,21 @@
+<<<<<<< ours
 // ISO 3166-1 alpha-2 country dataset (vended from lukes/ISO-3166-Countries-with-Regional-Codes).
 // Complete list of all ISO 3166-1 assigned countries. No runtime dependency.
 export type Country = { code: string; name: string };
 
 export const COUNTRIES: readonly Country[] = [
+=======
+// ISO 3166-1 country dataset. Display names are familiar English short names
+// (not ISO formal names or codes). Flag emojis are derived at runtime from the
+// ISO 3166-1 alpha-2 code using regional indicator symbols, so flags are never
+// manually associated with countries.
+export type Country = {
+  code: string; // ISO 3166-1 alpha-2
+  name: string; // familiar English short name
+};
+
+export const COUNTRIES: Country[] = [
+>>>>>>> theirs
   { code: "AF", name: "Afghanistan" },
   { code: "AX", name: "Åland Islands" },
   { code: "AL", name: "Albania" },
@@ -29,7 +42,11 @@ export const COUNTRIES: readonly Country[] = [
   { code: "BJ", name: "Benin" },
   { code: "BM", name: "Bermuda" },
   { code: "BT", name: "Bhutan" },
+<<<<<<< ours
   { code: "BO", name: "Bolivia, Plurinational State of" },
+=======
+  { code: "BO", name: "Bolivia" },
+>>>>>>> theirs
   { code: "BQ", name: "Bonaire, Sint Eustatius and Saba" },
   { code: "BA", name: "Bosnia and Herzegovina" },
   { code: "BW", name: "Botswana" },
@@ -53,8 +70,13 @@ export const COUNTRIES: readonly Country[] = [
   { code: "CC", name: "Cocos (Keeling) Islands" },
   { code: "CO", name: "Colombia" },
   { code: "KM", name: "Comoros" },
+<<<<<<< ours
   { code: "CG", name: "Congo" },
   { code: "CD", name: "Congo, Democratic Republic of the" },
+=======
+  { code: "CG", name: "Republic of the Congo" },
+  { code: "CD", name: "Democratic Republic of the Congo" },
+>>>>>>> theirs
   { code: "CK", name: "Cook Islands" },
   { code: "CR", name: "Costa Rica" },
   { code: "CI", name: "Côte d'Ivoire" },
@@ -108,7 +130,11 @@ export const COUNTRIES: readonly Country[] = [
   { code: "IS", name: "Iceland" },
   { code: "IN", name: "India" },
   { code: "ID", name: "Indonesia" },
+<<<<<<< ours
   { code: "IR", name: "Iran, Islamic Republic of" },
+=======
+  { code: "IR", name: "Iran" },
+>>>>>>> theirs
   { code: "IQ", name: "Iraq" },
   { code: "IE", name: "Ireland" },
   { code: "IM", name: "Isle of Man" },
@@ -121,11 +147,19 @@ export const COUNTRIES: readonly Country[] = [
   { code: "KZ", name: "Kazakhstan" },
   { code: "KE", name: "Kenya" },
   { code: "KI", name: "Kiribati" },
+<<<<<<< ours
   { code: "KP", name: "Korea, Democratic People's Republic of" },
   { code: "KR", name: "Korea, Republic of" },
   { code: "KW", name: "Kuwait" },
   { code: "KG", name: "Kyrgyzstan" },
   { code: "LA", name: "Lao People's Democratic Republic" },
+=======
+  { code: "KP", name: "North Korea" },
+  { code: "KR", name: "South Korea" },
+  { code: "KW", name: "Kuwait" },
+  { code: "KG", name: "Kyrgyzstan" },
+  { code: "LA", name: "Laos" },
+>>>>>>> theirs
   { code: "LV", name: "Latvia" },
   { code: "LB", name: "Lebanon" },
   { code: "LS", name: "Lesotho" },
@@ -148,7 +182,11 @@ export const COUNTRIES: readonly Country[] = [
   { code: "YT", name: "Mayotte" },
   { code: "MX", name: "Mexico" },
   { code: "FM", name: "Micronesia, Federated States of" },
+<<<<<<< ours
   { code: "MD", name: "Moldova, Republic of" },
+=======
+  { code: "MD", name: "Moldova" },
+>>>>>>> theirs
   { code: "MC", name: "Monaco" },
   { code: "MN", name: "Mongolia" },
   { code: "ME", name: "Montenegro" },
@@ -159,7 +197,11 @@ export const COUNTRIES: readonly Country[] = [
   { code: "NA", name: "Namibia" },
   { code: "NR", name: "Nauru" },
   { code: "NP", name: "Nepal" },
+<<<<<<< ours
   { code: "NL", name: "Netherlands, Kingdom of the" },
+=======
+  { code: "NL", name: "Netherlands" },
+>>>>>>> theirs
   { code: "NC", name: "New Caledonia" },
   { code: "NZ", name: "New Zealand" },
   { code: "NI", name: "Nicaragua" },
@@ -173,7 +215,11 @@ export const COUNTRIES: readonly Country[] = [
   { code: "OM", name: "Oman" },
   { code: "PK", name: "Pakistan" },
   { code: "PW", name: "Palau" },
+<<<<<<< ours
   { code: "PS", name: "Palestine, State of" },
+=======
+  { code: "PS", name: "Palestine" },
+>>>>>>> theirs
   { code: "PA", name: "Panama" },
   { code: "PG", name: "Papua New Guinea" },
   { code: "PY", name: "Paraguay" },
@@ -186,7 +232,11 @@ export const COUNTRIES: readonly Country[] = [
   { code: "QA", name: "Qatar" },
   { code: "RE", name: "Réunion" },
   { code: "RO", name: "Romania" },
+<<<<<<< ours
   { code: "RU", name: "Russian Federation" },
+=======
+  { code: "RU", name: "Russia" },
+>>>>>>> theirs
   { code: "RW", name: "Rwanda" },
   { code: "BL", name: "Saint Barthélemy" },
   { code: "SH", name: "Saint Helena, Ascension and Tristan da Cunha" },
@@ -219,10 +269,17 @@ export const COUNTRIES: readonly Country[] = [
   { code: "SJ", name: "Svalbard and Jan Mayen" },
   { code: "SE", name: "Sweden" },
   { code: "CH", name: "Switzerland" },
+<<<<<<< ours
   { code: "SY", name: "Syrian Arab Republic" },
   { code: "TW", name: "Taiwan, Province of China" },
   { code: "TJ", name: "Tajikistan" },
   { code: "TZ", name: "Tanzania, United Republic of" },
+=======
+  { code: "SY", name: "Syria" },
+  { code: "TW", name: "Taiwan, Province of China" },
+  { code: "TJ", name: "Tajikistan" },
+  { code: "TZ", name: "Tanzania" },
+>>>>>>> theirs
   { code: "TH", name: "Thailand" },
   { code: "TL", name: "Timor-Leste" },
   { code: "TG", name: "Togo" },
@@ -237,6 +294,7 @@ export const COUNTRIES: readonly Country[] = [
   { code: "UG", name: "Uganda" },
   { code: "UA", name: "Ukraine" },
   { code: "AE", name: "United Arab Emirates" },
+<<<<<<< ours
   { code: "GB", name: "United Kingdom of Great Britain and Northern Ireland" },
   { code: "UM", name: "United States Minor Outlying Islands" },
   { code: "US", name: "United States of America" },
@@ -245,12 +303,23 @@ export const COUNTRIES: readonly Country[] = [
   { code: "VU", name: "Vanuatu" },
   { code: "VE", name: "Venezuela, Bolivarian Republic of" },
   { code: "VN", name: "Viet Nam" },
+=======
+  { code: "GB", name: "United Kingdom" },
+  { code: "US", name: "United States" },
+  { code: "UM", name: "United States Minor Outlying Islands" },
+  { code: "UY", name: "Uruguay" },
+  { code: "UZ", name: "Uzbekistan" },
+  { code: "VU", name: "Vanuatu" },
+  { code: "VE", name: "Venezuela" },
+  { code: "VN", name: "Vietnam" },
+>>>>>>> theirs
   { code: "VG", name: "Virgin Islands (British)" },
   { code: "VI", name: "Virgin Islands (U.S.)" },
   { code: "WF", name: "Wallis and Futuna" },
   { code: "EH", name: "Western Sahara" },
   { code: "YE", name: "Yemen" },
   { code: "ZM", name: "Zambia" },
+<<<<<<< ours
   { code: "ZW", name: "Zimbabwe" }
 ] as const;
 
@@ -261,3 +330,41 @@ export function findCountryByCode(code: string): Country | undefined {
 export function findCountryByName(name: string): Country | undefined {
   return COUNTRIES.find((country) => country.name.toLowerCase() === name.trim().toLowerCase());
 }
+=======
+  { code: "ZW", name: "Zimbabwe" },
+].sort((a, b) => a.name.localeCompare(b.name));
+
+export function countryCodeToFlag(code: string): string {
+  return code
+    .toUpperCase()
+    .split("")
+    .map((ch) => {
+      const n = ch.charCodeAt(0);
+      if (n >= 0x41 && n <= 0x5a) {
+        // A-Z -> regional indicator symbols U+1F1E6..U+1F1FF
+        return String.fromCodePoint(0x1f1e6 + (n - 0x41));
+      }
+      return ch;
+    })
+    .join("");
+}
+
+export function findCountry(code: string): Country | undefined {
+  return COUNTRIES.find((c) => c.code === code.toUpperCase());
+}
+
+export function findCountryByName(name: string): Country | undefined {
+  const normalized = normalizeName(name);
+  return COUNTRIES.find((c) => normalizeName(c.name) === normalized);
+}
+
+function normalizeName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+export { normalizeName as normalizeCountryName };
+>>>>>>> theirs

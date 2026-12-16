@@ -64,6 +64,14 @@ const THEME_OPTIONS: [Theme, string][] = [
   ["dark", "HealthMaths Dark"],
   ["green", "HealthMaths Green"],
 ];
+// Background colour used by the circular theme reveal for each theme. Mirrors
+// the --bg variable in globals.css so the expanding circle is the new theme's
+// surface colour.
+const THEME_BG: Record<Theme, string> = {
+  light: "#f5f7f8",
+  dark: "#081a20",
+  green: "#06120b",
+};
 const X_URL = process.env.NEXT_PUBLIC_X_URL || "https://x.com/usehealthmaths";
 const BUILDER_URL = "https://x.com/thecrackdev";
 
@@ -717,14 +725,10 @@ export default function App() {
   const selectTheme = (next: Theme) => {
     if (next === theme || themeTransitionInProgress.current) return;
     const root = document.documentElement;
-    const applyTheme = () => {
-      setTheme(next);
-      root.dataset.theme = next;
-      save(KEYS.theme, next);
-    };
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
+<<<<<<< ours
     if (themeTransitionTimer.current !== null) {
       window.clearTimeout(themeTransitionTimer.current);
       themeTransitionTimer.current = null;
@@ -757,14 +761,58 @@ export default function App() {
     }
     if (!prefersReducedMotion) {
       root.classList.add("theme-transitioning");
-      themeTransitionTimer.current = window.setTimeout(() => {
-        root.classList.remove("theme-transitioning");
+=======
+    const supportsReveal =
+      typeof CSS !== "undefined" &&
+      CSS.supports("transform", "scale(1)") &&
+      CSS.supports("animation", "name");
+    if (!prefersReducedMotion && supportsReveal) {
+      // Clean up any in-progress reveal from a previous theme switch.
+      document.querySelectorAll(".theme-reveal").forEach((el) => el.remove());
+      if (themeTransitionTimer.current !== null) {
+        window.clearTimeout(themeTransitionTimer.current);
         themeTransitionTimer.current = null;
+      }
+      const reveal = document.createElement("div");
+      reveal.className = "theme-reveal";
+      reveal.style.background = THEME_BG[next];
+      reveal.style.transform = "scale(0)";
+      document.body.appendChild(reveal);
+      // Force layout before starting the animation.
+      void reveal.getBoundingClientRect();
+      reveal.classList.add("theme-reveal--active");
+      const finish = () => {
+        reveal.removeEventListener("animationend", finish);
+        setTheme(next);
+        root.dataset.theme = next;
+        save(KEYS.theme, next);
+        reveal.remove();
+      };
+      reveal.addEventListener("animationend", finish, { once: true });
+      if (themeTransitionTimer.current !== null) {
+        window.clearTimeout(themeTransitionTimer.current);
+      }
+>>>>>>> theirs
+      themeTransitionTimer.current = window.setTimeout(() => {
+        reveal.removeEventListener("animationend", finish);
+        setTheme(next);
+        root.dataset.theme = next;
+        save(KEYS.theme, next);
+        reveal.remove();
+        themeTransitionTimer.current = null;
+<<<<<<< ours
       }, 260);
     } else {
       root.classList.remove("theme-transitioning");
+=======
+      }, 1000);
+      return;
+>>>>>>> theirs
     }
-    applyTheme();
+    // Reduced motion or unsupported browser: instant theme switch, no reveal.
+    setTheme(next);
+    root.dataset.theme = next;
+    save(KEYS.theme, next);
   };
   const chooseAnalytics = (enabled: boolean) => {
     if (enabled && !isAnalyticsConfigured()) return;

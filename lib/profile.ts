@@ -2,6 +2,7 @@ import { isValidEmail } from "./email";
 
 export type ProfileType = "student" | "professional";
 
+<<<<<<< ours
 export type StudentProfile = {
   type: "student";
   username: string;
@@ -17,6 +18,16 @@ export type ProfessionalProfile = {
   email: string;
   profession: string;
   countryCode: string;
+=======
+export type LocalProfile = {
+  username: string;
+  email: string;
+  institution: string;
+  professionCourse: string;
+  studentLevel: string;
+  type: ProfileType;
+  country: string; // ISO 3166-1 alpha-2 code (meaningful for professionals)
+>>>>>>> theirs
 };
 
 export type LocalProfile = StudentProfile | ProfessionalProfile;
@@ -125,6 +136,10 @@ function normalizeProfile(profile: LocalProfile): LocalProfile {
   };
 }
 
+function inferProfileType(value: { studentLevel: string }): ProfileType {
+  return value.studentLevel.trim() ? "student" : "professional";
+}
+
 export function loadLocalProfile(): LocalProfile | null {
   const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
   if (!saved) return null;
@@ -133,7 +148,20 @@ export function loadLocalProfile(): LocalProfile | null {
   if (!isLocalProfile(parsed)) {
     throw new Error("Saved profile data has an unexpected format.");
   }
+<<<<<<< ours
   return normalizeProfile(parsed);
+=======
+
+  // Migrate profiles saved before the type/country fields existed. Existing
+  // student profiles carry a school level, so they migrate as students.
+  return {
+    ...parsed,
+    type: (parsed.type === "student" || parsed.type === "professional"
+      ? parsed.type
+      : inferProfileType(parsed)) as ProfileType,
+    country: typeof parsed.country === "string" ? parsed.country : "",
+  };
+>>>>>>> theirs
 }
 
 export function saveLocalProfile(profile: LocalProfile): void {
@@ -147,6 +175,16 @@ export function clearLocalProfile(): void {
   localStorage.removeItem(PROFILE_STORAGE_KEY);
   localStorage.removeItem(PROFILE_DATA_CONSENT_KEY);
 }
+
+export const emptyProfile: LocalProfile = {
+  username: "",
+  email: "",
+  institution: "",
+  professionCourse: "",
+  studentLevel: "",
+  type: "student",
+  country: "",
+};
 
 export function getProfileDataConsent(): boolean {
   try {
@@ -164,6 +202,7 @@ export function isProfileComplete(profile: LocalProfile | null): boolean {
   if (!profile) return false;
   if (!profile.username.trim()) return false;
   if (!profile.email.trim() || !isValidEmail(profile.email.trim())) return false;
+<<<<<<< ours
   if (profile.type === "student") {
     if (!profile.institution.trim()) return false;
     if (!profile.courseOfStudy.trim()) return false;
@@ -171,6 +210,14 @@ export function isProfileComplete(profile: LocalProfile | null): boolean {
   } else {
     if (!profile.profession.trim()) return false;
     if (!profile.countryCode.trim()) return false;
+=======
+  if (!profile.institution.trim()) return false;
+  if (!profile.professionCourse.trim()) return false;
+  if (profile.type === "student") {
+    if (!profile.studentLevel.trim()) return false;
+  } else {
+    if (!profile.country.trim()) return false;
+>>>>>>> theirs
   }
   return true;
 }

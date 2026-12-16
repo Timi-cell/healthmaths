@@ -193,6 +193,7 @@
   min-height: 46px;
 }
 
+<<<<<<< ours
 /* ---- profile type tabs (student / professional) ---- */
 .profile-tabs {
   display: flex;
@@ -266,17 +267,30 @@
 .country-combobox {
   margin: 14px 0 0;
   width: 100%;
+=======
+/* ---- country selector: polished, searchable, flag-backed dropdown ---- */
+.country-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+>>>>>>> theirs
 }
 .country-label {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+<<<<<<< ours
   gap: 8px;
+=======
+  gap: 12px;
+>>>>>>> theirs
   margin-bottom: 6px;
   color: var(--ink);
   font-size: 0.9rem;
   font-weight: 700;
 }
+<<<<<<< ours
 .country-label .required {
   color: var(--warn);
   font-size: 0.78rem;
@@ -288,6 +302,15 @@
 }
 .country-combobox input {
   width: 100%;
+=======
+.country-trigger-wrap {
+  position: relative;
+  min-width: 0;
+}
+.country-trigger {
+  width: 100%;
+  min-width: 0;
+>>>>>>> theirs
   min-height: 46px;
   padding: 10px 12px;
   border: 1px solid var(--line);
@@ -295,6 +318,7 @@
   background: var(--field);
   color: var(--ink);
   font: inherit;
+<<<<<<< ours
   box-sizing: border-box;
 }
 .country-combobox input:focus {
@@ -303,10 +327,34 @@
   box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.2);
 }
 .country-combobox input:disabled {
+=======
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  overflow: hidden;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+.country-trigger:focus-visible {
+  outline: 0;
+  border-color: var(--action);
+  box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.2);
+}
+.country-trigger:disabled,
+.country-trigger--disabled {
+>>>>>>> theirs
   background: color-mix(in srgb, var(--muted) 12%, var(--field));
   color: var(--muted);
   border-color: color-mix(in srgb, var(--muted) 24%, var(--line));
   cursor: default;
+<<<<<<< ours
 }
 .country-combobox button[type="button"] {
   position: absolute;
@@ -315,11 +363,93 @@
   translate: 0 -50%;
   width: 24px;
   height: 24px;
+=======
+  opacity: 1;
+  -webkit-text-fill-color: var(--muted);
+}
+.country-trigger-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+.country-trigger .country-flag {
+  font-size: 1.2rem;
+  line-height: 1;
+  flex: none;
+}
+.country-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.country-placeholder {
+  color: var(--muted);
+}
+.country-chevron {
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--muted);
+  flex: none;
+}
+.country-dropdown {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--field);
+  color: var(--ink);
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 440px;
+  margin: 8px 0 0;
+  overflow: hidden;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.country-dropdown[data-open="false"] {
+  pointer-events: none;
+}
+.country-dropdown-search-wrap {
+  position: relative;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--field);
+}
+.country-dropdown-search {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 34px 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+}
+.country-dropdown-search:focus {
+  outline: 0;
+  border-color: var(--action);
+  box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.2);
+}
+.country-dropdown-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+>>>>>>> theirs
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
+<<<<<<< ours
   display: grid;
   place-items: center;
   line-height: 1;
@@ -381,6 +511,110 @@
 }
 .country-option[aria-disabled="true"] {
   cursor: not-allowed;
+=======
+  font-size: 1rem;
+  line-height: 1;
+}
+.country-dropdown-clear:hover {
+  color: var(--ink);
+}
+.country-dropdown-empty {
+  padding: 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.country-dropdown ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+  overflow-y: auto;
+}
+.country-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+  position: relative;
+}
+.country-option:hover {
+  background: color-mix(in srgb, var(--action) 10%, transparent);
+}
+.country-option--active {
+  background: var(--accent);
+  color: var(--brand);
+}
+.country-option--selected {
+  font-weight: 700;
+}
+.country-option--selected .country-option-name {
+  font-weight: 700;
+}
+.country-option-check {
+  margin-left: auto;
+  color: var(--action);
+  font-size: 0.9rem;
+  line-height: 1;
+  flex: none;
+}
+.country-option-flag {
+  font-size: 1.15rem;
+  line-height: 1;
+  flex: none;
+}
+.country-option-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .country-dropdown {
+    max-width: calc(100vw - 24px);
+    left: 12px !important;
+    width: calc(100vw - 24px) !important;
+  }
+  .country-dropdown[data-open="false"] {
+    width: 0 !important;
+  }
+}
+
+/* ---- profile type tabs ---- */
+.profile-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 14px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--glass);
+}
+.profile-tab {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.87rem;
+  cursor: pointer;
+}
+.profile-tab:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--action) 6%, transparent);
+}
+.profile-tab--active {
+  background: var(--accent);
+  color: var(--brand);
+}
+.profile-tab:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+>>>>>>> theirs
 }
 .privacy-dialog-heading {
   display: flex;
@@ -2271,6 +2505,7 @@ footer a {
 
 :root.theme-transitioning,
 :root.theme-transitioning * {
+<<<<<<< ours
   transition:
     background-color 260ms ease-in-out,
     color 260ms ease-in-out,
@@ -2300,6 +2535,37 @@ footer a {
     to {
       clip-path: circle(0% at 50% 50%);
     }
+=======
+  transition: none;
+}
+
+/* ---- circular theme reveal: centre of viewport, covers the entire screen ---- */
+.theme-reveal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 100vw;
+  height: 100vw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  z-index: 10000;
+  pointer-events: none;
+  border-radius: 50%;
+  transform: scale(0);
+  transform-origin: center;
+}
+.theme-reveal--active {
+  animation: theme-reveal 450ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes theme-reveal {
+  to {
+    transform: scale(4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-reveal--active {
+    animation: none;
+>>>>>>> theirs
   }
 }
 @media (hover: none) {
@@ -3209,13 +3475,13 @@ dialog.sheet {
 }
 
 @media (prefers-reduced-motion: reduce) {
+<<<<<<< ours
   ::view-transition-new(root),
   ::view-transition-old(root) {
+=======
+  .theme-reveal--active {
+>>>>>>> theirs
     animation: none;
-  }
-  :root.theme-transitioning,
-  :root.theme-transitioning * {
-    transition: none;
   }
   .category-toolbar .category-mode,
   .update-card,
