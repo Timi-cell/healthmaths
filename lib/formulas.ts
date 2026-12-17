@@ -597,7 +597,7 @@ export const F: Formula[] = [
     d: "Estimates a due date by adding 280 days to the first day of the last menstrual period.",
     src: "Naegele's rule",
     lim: "Assumes a 28-day cycle with ovulation around day 14. Early ultrasound dating or local obstetric guidance may be more appropriate.",
-    in: [{ id: "lmp", l: "First day of last menstrual period", type: "date" }],
+    in: [{ id: "lmp", l: "Click here to choose the first day of last menstrual period", type: "date" }],
     out: "date",
     math: { label: "Estimated due date", rhs: "First day of LMP + 280 days" },
     departments: ["Obstetrics & Gynaecology"],
@@ -621,7 +621,7 @@ export const F: Formula[] = [
     d: "Estimates gestational age from the first day of the last menstrual period.",
     src: "Standard obstetric dating convention",
     lim: "This estimate assumes the LMP is known and cycles are reasonably regular. Early ultrasound dating and local obstetric guidance may be more appropriate.",
-    in: [{ id: "lmp", l: "First day of last menstrual period", type: "date" }],
+    in: [{ id: "lmp", l: "Click here to choose the first day of last menstrual period", type: "date" }],
     out: "gestAge",
     dg: 2,
     math: {

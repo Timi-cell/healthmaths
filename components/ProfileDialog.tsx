@@ -434,7 +434,7 @@ export default function ProfileDialog({
                           setOtherInstitution("");
                       }}
                     >
-                      <option value="">Select an institution</option>
+                      <option value="">Select your institution</option>
                       {NIGERIAN_HEALTH_INSTITUTIONS.map((institution) => (
                         <option key={institution} value={institution}>
                           {institution}

@@ -156,10 +156,9 @@ export const emptyProfile: LocalProfile = {
   username: "",
   email: "",
   institution: "",
-  professionCourse: "",
-  studentLevel: "",
+  courseOfStudy: "",
+  level: "",
   type: "student",
-  country: "",
 };
 
 export function getProfileDataConsent(): boolean {
