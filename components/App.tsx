@@ -728,40 +728,6 @@ export default function App() {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-<<<<<<< ours
-    if (themeTransitionTimer.current !== null) {
-      window.clearTimeout(themeTransitionTimer.current);
-      themeTransitionTimer.current = null;
-    }
-    const transitionDocument = document as Document & {
-      startViewTransition?: (callback: () => void) => {
-        finished?: Promise<unknown>;
-      };
-    };
-    if (!prefersReducedMotion && transitionDocument.startViewTransition) {
-      root.classList.remove("theme-transitioning");
-      themeTransitionInProgress.current = true;
-      const transition = transitionDocument.startViewTransition?.(applyTheme);
-      const finished =
-        transition && typeof (transition as any).finished?.then === "function"
-          ? (transition as any).finished
-          : null;
-      if (finished) {
-        finished.then(() => {
-          themeTransitionInProgress.current = false;
-          themeTransitionTimer.current = null;
-        });
-      } else {
-        themeTransitionTimer.current = window.setTimeout(() => {
-          themeTransitionInProgress.current = false;
-          themeTransitionTimer.current = null;
-        }, 520);
-      }
-      return;
-    }
-    if (!prefersReducedMotion) {
-      root.classList.add("theme-transitioning");
-=======
     const supportsReveal =
       typeof CSS !== "undefined" &&
       CSS.supports("transform", "scale(1)") &&
@@ -792,7 +758,6 @@ export default function App() {
       if (themeTransitionTimer.current !== null) {
         window.clearTimeout(themeTransitionTimer.current);
       }
->>>>>>> theirs
       themeTransitionTimer.current = window.setTimeout(() => {
         reveal.removeEventListener("animationend", finish);
         setTheme(next);
@@ -800,14 +765,8 @@ export default function App() {
         save(KEYS.theme, next);
         reveal.remove();
         themeTransitionTimer.current = null;
-<<<<<<< ours
-      }, 260);
-    } else {
-      root.classList.remove("theme-transitioning");
-=======
       }, 1000);
       return;
->>>>>>> theirs
     }
     // Reduced motion or unsupported browser: instant theme switch, no reveal.
     setTheme(next);

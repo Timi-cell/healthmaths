@@ -193,7 +193,7 @@
   min-height: 46px;
 }
 
-<<<<<<< ours
+ 
 /* ---- profile type tabs (student / professional) ---- */
 .profile-tabs {
   display: flex;
@@ -267,30 +267,30 @@
 .country-combobox {
   margin: 14px 0 0;
   width: 100%;
-=======
+}
 /* ---- country selector: polished, searchable, flag-backed dropdown ---- */
 .country-selector {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
->>>>>>> theirs
+ 
 }
 .country-label {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-<<<<<<< ours
+ 
   gap: 8px;
-=======
+ 
   gap: 12px;
->>>>>>> theirs
+ 
   margin-bottom: 6px;
   color: var(--ink);
   font-size: 0.9rem;
   font-weight: 700;
 }
-<<<<<<< ours
+ 
 .country-label .required {
   color: var(--warn);
   font-size: 0.78rem;
@@ -302,7 +302,7 @@
 }
 .country-combobox input {
   width: 100%;
-=======
+}
 .country-trigger-wrap {
   position: relative;
   min-width: 0;
@@ -310,7 +310,7 @@
 .country-trigger {
   width: 100%;
   min-width: 0;
->>>>>>> theirs
+ 
   min-height: 46px;
   padding: 10px 12px;
   border: 1px solid var(--line);
@@ -318,7 +318,7 @@
   background: var(--field);
   color: var(--ink);
   font: inherit;
-<<<<<<< ours
+ 
   box-sizing: border-box;
 }
 .country-combobox input:focus {
@@ -327,7 +327,7 @@
   box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.2);
 }
 .country-combobox input:disabled {
-=======
+ 
   font-size: 0.95rem;
   text-align: left;
   cursor: pointer;
@@ -349,12 +349,12 @@
 }
 .country-trigger:disabled,
 .country-trigger--disabled {
->>>>>>> theirs
+ 
   background: color-mix(in srgb, var(--muted) 12%, var(--field));
   color: var(--muted);
   border-color: color-mix(in srgb, var(--muted) 24%, var(--line));
   cursor: default;
-<<<<<<< ours
+ 
 }
 .country-combobox button[type="button"] {
   position: absolute;
@@ -363,7 +363,7 @@
   translate: 0 -50%;
   width: 24px;
   height: 24px;
-=======
+ 
   opacity: 1;
   -webkit-text-fill-color: var(--muted);
 }
@@ -443,13 +443,13 @@
   place-items: center;
   width: 28px;
   height: 28px;
->>>>>>> theirs
+ 
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-<<<<<<< ours
+ 
   display: grid;
   place-items: center;
   line-height: 1;
@@ -511,7 +511,7 @@
 }
 .country-option[aria-disabled="true"] {
   cursor: not-allowed;
-=======
+ 
   font-size: 1rem;
   line-height: 1;
 }
@@ -614,7 +614,7 @@
 .profile-tab:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
->>>>>>> theirs
+ 
 }
 .privacy-dialog-heading {
   display: flex;
@@ -2505,7 +2505,7 @@ footer a {
 
 :root.theme-transitioning,
 :root.theme-transitioning * {
-<<<<<<< ours
+ 
   transition:
     background-color 260ms ease-in-out,
     color 260ms ease-in-out,
@@ -2535,7 +2535,7 @@ footer a {
     to {
       clip-path: circle(0% at 50% 50%);
     }
-=======
+ 
   transition: none;
 }
 
@@ -2565,7 +2565,7 @@ footer a {
 @media (prefers-reduced-motion: reduce) {
   .theme-reveal--active {
     animation: none;
->>>>>>> theirs
+ 
   }
 }
 @media (hover: none) {
@@ -3475,12 +3475,12 @@ dialog.sheet {
 }
 
 @media (prefers-reduced-motion: reduce) {
-<<<<<<< ours
+ 
   ::view-transition-new(root),
   ::view-transition-old(root) {
-=======
+ 
   .theme-reveal--active {
->>>>>>> theirs
+ 
     animation: none;
   }
   .category-toolbar .category-mode,
@@ -3514,7 +3514,7 @@ dialog.sheet {
     animation: none;
   }
 }
-
+}}
 /* ---- responsive navigation: header links, hamburger, theme picker, drawer ---- */
 .headernav {
   display: none;
