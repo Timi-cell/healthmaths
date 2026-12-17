@@ -549,7 +549,7 @@ export default function ProfileDialog({
                       id="profile-profession"
                       maxLength={120}
                       disabled={showSaved}
-                      placeholder="e.g. Medical Doctor, Nurse, Pharmacist..."
+                      placeholder="e.g. Medical Doctor, Nurse, Physiotherapist..."
                       required
                       value={professionalDraft.profession}
                       onChange={(event) =>
