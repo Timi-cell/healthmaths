@@ -496,6 +496,111 @@ export const CLINICAL_TIPS: Tip[] = [
     text: "Tip: Every clinical calculation is an opportunity to connect medical theory with practical patient care.",
     kind: "clinical",
   },
+  {
+    id: "do-not-forget",
+    text: "Tip: YOU CAN USE HEALTHMATHS OFFLINE TOO.",
+    kind: "clinical",
+  },
+  {
+    id: "calculator-purpose",
+    text: "Tip: Before calculating, confirm that the calculator matches the clinical question and patient population it is intended for.",
+    kind: "clinical",
+  },
+  {
+    id: "input-order",
+    text: "Tip: Enter one value at a time and confirm that each input belongs in the correct field before reviewing the result.",
+    kind: "clinical",
+  },
+  {
+    id: "patient-age",
+    text: "Tip: For age-dependent formulas, confirm whether the calculator expects exact age, age group or gestational age.",
+    kind: "clinical",
+  },
+  {
+    id: "measurement-quality",
+    text: "Tip: A precise calculator result cannot correct a poorly measured or incorrectly recorded input.",
+    kind: "clinical",
+  },
+  {
+    id: "result-confidence",
+    text: "Tip: Use the result's range or category only within the limits defined by the formula and relevant clinical guideline.",
+    kind: "clinical",
+  },
+  {
+    id: "unexpected-result",
+    text: "Tip: If a result appears implausible, check the units and inputs first rather than assuming the calculator is at fault.",
+    kind: "clinical",
+  },
+  {
+    id: "transcription-check",
+    text: "Tip: Read values back from the source before transcription. Copying the wrong decimal place can materially change a result.",
+    kind: "clinical",
+  },
+  {
+    id: "formula-boundaries",
+    text: "Tip: Check whether a formula has age, weight, sex, pregnancy or kidney-function exclusions before using it.",
+    kind: "clinical",
+  },
+  {
+    id: "single-result",
+    text: "Tip: A single calculated value is a snapshot. History, examination, trends and patient preferences provide essential context.",
+    kind: "clinical",
+  },
+  {
+    id: "escalation",
+    text: "Tip: Calculator results must not delay urgent clinical assessment or escalation when a patient appears seriously unwell.",
+    kind: "clinical",
+  },
+  {
+    id: "study-active-recall",
+    text: "Tip: After a calculation, explain its variables and purpose aloud or in notes to strengthen understanding.",
+    kind: "clinical",
+  },
+  {
+    id: "study-source-check",
+    text: "Tip: When learning a formula, verify it against a current textbook, guideline or approved institutional reference.",
+    kind: "clinical",
+  },
+  {
+    id: "study-worked-examples",
+    text: "Tip: Practise with worked examples and then independently solve a similar question to test your reasoning.",
+    kind: "clinical",
+  },
+  {
+    id: "share-safely",
+    text: "Tip: Avoid sharing identifiable patient data while practising or discussing calculations.",
+    kind: "clinical",
+  },
+  {
+    id: "healthmaths-search",
+    text: "Tip: Use the formula search to find a calculation by name or clinical topic, then review its inputs before use.",
+    kind: "clinical",
+  },
+  {
+    id: "recent-formulas",
+    text: "Tip: Review recently used formulas to revisit the inputs and clinical context you have already practised.",
+    kind: "clinical",
+  },
+  {
+    id: "offline-readiness",
+    text: "Tip: Open HealthMaths once before going offline so supported app resources are ready when connectivity is limited.",
+    kind: "clinical",
+  },
+  {
+    id: "profile-personalization",
+    text: "Tip: A complete profile helps HealthMaths tailor reminders and your in-app experience without changing clinical calculations.",
+    kind: "clinical",
+  },
+  {
+    id: "theme-settings",
+    text: "Tip: Choose the light or dark theme that makes your device easier to read for the current environment.",
+    kind: "clinical",
+  },
+  {
+    id: "calculator-feedback",
+    text: "Tip: If a calculator's description or result is unclear, send feedback so the app can improve its learning support.",
+    kind: "clinical",
+  },
 ];
 
 // Pick a tip for each app launch.

@@ -1,0 +1,1508 @@
+[
+    {
+        "name":  "Abdulkadir Ahmed Memorial College Of Health Science And Technology",
+        "state":  "Bauchi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Adoka College Of Health Sciences And Technology, Adoka",
+        "state":  "Benue",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Adol Paul College Of Health Technology Nnewi",
+        "state":  "Anambra",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Adon College Of Health Technology Nnewi",
+        "state":  "Anambra",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Adonis American College Of Health Science And Technology",
+        "state":  "Osun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ahmadi College Of Health Technology",
+        "state":  "Kwara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ajine College Of Health Technology (Dekina)",
+        "state":  "Kogi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ajorosun College Of Health Technology, Jogbin-Olunde",
+        "state":  "Oyo",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Akrams College Of Health Science And Technology Minna",
+        "state":  "Niger",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Al Istiqama University",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Al Maarif College Of Health Technology Potiskum",
+        "state":  "Yobe",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Al-Baz College Of Health Technology,",
+        "state":  "Taraba",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Al-Ihsan College Of Health Technology, Jega",
+        "state":  "Kebbi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Al-Ikhlas College Of Health Science And Technology",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Alhasan Ibrahim Dawanau College Of Health Science And Technology",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Amazing Intelligence College Of Health Science And Technology",
+        "state":  "Kano",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Anglican College Of Science And Technology Kwoi, Kaduna State.",
+        "state":  "Kaduna",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ar-Rahmaniya College Of Health Science Technology, Minna",
+        "state":  "Niger",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Aries College Of Health Management And Technilogy Ibadan",
+        "state":  "Oyo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Assas College Of Health Technology",
+        "state":  "Niger",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Autan Bawo College Of Health Technology",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Azmah College Of Health Sciences And Technology",
+        "state":  "FCT",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Babalola Academy College Of Health Sciences And Technology",
+        "state":  "Kwara",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Baptist School Of Health Technology Kafanchan",
+        "state":  "Kaduna",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Bayelsa Medical University, Yenagoa",
+        "state":  "Bayelsa",
+        "ownership":  "Private",
+        "chprbnStatus":  "Expiring soon"
+    },
+    {
+        "name":  "Bene Royal College Of Health Technology Shendam",
+        "state":  "Plateau",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Benpaulian College Of Health Technology Oju,",
+        "state":  "Benue",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Betak Royal College Of Health Sciences And Technology",
+        "state":  "Ondo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Bethsaida College Of Health Technology Ogbomosho",
+        "state":  "Oyo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Bichi Academy, College Of Health Science And Technology Bichi",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Bishop Camillus Etokudoh College Of Health Science And Technology Urua\u0027 Akpan",
+        "state":  "Akwa Ibom",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Bishop Micheal Okoro College Of Health Technology Ndubia Izzi Lga",
+        "state":  "Ebonyi",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Blessed Martins International Institute Of Science And Technology Ohatekwe Amagu Ikwo",
+        "state":  "Ebonyi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Boki College Of Health Technology Okundi,",
+        "state":  "Cross River",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Bubayero College Of Health Sciences And Technology Gombe",
+        "state":  "Gombe",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Carribbean School Of Health Technology Ogijo Sagamu",
+        "state":  "Ogun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ceschool Of Health Technology Funtua",
+        "state":  "Katsina",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Cherish College Of Health Technology, Batsari",
+        "state":  "Katsina",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "City College Of Health Science And Technology Zaria",
+        "state":  "Kaduna",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Coasline College Of Health Technology",
+        "state":  "Ondo",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health University Of Nigeria Teaching Hospital, Enugu",
+        "state":  "Enugu",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health Benue State University Teaching Hospital",
+        "state":  "Benue",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health Federal Teaching Hospital Gombe",
+        "state":  "Gombe",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health University On The Niger Teaching Hospital",
+        "state":  "Anambra",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, Aminu Kano University Teaching Hospital",
+        "state":  "Kano",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, University Of Maiduguri Teaching Hospital , Maidugiri",
+        "state":  "Borno",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, Abubakar Tafawa Balewa University Teaching Hospital",
+        "state":  "Bauchi",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, Ahmadu Bello University Teaching Hospital, Zaria",
+        "state":  "Kaduna",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, Bingham University Teaching Hospital, Jos",
+        "state":  "Plateau",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, Jos University Teaching Hospital , Jos",
+        "state":  "Plateau",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, Lagos University Teaching Hospital, Idi-Araba",
+        "state":  "Lagos",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, Mercy University Teaching Hospital",
+        "state":  "Osun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, Obafemi Awolowo University Teaching Hospital, Ile-Ife",
+        "state":  "Osun",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, Rivers State University Teaching Hospital",
+        "state":  "Rivers",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, University Of Calabar Teaching Hospital,Calabar",
+        "state":  "Cross River",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, University Of Ilorin Teaching Hospital , Ilorin",
+        "state":  "Kwara",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Community Health, University Of Portharcourt Teaching Hospital,Portharcourt",
+        "state":  "Rivers",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Science And Management Technology Aba",
+        "state":  "Abia",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Science And Technology Dengi Kanam",
+        "state":  "Plateau",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Science And Technology Portharcourt",
+        "state":  "Rivers",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Science And Technology Ufoma-Ughelli",
+        "state":  "Delta",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Sciences And Technology Jahun",
+        "state":  "Jigawa",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Sciences And Technology, Dakwa",
+        "state":  "FCT",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Sciences And Technology, Hadejia",
+        "state":  "Jigawa",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Aliade",
+        "state":  "Benue",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Amaigbo",
+        "state":  "Imo",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Calabar",
+        "state":  "Cross River",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Ejigbo",
+        "state":  "Osun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Eleyele, Ibadan",
+        "state":  "Oyo",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Ezzangbo",
+        "state":  "Ebonyi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Gboko",
+        "state":  "Benue",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Kagoro",
+        "state":  "Kaduna",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Kaltungo",
+        "state":  "Gombe",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Maidugiri,",
+        "state":  "Borno",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Obubra",
+        "state":  "Cross River",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Offa",
+        "state":  "Kwara",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Otuogidi Ogbia",
+        "state":  "Bayelsa",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Pankshin,",
+        "state":  "Plateau",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Yaba",
+        "state":  "Sokoto",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Health Technology Zawan",
+        "state":  "Plateau",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Nursing Science/Health Technology Nsukka",
+        "state":  "Enugu",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "College Of Of Health Sciences And Technology Inyi, Enugu State",
+        "state":  "Enugu",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Community Health Institute",
+        "state":  "FCT",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Community School Of Health Technology Gusau",
+        "state":  "Zamfara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Covenant School Of Health Sciences Ibadan",
+        "state":  "Oyo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Crestfield College Of Health Technology Erin-Osun",
+        "state":  "Akwa Ibom",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Dagamas College Of Health Science And Technology, Zaria",
+        "state":  "Kaduna",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Danbilu College Of Healths Sciences And Technology",
+        "state":  "Zamfara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Darul Ulum Chst Dukku",
+        "state":  "Gombe",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "David Oche College Of Health Science And Technology Gboko",
+        "state":  "Benue",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "David Umahi College Of Health Science And Technology",
+        "state":  "Ebonyi",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "De Potter College Of Health Technology Oru-Ijebu",
+        "state":  "Ogun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Delight College Of Health Technology",
+        "state":  "Niger",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Destiny College Of Health Science And Technology",
+        "state":  "Ebonyi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Dr Ahmad Adamu Mua\u0027zu College Of Health Sciences And Technology",
+        "state":  "Bauchi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Dr John Ada College Of Health Technology, Otukpo",
+        "state":  "Benue",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "El-Eggi College Of Health Science And Technology, Tilden Fulani",
+        "state":  "Bauchi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ellan Gaf College Of Health Technology Okpokwo",
+        "state":  "Benue",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Emma Dominion College Of Health Technology, Portharcourt",
+        "state":  "Rivers",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ercc School Of Health Technology Alushi",
+        "state":  "Nasarawa",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ethical College Of Health Sciences And Technology Ilorin",
+        "state":  "Kwara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Etsu Ibrahim Chatta College Of Health Technology, Pategi",
+        "state":  "Kwara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Etsu Sule Ibrahim College Of Health Sciences And Technology, Tsaragi",
+        "state":  "Kwara",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Eucharistic-Heart College Of Health Technology Orba",
+        "state":  "Enugu",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Excellent College Of Health Technology, Ringim",
+        "state":  "Jigawa",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Famsas College Of Health Technology Keffi",
+        "state":  "Nasarawa",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Favour College Of Health Technology,Ikom",
+        "state":  "Cross River",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Festhinam College Of Health Science And Technology Wanihem Yala Lga",
+        "state":  "Cross River",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Foreign Links Campus College Of Health Technology Ile-Ife",
+        "state":  "Osun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Fountain College Of Health Science And Technology",
+        "state":  "Gombe",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "G-City College Of Health Science And Technology",
+        "state":  "Jigawa",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Gamji College Of Health Technology, Sokoto",
+        "state":  "Sokoto",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Garu Islamic College Of Health Technology, Bauchi",
+        "state":  "Bauchi",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Gezawa College Of Health Science And Technology",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Gial College Of Health And Environmental Sciences",
+        "state":  "Katsina",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Glorious Command College Of Health Sciences And Technology Ogbomosho",
+        "state":  "Oyo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Golden Medical College Of Health Sciences And Technology, Minna",
+        "state":  "Niger",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Great Success College Of Health Technology Gwada",
+        "state":  "Niger",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Green Garden College Of Healths Sciences And Technology",
+        "state":  "Zamfara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Gusau College Of Health Technology, Gusau",
+        "state":  "Zamfara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Halim College Of Health Science Technology, Minna",
+        "state":  "Niger",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Heritage Global School Of Health Technology",
+        "state":  "Lagos",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Hinsad College Of Health Sciences And General Studies",
+        "state":  "Bauchi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "I.M.F School Of Health Technology Tudun Wada",
+        "state":  "Kaduna",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ibadan College Of Health Sciences And Technology Ibadan",
+        "state":  "Oyo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ibram College Of Health Technology, Zuru",
+        "state":  "Kebbi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ife College Of Health Science And Technology Ile-Ife",
+        "state":  "Osun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Igbinedion College Of Health Technology",
+        "state":  "Edo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ikirun College Of Health Science And Technology",
+        "state":  "Abia",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ilimi College Of Health Sciences And Technology",
+        "state":  "Gombe",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Imam Hamzat College Of Health Technology Ilorin",
+        "state":  "Kwara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Immaculate Academy College Of Health Technology Chikanda",
+        "state":  "Kwara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Interlinks College Of Health Technology Ijebu Jesa",
+        "state":  "Osun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Iqra\u0027a College Of Health Sciences And Technology",
+        "state":  "Bauchi",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Jamilu Ibrahim Imperial College Of Health Technology",
+        "state":  "Kano",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Joenagi College Of Health Science And Technology, Obudu",
+        "state":  "Cross River",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Johtech College Of Health Sciences And Technology Agbara",
+        "state":  "Ogun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Jubilation College Of Health Technology, Masaka",
+        "state":  "Nasarawa",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Kangiwa College Of Health Science Technology, Gwada Shiroro",
+        "state":  "Niger",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Kebram College Of Health Sciences And Technology",
+        "state":  "Katsina",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Kezia College Of Health Sciences And Technology, Benin City",
+        "state":  "Edo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Khuddam School Of Health Technology",
+        "state":  "Katsina",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Kings College Of Health Technology Minna, Niger State",
+        "state":  "Niger",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Kwara State University Malete, Ilorin",
+        "state":  "Kwara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Laden Heart Succor College Of Health Technology Atan",
+        "state":  "Ogun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Lala College Of Health Technology Gusua",
+        "state":  "Zamfara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Lamido School Of Hygiene And Health Sciences Y/Deba",
+        "state":  "Gombe",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Landmark College Of Healths Sciences And Technology, Talata Mafara",
+        "state":  "Zamfara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Lasbery College Of Health Technology",
+        "state":  "Anambra",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Lead City University, Ibadan",
+        "state":  "Oyo",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Leadcity College Of Health Technology, Ibadan",
+        "state":  "Oyo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Liyu College Of Health Science And Technology",
+        "state":  "Nasarawa",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Lodestar School Of Health Technology, Kujama",
+        "state":  "Kaduna",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Lowland College Of Health Technology, Shendam",
+        "state":  "Plateau",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Lutheran College Of Health Technology Iboko-Okpoma",
+        "state":  "Cross River",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Madonna College Of Health Technology Olokoro Umuahia",
+        "state":  "Abia",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Makurdi College Of Health And Medical Sciences",
+        "state":  "Benue",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Malikiya College Of Health Technology, Bauchi",
+        "state":  "Bauchi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Maqmu College Of Health Scinces And Technology Oyo",
+        "state":  "Oyo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Mbagen College Of Health Technology Buruku",
+        "state":  "Benue",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Mercy College Of Health Sciences And Technology",
+        "state":  "Osun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Methodist College Of Health Technology Oju",
+        "state":  "Benue",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Mika\u0027il Idris College Health Sciences And Technology",
+        "state":  "Kaduna",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Millenium School Of Health Technology Akure",
+        "state":  "Ondo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Misau College Of Health Technology",
+        "state":  "Bauchi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Mistygee College Of Health Technology Ile-Ife",
+        "state":  "Osun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Mk College Of Health Science And Technology",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Moses \u0026 Grace College Of Health Technology Benin City",
+        "state":  "Edo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Mother Of Mercy College Of Health Technology Mgbirichi",
+        "state":  "Imo",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Msm College Of Health Sciences And Technology",
+        "state":  "FCT",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Muhassana College Of Health Technology, Maraba, Gurku",
+        "state":  "Nasarawa",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Munau College Of Health Sciences And Technology Dutse",
+        "state":  "Jigawa",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Muslim Community School Of Health Technology, Funtua",
+        "state":  "Katsina",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Muwanshat College Of Health Technology Jalingo",
+        "state":  "Taraba",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Mwaghavul College Of Health Technology, Pushit,",
+        "state":  "Plateau",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Nafan College Of Health Sciences And Technology, Jambutu",
+        "state":  "Adamawa",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Nazareth Institute Of Health Science And Technology Makurdi",
+        "state":  "Benue",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "New Premier College Of Health Science And Technology",
+        "state":  "Bauchi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Newgate College Of Health Technology,Minna",
+        "state":  "Niger",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Nigerian Air Force School Of Medical Sciences And Aviation Medicine Kaduna",
+        "state":  "Kaduna",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Nigerian Navy College Of Health Sciences",
+        "state":  "Kwara",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Nkst College Of Health Technology Mkar-Gboko",
+        "state":  "Benue",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "North South College Of Health Technology, Ajase -Ipo",
+        "state":  "Kwara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Nufaj College Of Health Sciences And Technology, Ara",
+        "state":  "Nasarawa",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "O\u0027mark College Of Health Science And Technology",
+        "state":  "Lagos",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Obudu College Of Health Science And Technology, Obudu",
+        "state":  "Cross River",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Oke-Osanyintolu College Of Health Sciences And Technology",
+        "state":  "Ekiti",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Ondo College Of Health Sciences And Technology, Liyetu",
+        "state":  "Ondo",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Open Heaven College Of Health Technology, Lasia",
+        "state":  "Ondo",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Owoche College Of Health Technology Bekwara",
+        "state":  "Cross River",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Padwo Community College Of Health Science And Technology",
+        "state":  "Kebbi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Paradise College Of Health Technology",
+        "state":  "Nasarawa",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Parliament College Of Health Science And Technology, Yauri",
+        "state":  "Kebbi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Pathfinder College Of Health Technology Iragbiji",
+        "state":  "Osun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Peaceland College Of Health Technology, Emene",
+        "state":  "Enugu",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Peaceland University",
+        "state":  "Enugu",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Pogil College Of Health Technology Oke-Eri,Ilese-Ijebu",
+        "state":  "Ogun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Premier College Of Health Technology Ibadan",
+        "state":  "Oyo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Pyramid College Of Health Technology, Kano",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Rakiya Gerawa College Of Health Technology Kano",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Rehoboth College Of Health Technology",
+        "state":  "Ondo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Royal Institute Of Health Technology Ifo",
+        "state":  "Ogun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "S.U.M School Of Health Technology Onuenyim Agbaja",
+        "state":  "Ebonyi",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Sa Adatu College Of Health Technology Mubi",
+        "state":  "Adamawa",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Saidu Namaska College Of Health Science Technology, Kontagora",
+        "state":  "Niger",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Saint Titus College Of Health Sciences And Technology",
+        "state":  "Edo",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Sardauna College Of Health Science And Technology",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Agasha",
+        "state":  "Benue",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Akure",
+        "state":  "Ondo",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Alkaleri",
+        "state":  "Bauchi",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Bebeji,",
+        "state":  "Kano",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Benin City",
+        "state":  "Edo",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Daura",
+        "state":  "Katsina",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Etinan",
+        "state":  "Akwa Ibom",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Idah",
+        "state":  "Kogi",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Kankia",
+        "state":  "Katsina",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Lafia",
+        "state":  "Nasarawa",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Minna",
+        "state":  "Niger",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Ngbo",
+        "state":  "Ebonyi",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Nguru",
+        "state":  "Yobe",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Ningi",
+        "state":  "Bauchi",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Oji-River",
+        "state":  "Enugu",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Okporo-Orlu",
+        "state":  "Imo",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Takum",
+        "state":  "Taraba",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "School Of Health Technology Tsafe",
+        "state":  "Zamfara",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Semcon-Friends College Of Health Technology,Obingwa",
+        "state":  "Abia",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Seventh-Day Adventist College Of Health Technology Ile-Ife",
+        "state":  "Osun",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Shattima College Of Health Science And Technology",
+        "state":  "Taraba",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Shehu Garbai College Of Health Sciences And Technology Maiduguri, Borno State",
+        "state":  "Borno",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Shehu Idris College Of Health Technology Makarfi",
+        "state":  "Kaduna",
+        "ownership":  "Public",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Shetima Wana College Of Health Science And Technology Maiduguri",
+        "state":  "Borno",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "South Western College Of Health Technology, Sagamu",
+        "state":  "Ogun",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "St Brendan College Of Health Technology, Bacita",
+        "state":  "Kwara",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Tahfeez College Of Health Sciences And Technology",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Thomas Mcgettrick Institute Of Health Technology",
+        "state":  "Cross River",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Tiddo College Of Health Technology Adikpo",
+        "state":  "Benue",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Titilola College Of Health Technology",
+        "state":  "Osun",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Tropical College Of Health Science And Technology, Kano",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Umar Dangaladima College Of Health Science And Technology",
+        "state":  "Kaduna",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Umma College Of Health Technology",
+        "state":  "Gombe",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Unique College Of Management Sciences And Technology, Badagry",
+        "state":  "Lagos",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Usman Mairiga College Of Health Technology",
+        "state":  "Kaduna",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Valencia College Of Health Sciences And Technology Kwali",
+        "state":  "FCT",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Vision College Of Health Technology Mbaise",
+        "state":  "Imo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Wesley College Of Health Science And Technology, Nusukka",
+        "state":  "Enugu",
+        "ownership":  "Faith-based",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Wesley University, Ondo",
+        "state":  "Ondo",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Womenhood College Of Health Technology, Kaduna",
+        "state":  "Kaduna",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Yato College Of Health Sciences And Technology",
+        "state":  "Kano",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Yelwa College Of Health Science And Technology, Rijau",
+        "state":  "Niger",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Yerwa College Of Health Technology, Maiduguri",
+        "state":  "Borno",
+        "ownership":  "Not specified",
+        "chprbnStatus":  "Active"
+    },
+    {
+        "name":  "Yusjib College Of Health Technology, Ilorin",
+        "state":  "Kwara",
+        "ownership":  "Private",
+        "chprbnStatus":  "Active"
+    }
+]

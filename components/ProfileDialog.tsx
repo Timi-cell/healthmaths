@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
+  HEALTHCARE_COURSES,
+  HEALTHCARE_PROFESSIONS,
   NIGERIAN_HEALTH_INSTITUTIONS,
   schoolLevels,
   type LocalProfile,
@@ -51,6 +53,189 @@ type ProfessionalDraft = {
   countryCode: string;
 };
 
+function ProfileSearchSelect({
+  id,
+  label,
+  placeholder,
+  value,
+  options,
+  disabled,
+  searchable = true,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  placeholder: string;
+  value: string;
+  options: readonly string[];
+  disabled: boolean;
+  searchable?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [highlighted, setHighlighted] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const filtered = options.filter((option) =>
+    option.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    window.requestAnimationFrame(() => {
+      if (searchable) {
+        searchRef.current?.focus();
+      } else {
+        rootRef.current
+          ?.querySelector<HTMLElement>('[data-profile-option-index="0"]')
+          ?.focus();
+      }
+    });
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [open, searchable]);
+
+  useEffect(() => setHighlighted(0), [query]);
+
+  const select = (option: string, restoreFocus = false) => {
+    onChange(option);
+    setQuery("");
+    setOpen(false);
+    if (restoreFocus) triggerRef.current?.focus();
+  };
+
+  const focusOption = (index: number) => {
+    window.requestAnimationFrame(() => {
+      rootRef.current
+        ?.querySelector<HTMLElement>(`[data-profile-option-index="${index}"]`)
+        ?.focus();
+    });
+  };
+
+  return (
+    <div className="profile-search-select" ref={rootRef}>
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        className="profile-select-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={() => setOpen((current) => !current)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            setOpen(true);
+            setHighlighted(0);
+          }
+        }}
+      >
+        <span className={value ? "" : "profile-select-placeholder"}>
+          {value || placeholder}
+        </span>
+        <span className="profile-select-chevron" aria-hidden="true">⌄</span>
+      </button>
+      {open && (
+        <div className="profile-select-menu" role="presentation">
+          {searchable && (
+            <div className="profile-select-search-wrap">
+              <input
+                ref={searchRef}
+                className="profile-select-search"
+                type="search"
+                value={query}
+                placeholder={`Search ${label.toLocaleLowerCase()}...`}
+                aria-label={`Search ${label}`}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    setOpen(false);
+                    triggerRef.current?.focus();
+                  }
+                  if (event.key === "Enter" && filtered[highlighted]) {
+                    event.preventDefault();
+                    select(filtered[highlighted], true);
+                  }
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    if (!filtered.length) return;
+                    setHighlighted((current) =>
+                      Math.min(current + 1, filtered.length - 1),
+                    );
+                  }
+                  if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    setHighlighted((current) => Math.max(current - 1, 0));
+                  }
+                }}
+              />
+            </div>
+          )}
+          <div className="profile-select-list" role="listbox" aria-label={label}>
+            {filtered.length ? (
+              filtered.map((option, index) => (
+                <button
+                  key={option}
+                  type="button"
+                  data-profile-option-index={index}
+                  role="option"
+                  aria-selected={value === option}
+                  tabIndex={searchable || index === highlighted ? 0 : -1}
+                  className={[
+                    "profile-select-option",
+                    value === option ? "profile-select-option-selected" : "",
+                    highlighted === index ? "profile-select-option-highlighted" : "",
+                  ].filter(Boolean).join(" ")}
+                  onMouseEnter={() => setHighlighted(index)}
+                  onClick={(event) => select(option, event.detail === 0)}
+                  onKeyDown={(event) => {
+                    if (searchable) return;
+                    if (event.key === "Escape") {
+                      event.preventDefault();
+                      setOpen(false);
+                      triggerRef.current?.focus();
+                    } else if (event.key === "ArrowDown") {
+                      event.preventDefault();
+                      const next = Math.min(index + 1, filtered.length - 1);
+                      setHighlighted(next);
+                      focusOption(next);
+                    } else if (event.key === "ArrowUp") {
+                      event.preventDefault();
+                      if (index === 0) {
+                        triggerRef.current?.focus();
+                      } else {
+                        const next = index - 1;
+                        setHighlighted(next);
+                        focusOption(next);
+                      }
+                    } else if (event.key === "Home" || event.key === "End") {
+                      event.preventDefault();
+                      const next = event.key === "Home" ? 0 : filtered.length - 1;
+                      setHighlighted(next);
+                      focusOption(next);
+                    }
+                  }}
+                >
+                  <span>{option}</span>
+                  {value === option && <span aria-hidden="true">✓</span>}
+                </button>
+              ))
+            ) : (
+              <div className="profile-select-empty">No matching {label.toLocaleLowerCase()} found.</div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const emptyStudent: StudentDraft = {
   type: "student",
   username: "",
@@ -90,6 +275,11 @@ export default function ProfileDialog({
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [otherInstitution, setOtherInstitution] = useState("");
+  const [otherCourse, setOtherCourse] = useState("");
+  const [otherLevel, setOtherLevel] = useState("");
+  const [otherProfession, setOtherProfession] = useState("");
+  const [countryChoice, setCountryChoice] = useState<"Nigeria" | "outside" | "">("");
+  const [outsideCountry, setOutsideCountry] = useState("");
   const [shareDetails, setShareDetails] = useState(false);
   const wasOpen = useRef(false);
 
@@ -101,29 +291,26 @@ export default function ProfileDialog({
     ? studentDraft.username.trim() !== "" &&
       studentDraft.email.trim() !== "" &&
       isValidEmail(studentDraft.email.trim()) &&
-      (() => {
-        const hasInstitution =
-          !!studentDraft.institution &&
-          NIGERIAN_HEALTH_INSTITUTIONS.includes(studentDraft.institution);
-        const choice = hasInstitution
-          ? studentDraft.institution
-          : studentDraft.institution
-            ? "Other"
-            : "";
-        const value =
-          choice === "Other" ? otherInstitution.trim() : studentDraft.institution;
-        return (
-          value !== "" &&
-          (choice !== "Other" || otherInstitution.trim() !== "") &&
-          studentDraft.courseOfStudy.trim() !== "" &&
-          studentDraft.level.trim() !== ""
-        );
-      })()
+      (studentDraft.institution === "Other"
+        ? otherInstitution.trim() !== ""
+        : studentDraft.institution.trim() !== "") &&
+      (studentDraft.courseOfStudy === "Other"
+        ? otherCourse.trim() !== ""
+        : studentDraft.courseOfStudy.trim() !== "") &&
+      (studentDraft.level === "Other"
+        ? otherLevel.trim() !== ""
+        : studentDraft.level.trim() !== "")
     : professionalDraft.username.trim() !== "" &&
       professionalDraft.email.trim() !== "" &&
       isValidEmail(professionalDraft.email.trim()) &&
-      professionalDraft.profession.trim() !== "" &&
-      professionalDraft.countryCode.trim() !== "";
+      (professionalDraft.profession === "Other"
+        ? otherProfession.trim() !== ""
+        : professionalDraft.profession.trim() !== "") &&
+      (countryChoice === "Nigeria"
+        ? true
+        : countryChoice === "outside"
+          ? outsideCountry.trim() !== ""
+          : false);
   const consentSatisfied = shareDetails || !analyticsEnabled;
   const canSave = !showSaved && requiredFieldsValid && consentSatisfied;
 
@@ -141,26 +328,79 @@ export default function ProfileDialog({
       setTab(type);
       if (saved) {
         if (saved.type === "student") {
+          const institutionChoice =
+            saved.institution &&
+            NIGERIAN_HEALTH_INSTITUTIONS.includes(saved.institution)
+              ? saved.institution
+              : saved.institution
+                ? "Other"
+                : "";
+          const courseChoice = HEALTHCARE_COURSES.includes(saved.courseOfStudy)
+            ? saved.courseOfStudy
+            : saved.courseOfStudy
+              ? "Other"
+              : "";
+          const levelChoice = schoolLevels().includes(saved.level)
+            ? saved.level
+            : saved.level
+              ? "Other"
+              : "";
           setStudentDraft({
             type: "student",
             username: saved.username,
             email: saved.email,
-            institution: saved.institution,
-            courseOfStudy: saved.courseOfStudy,
-            level: saved.level,
+            institution: institutionChoice,
+            courseOfStudy: courseChoice,
+            level: levelChoice,
           });
+          setOtherInstitution(
+            institutionChoice === "Other" ? saved.institution : "",
+          );
+          setOtherCourse(courseChoice === "Other" ? saved.courseOfStudy : "");
+          setOtherLevel(levelChoice === "Other" ? saved.level : "");
         } else {
+          const professionChoice = HEALTHCARE_PROFESSIONS.includes(
+            saved.profession,
+          )
+            ? saved.profession
+            : saved.profession
+              ? "Other"
+              : "";
           setProfessionalDraft({
             type: "professional",
             username: saved.username,
             email: saved.email,
-            profession: saved.profession,
-            countryCode: saved.countryCode,
+            profession: professionChoice,
+            countryCode:
+              saved.countryCode.trim().toLocaleLowerCase() === "nigeria"
+                ? "Nigeria"
+                : saved.countryCode,
           });
+          setOtherProfession(
+            professionChoice === "Other" ? saved.profession : "",
+          );
+          if (saved.countryCode.trim().toLocaleLowerCase() === "nigeria") {
+            setCountryChoice("Nigeria");
+            setOutsideCountry("");
+          } else {
+            setCountryChoice(saved.countryCode.trim() ? "outside" : "");
+            setOutsideCountry(saved.countryCode);
+          }
         }
       } else {
         setStudentDraft(emptyStudent);
         setProfessionalDraft(emptyProfessional);
+        setOtherInstitution("");
+        setOtherCourse("");
+        setOtherLevel("");
+        setOtherProfession("");
+        setCountryChoice("");
+        setOutsideCountry("");
+        setOtherCourse("");
+        setOtherLevel("");
+        setOtherProfession("");
+        setCountryChoice("");
+        setOutsideCountry("");
       }
       setEditing(false);
       setError(null);
@@ -194,23 +434,22 @@ export default function ProfileDialog({
 
     let next: LocalProfile;
     if (isStudent) {
-      const institutionChoice =
-        !!studentDraft.institution &&
-        NIGERIAN_HEALTH_INSTITUTIONS.includes(studentDraft.institution)
-          ? studentDraft.institution
-          : studentDraft.institution
-            ? "Other"
-            : "";
       const studentNext: StudentDraft = {
         type: "student",
         username: studentDraft.username.trim(),
         email: studentDraft.email.trim(),
         institution:
-          institutionChoice === "Other"
+          studentDraft.institution === "Other"
             ? otherInstitution.trim()
             : studentDraft.institution,
-        courseOfStudy: studentDraft.courseOfStudy.trim(),
-        level: studentDraft.level.trim(),
+        courseOfStudy:
+          studentDraft.courseOfStudy === "Other"
+            ? otherCourse.trim()
+            : studentDraft.courseOfStudy,
+        level:
+          studentDraft.level === "Other"
+            ? otherLevel.trim()
+            : studentDraft.level,
       };
       next = studentNext;
       setStudentDraft((current) => ({ ...current, ...studentNext }));
@@ -219,8 +458,14 @@ export default function ProfileDialog({
         type: "professional",
         username: professionalDraft.username.trim(),
         email: professionalDraft.email.trim(),
-        profession: professionalDraft.profession.trim(),
-        countryCode: professionalDraft.countryCode.trim(),
+        profession:
+          professionalDraft.profession === "Other"
+            ? otherProfession.trim()
+            : professionalDraft.profession.trim(),
+        countryCode:
+          countryChoice === "Nigeria"
+            ? "Nigeria"
+            : outsideCountry.trim(),
       };
       next = professionalNext;
       setProfessionalDraft((current) => ({
@@ -355,7 +600,8 @@ export default function ProfileDialog({
                   setStatus(null);
                 }}
               >
-                I&apos;m a Student
+                <Icon name="student" />
+                <span>I&apos;m a Student</span>
               </button>
               <button
                 type="button"
@@ -368,7 +614,8 @@ export default function ProfileDialog({
                   setStatus(null);
                 }}
               >
-                I&apos;m a Professional
+                <Icon name="professional" />
+                <span>I&apos;m a Professional</span>
               </button>
             </div>
             <div className="profile-fields" data-tab={tab}>
@@ -414,39 +661,20 @@ export default function ProfileDialog({
                   </div>
                   <div className="row">
                     <label htmlFor="profile-institution">Institution</label>
-                    <select
+                    <ProfileSearchSelect
                       id="profile-institution"
-                      value={
-                        !!studentDraft.institution &&
-                        NIGERIAN_HEALTH_INSTITUTIONS.includes(
-                          studentDraft.institution,
-                        )
-                          ? studentDraft.institution
-                          : studentDraft.institution
-                            ? "Other"
-                            : ""
-                      }
-                      required
+                      label="institution"
+                      placeholder="Select your institution"
+                      value={studentDraft.institution}
+                      options={[...NIGERIAN_HEALTH_INSTITUTIONS, "Other"]}
                       disabled={showSaved}
-                      onChange={(event) => {
-                        updateStudentField("institution", event.target.value);
-                        if (event.target.value !== "Other")
-                          setOtherInstitution("");
+                      onChange={(value) => {
+                        updateStudentField("institution", value);
+                        if (value !== "Other") setOtherInstitution("");
                       }}
-                    >
-                      <option value="">Select your institution</option>
-                      {NIGERIAN_HEALTH_INSTITUTIONS.map((institution) => (
-                        <option key={institution} value={institution}>
-                          {institution}
-                        </option>
-                      ))}
-                      <option value="Other">Other</option>
-                    </select>
+                    />
                   </div>
-                  {(
-                    !!studentDraft.institution &&
-                    studentDraft.institution === "Other"
-                  ) && (
+                  {studentDraft.institution === "Other" && (
                     <div className="row">
                       <label htmlFor="profile-other-institution">
                         Other institution
@@ -470,37 +698,65 @@ export default function ProfileDialog({
                     <label htmlFor="profile-course-of-study">
                       Course of study
                     </label>
-                    <input
+                    <ProfileSearchSelect
                       id="profile-course-of-study"
-                      maxLength={120}
-                      disabled={showSaved}
-                      placeholder="Enter your course of study..."
-                      required
+                      label="course of study"
+                      placeholder="Select your course of study"
                       value={studentDraft.courseOfStudy}
-                      onChange={(event) =>
-                        updateStudentField("courseOfStudy", event.target.value)
-                      }
+                      options={HEALTHCARE_COURSES}
+                      disabled={showSaved}
+                      onChange={(value) => {
+                        updateStudentField("courseOfStudy", value);
+                        if (value !== "Other") setOtherCourse("");
+                      }}
                     />
                   </div>
+                  {studentDraft.courseOfStudy === "Other" && (
+                    <div className="row">
+                      <label htmlFor="profile-other-course">
+                        Other Course of Study
+                      </label>
+                      <input
+                        id="profile-other-course"
+                        maxLength={120}
+                        disabled={showSaved}
+                        placeholder="Enter your course of study"
+                        required
+                        value={otherCourse}
+                        onChange={(event) => setOtherCourse(event.target.value)}
+                      />
+                    </div>
+                  )}
                   <div className="row">
                     <label htmlFor="profile-level">Level in school</label>
-                    <select
+                    <ProfileSearchSelect
                       id="profile-level"
+                      label="level"
+                      placeholder="Select your level"
                       value={studentDraft.level}
-                      required
+                      options={levels}
                       disabled={showSaved}
-                      onChange={(event) =>
-                        updateStudentField("level", event.target.value)
-                      }
-                    >
-                      <option value="">Select your level</option>
-                      {levels.map((level) => (
-                        <option key={level} value={level}>
-                          {level}
-                        </option>
-                      ))}
-                    </select>
+                      searchable={false}
+                      onChange={(value) => {
+                        updateStudentField("level", value);
+                        if (value !== "Other") setOtherLevel("");
+                      }}
+                    />
                   </div>
+                  {studentDraft.level === "Other" && (
+                    <div className="row">
+                      <label htmlFor="profile-other-level">Other Level</label>
+                      <input
+                        id="profile-other-level"
+                        maxLength={80}
+                        disabled={showSaved}
+                        placeholder="Enter your current level"
+                        required
+                        value={otherLevel}
+                        onChange={(event) => setOtherLevel(event.target.value)}
+                      />
+                    </div>
+                  )}
                 </div>
               )}
               {tab === "professional" && (
@@ -545,33 +801,86 @@ export default function ProfileDialog({
                   </div>
                   <div className="row">
                     <label htmlFor="profile-profession">Profession</label>
-                    <input
+                    <ProfileSearchSelect
                       id="profile-profession"
-                      maxLength={120}
-                      disabled={showSaved}
-                      placeholder="e.g. Medical Doctor, Nurse, Physiotherapist..."
-                      required
+                      label="profession"
+                      placeholder="Select your profession"
                       value={professionalDraft.profession}
-                      onChange={(event) =>
-                        updateProfessionalField("profession", event.target.value)
-                      }
+                      options={HEALTHCARE_PROFESSIONS}
+                      disabled={showSaved}
+                      onChange={(value) => {
+                        updateProfessionalField("profession", value);
+                        if (value !== "Other") setOtherProfession("");
+                      }}
                     />
                   </div>
+                  {professionalDraft.profession === "Other" && (
+                    <div className="row">
+                      <label htmlFor="profile-other-profession">
+                        Other Profession
+                      </label>
+                      <input
+                        id="profile-other-profession"
+                        maxLength={120}
+                        disabled={showSaved}
+                        placeholder="Enter your profession"
+                        required
+                        value={otherProfession}
+                        onChange={(event) => setOtherProfession(event.target.value)}
+                      />
+                    </div>
+                  )}
                   <div className="row">
                     <label htmlFor="profile-country">
                       Country of Residence
                     </label>
-                    <input
-                      id="profile-country"
-                      maxLength={120}
-                      disabled={showSaved}
-                      placeholder="e.g. Nigeria"
-                      required
-                      value={professionalDraft.countryCode}
-                      onChange={(event) =>
-                        updateProfessionalField("countryCode", event.target.value)
-                      }
-                    />
+                    <div className="country-residence-options" role="radiogroup" aria-label="Country of Residence">
+                      <label>
+                        <input
+                          type="radio"
+                          name="country-residence"
+                          value="Nigeria"
+                          checked={countryChoice === "Nigeria"}
+                          disabled={showSaved}
+                          onChange={() => {
+                            setCountryChoice("Nigeria");
+                            setOutsideCountry("");
+                            updateProfessionalField("countryCode", "Nigeria");
+                          }}
+                        />
+                        <span>Nigeria</span>
+                      </label>
+                      <label>
+                        <input
+                          type="radio"
+                          name="country-residence"
+                          value="outside"
+                          checked={countryChoice === "outside"}
+                          disabled={showSaved}
+                          onChange={() => {
+                            setCountryChoice("outside");
+                            updateProfessionalField("countryCode", outsideCountry);
+                          }}
+                        />
+                        <span>Outside Nigeria</span>
+                      </label>
+                    </div>
+                    {countryChoice === "outside" && (
+                      <input
+                        id="profile-country"
+                        className="country-outside-input"
+                        maxLength={120}
+                        disabled={showSaved}
+                        placeholder="What country are you in?"
+                        required
+                        value={outsideCountry}
+                        onChange={(event) => {
+                          const value = event.target.value;
+                          setOutsideCountry(value);
+                          updateProfessionalField("countryCode", value);
+                        }}
+                      />
+                    )}
                   </div>
                 </div>
               )}

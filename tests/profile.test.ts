@@ -1,16 +1,24 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  HEALTHCARE_COURSES,
+  HEALTHCARE_PROFESSIONS,
+  NIGERIAN_HEALTH_INSTITUTIONS,
   clearLocalProfile,
   loadLocalProfile,
   getProfileDataConsent,
   isProfileComplete,
   PROFILE_STORAGE_KEY,
+  schoolLevels,
   setProfileDataConsent,
   saveLocalProfile,
   type LocalProfile,
   type ProfessionalProfile,
   type StudentProfile,
 } from "../lib/profile";
+import {
+  HEALTH_INSTITUTION_RECORDS,
+  INSTITUTION_DATA_SOURCES,
+} from "../lib/institutions";
 
 function memoryStorage() {
   const values = new Map<string, string>();
@@ -135,6 +143,73 @@ describe("local profile storage", () => {
       saveLocalProfile({ ...studentProfile, email: "not-an-email" } as LocalProfile),
     ).toThrow("Profile email must be a valid email address.");
     expect(storage.getItem(PROFILE_STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe("profile dropdown datasets", () => {
+  it("provides a broad, unique institution catalog with source metadata", () => {
+    expect(NIGERIAN_HEALTH_INSTITUTIONS.length).toBeGreaterThan(300);
+    expect(new Set(NIGERIAN_HEALTH_INSTITUTIONS).size).toBe(
+      NIGERIAN_HEALTH_INSTITUTIONS.length,
+    );
+    expect(NIGERIAN_HEALTH_INSTITUTIONS).toContain("University of Lagos");
+    expect(NIGERIAN_HEALTH_INSTITUTIONS).toContain(
+      "Abia State College of Nursing Sciences, Aba",
+    );
+    expect(
+      new Set(
+        HEALTH_INSTITUTION_RECORDS.filter((record) => record.source === "CHPRBN")
+          .map((record) => record.state)
+          .filter((state): state is string => state !== null),
+      ).size,
+    ).toBe(37);
+    expect(
+      HEALTH_INSTITUTION_RECORDS.filter((record) => record.source === "CHPRBN")
+        .every((record) =>
+          ["Active", "Expiring soon"].includes(record.sourceStatus),
+        ),
+    ).toBe(true);
+    expect(
+      HEALTH_INSTITUTION_RECORDS.some(
+        (record) =>
+          record.source === "NBTE" &&
+          record.sourceStatus.includes("expired"),
+      ),
+    ).toBe(true);
+    expect(
+      HEALTH_INSTITUTION_RECORDS.filter(
+        (record) => record.source === "Legacy catalog",
+      ).every(
+        (record) => record.state !== null && record.ownership !== "Not specified",
+      ),
+    ).toBe(true);
+    expect(
+      HEALTH_INSTITUTION_RECORDS.find(
+        (record) => record.name === "Abobo Confluence College of Health Technology",
+      )?.category,
+    ).toBe("College of health technology");
+    expect(INSTITUTION_DATA_SOURCES.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("keeps the standard school levels and Other option", () => {
+    expect(schoolLevels()).toEqual([
+      "100 Level",
+      "200 Level",
+      "300 Level",
+      "400 Level",
+      "500 Level",
+      "600 Level",
+      "Other",
+    ]);
+  });
+
+  it("provides healthcare course and profession options", () => {
+    expect(HEALTHCARE_COURSES).toContain("Medicine and Surgery");
+    expect(HEALTHCARE_COURSES).toContain("Medical Laboratory Science");
+    expect(HEALTHCARE_COURSES).toContain("Other");
+    expect(HEALTHCARE_PROFESSIONS).toContain("Medical Doctor");
+    expect(HEALTHCARE_PROFESSIONS).toContain("Medical Laboratory Scientist");
+    expect(HEALTHCARE_PROFESSIONS).toContain("Other");
   });
 });
 
