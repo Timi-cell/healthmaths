@@ -1982,6 +1982,41 @@ export const F: Formula[] = [
     },
   },
   {
+    id: "maddrey-mdf",
+    n: "Maddrey’s Modified Discriminant Function",
+    al: "Discriminant function for alcohol-associated liver disease prognosis Maddrey Discriminant Function Modified Maddrey Score Maddrey's DF mDF Alcohol-associated hepatitis severity score",
+    s: "Gastrointestinal",
+    d: "Assesses the severity and short-term prognosis of alcohol-associated hepatitis.",
+    src: "Maddrey WC et al. Corticosteroid therapy of alcoholic hepatitis. Gastroenterology. 1978; Maddrey modified discriminant function.",
+    lim: "An mDF score of 32 or higher may support consideration of corticosteroid therapy, but it is not an automatic instruction to prescribe corticosteroids. Treatment decisions require clinical assessment, including evaluation for contraindications and the patient's overall condition.",
+    in: [
+      { id: "ptPatient", l: "Patient Prothrombin Time (PT)", d: "sec", min: 0.1, u: "s" },
+      { id: "ptControl", l: "Control Prothrombin Time (PT)", d: "sec", min: 0.1, u: "s" },
+      { id: "bilirubin", l: "Total Serum Bilirubin", d: "bilirubin", min: 0 },
+    ],
+    out: "score",
+    math: { label: "mDF", rhs: "4.6 × (Patient PT − Control PT) + Total Bilirubin" },
+    departments: ["Gastroenterology", "Medicine"],
+    f: (v) => {
+      const diff = v.ptPatient - v.ptControl;
+      const score = 4.6 * diff + v.bilirubin;
+      if (!Number.isFinite(score)) return { err: "Invalid inputs." };
+      const severe = score >= 32;
+      return {
+        val: score,
+        steps: [
+          `Patient PT = ${v.ptPatient} s; Control PT = ${v.ptControl} s`,
+          `PT difference = ${diff} s`,
+          `Total bilirubin = ${v.bilirubin} mg/dL`,
+          `mDF = 4.6 × (${v.ptPatient} − ${v.ptControl}) + ${v.bilirubin} = ${score.toFixed(2)}`,
+        ],
+        note: severe
+          ? "Severe alcohol-associated hepatitis. Increased short-term mortality risk. An mDF score of 32 or higher may support consideration of corticosteroid therapy, but it is not an automatic instruction to prescribe corticosteroids."
+          : "Not classified as severe by mDF.",
+      };
+    },
+  },
+  {
     id: "apri",
     n: "AST-to-platelet ratio index (APRI)",
     al: "APRI AST platelet ratio index liver fibrosis cirrhosis hepatitis",
@@ -3040,6 +3075,7 @@ const departmentsByFormula: Record<string, string[]> = {
   "adjusted-weight": ["Medicine", "Anaesthesia", "Pharmacy", "Nutrition"],
   qsofa: ["Emergency Medicine", "Medicine", "Intensive Care"],
   curb65: ["Respiratory Medicine", "Emergency Medicine", "Medicine"],
+  "maddrey-mdf": ["Gastroenterology", "Medicine"],
   "child-pugh": ["Gastroenterology", "Medicine", "Surgery"],
   apgar: ["Paediatrics", "Neonatology", "Obstetrics & Gynaecology"],
   bishop: ["Obstetrics & Gynaecology", "Paediatrics"],

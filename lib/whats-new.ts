@@ -57,4 +57,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     ],
     date: "Dec 1, 2026",
   },
+  {
+    id: "2026-12-maddrey-mdf",
+    title: "Maddrey’s Modified Discriminant Function",
+    body: [
+      "New hepatology calculator: Maddrey’s Modified Discriminant Function (mDF) for severity and short-term prognosis of alcohol-associated hepatitis.",
+      "Supports bilirubin in mg/dL or µmol/L with automatic conversion.",
+    ],
+    date: "Dec 23, 2026",
+    action: { label: "Try it out", formulaId: "maddrey-mdf" },
+  },
 ];
