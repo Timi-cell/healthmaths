@@ -16,6 +16,7 @@ export const KEYS = {
   used: "healthmaths:v1:used",
   theme: "healthmaths:v1:theme",
   whatsNew: "healthmaths:v1:whats-new",
+  christmas: "healthmaths:v1:christmas",
   formulaOpened: "healthmaths:v1:formula-opened",
   profileReminded: "healthmaths:v1:profile-reminded",
 };

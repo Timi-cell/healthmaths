@@ -3,7 +3,6 @@ import { headers } from "next/headers";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import RegisterSW from "@/components/RegisterSW";
 import WelcomeScreen from "@/components/WelcomeScreen";
-import ChristmasLayer from "@/components/ChristmasLayer";
 import "./globals.css";
 import "./christmas.css";
 
@@ -90,7 +89,6 @@ export default function RootLayout({
         {children}
         <WelcomeScreen />
         <RegisterSW />
-        <ChristmasLayer />
       </body>
     </html>
   );

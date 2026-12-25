@@ -1,64 +1,103 @@
 "use client";
-// Removable Christmas snowfall layer.
-//
-// Renders a fixed, pointer-events:none decorative layer of slow snowflakes and
-// sets <html data-season="christmas"> so the seasonal styles (hat, accents)
-// activate. It never intercepts input and performs no per-frame React state
-// updates: the flakes are generated once and animated with CSS transforms.
-// Delete this file and its usage in app/layout.tsx to remove the layer.
+import {
+  memo,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+} from "react";
+import { createPortal } from "react-dom";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { isChristmasActive } from "@/lib/seasonal";
+type FlakeKind = "dot" | "crystal" | "mote";
 
 type Flake = {
   id: number;
-  left: number; // vw
-  size: number; // px
-  duration: number; // s
-  delay: number; // s (negative starts mid-fall)
+  left: number;
+  size: number;
+  duration: number;
+  delay: number;
   opacity: number;
-  drift: number; // px horizontal drift over the fall
-  crystal: boolean;
+  drift: number;
+  kind: FlakeKind;
 };
 
-function makeFlakes(count: number): Flake[] {
-  return Array.from({ length: count }, (_, i) => ({
-    id: i,
-    left: Math.random() * 100,
-    size: 2 + Math.random() * 4,
-    duration: 9 + Math.random() * 12,
-    delay: -Math.random() * 20,
-    opacity: 0.35 + Math.random() * 0.45,
-    drift: (Math.random() - 0.5) * 44,
-    crystal: Math.random() < 0.16,
-  }));
+// Deterministic pseudo-random generator so hydration and re-mounts are stable.
+function seededRandom(seed: number) {
+  let value = seed;
+  return () => {
+    value |= 0;
+    value = (value + 0x6d2b79f5) | 0;
+    let t = Math.imul(value ^ (value >>> 15), 1 | value);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-export default function ChristmasLayer() {
-  const [active, setActive] = useState(false);
+function makeFlakes(count: number, compact: boolean): Flake[] {
+  const random = seededRandom(0x5eed);
+  return Array.from({ length: count }, (_, id) => {
+    const roll = random();
+    const baseSize = compact ? 1.5 + random() * 2 : 2 + random() * 2.5;
+    const duration = compact ? 13 + random() * 11 : 11 + random() * 12;
+    return {
+      id,
+      left: 1 + random() * 98,
+      size: !compact && roll < 0.12 ? baseSize + 2 : baseSize,
+      duration,
+      delay: -random() * duration,
+      opacity: 0.35 + random() * 0.5,
+      drift: (random() - 0.5) * (compact ? 30 : 46),
+      kind: roll < 0.14 ? "crystal" : roll > 0.94 ? "mote" : "dot",
+    };
+  });
+}
+
+function ChristmasLayer({ active }: { active: boolean }) {
+  const [ready, setReady] = useState(false);
+  const [compact, setCompact] = useState(false);
 
   useEffect(() => {
-    const update = () => {
-      const on = isChristmasActive();
-      setActive(on);
-      if (on) document.documentElement.dataset.season = "christmas";
-      else delete document.documentElement.dataset.season;
-    };
+    if (!active) return;
+
+    const media = window.matchMedia("(max-width: 860px)");
+    const update = () => setCompact(media.matches);
+
     update();
-    // Re-check periodically so the layer switches off at the season boundary
-    // even if the app stays open across midnight.
-    const id = window.setInterval(update, 60_000);
-    return () => {
-      window.clearInterval(id);
-      delete document.documentElement.dataset.season;
-    };
-  }, []);
+    media.addEventListener("change", update);
+    setReady(true);
 
-  // Snowfall disabled as a reversible performance experiment.
-  // The Santa hat (via data-season="christmas") remains active.
-  if (!active) return null;
+    return () => media.removeEventListener("change", update);
+  }, [active]);
 
-  return (
-    <div className="xmas-layer" aria-hidden="true" />
+  const flakes = useMemo(
+    () => (ready && active ? makeFlakes(compact ? 10 : 18, compact) : []),
+    [active, compact, ready],
+  );
+
+  if (!ready || !active) return null;
+
+  return createPortal(
+    <div className="xmas-layer" aria-hidden="true">
+      {flakes.map((flake) => (
+        <span
+          key={flake.id}
+          className={`xmas-flake xmas-flake--${flake.kind}`}
+          style={
+            {
+              left: `${flake.left}%`,
+              width: `${flake.size}px`,
+              height: `${flake.size}px`,
+              opacity: flake.opacity,
+              animationDuration: `${flake.duration}s`,
+              animationDelay: `${flake.delay}s`,
+              "--xmas-drift": `${flake.drift}px`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>,
+    document.body,
   );
 }
+
+export default memo(ChristmasLayer);

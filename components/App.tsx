@@ -13,6 +13,7 @@ import { flushSync } from "react-dom";
 import { F, HU, type Formula } from "@/lib/formulas";
 import AboutDialog from "./AboutDialog";
 import Calculator from "./Calculator";
+import ChristmasLayer from "./ChristmasLayer";
 import ChristmasLogo from "./ChristmasLogo";
 import { AnimatedListEntry } from "./AnimatedListEntry";
 import FeedbackDialog from "./FeedbackDialog";
@@ -49,6 +50,7 @@ import {
   type ProfileShareAction,
 } from "@/lib/analytics";
 import { SearchTracker } from "@/lib/search-tracking";
+import { useChristmasPreference } from "@/lib/useChristmasPreference";
 import {
   KEYS,
   addEntry,
@@ -223,6 +225,10 @@ export default function App() {
   const profileReminderStarted = useRef(false);
   const previousOnline = useRef<boolean | null>(null);
   const themeTransitionId = useRef(0);
+
+  const { enabled: christmasEnabled, toggle: toggleChristmas } =
+    useChristmasPreference();
+  const isHome = !open && tab === "all" && selectedId === null;
 
   const visibleUpdates = WHATS_NEW.filter(
     (item) => !whatsNew.dismissed.includes(item.id),
@@ -441,6 +447,8 @@ export default function App() {
         restoreFormulaListScroll.current = formulaListScroll.current;
         formulaListScroll.current = null;
         setSeed(null);
+        setCur(F[0]);
+        setSelectedId(null);
         setTab("all");
         setOpen(false);
       }
@@ -663,6 +671,11 @@ export default function App() {
     revealCalculator();
   };
   const goTab = (t: Tab) => {
+    if (t === "all" && selectedId !== null) {
+      setCur(F[0]);
+      setSelectedId(null);
+      setSeed(null);
+    }
     setTab(t);
     setOpen(false);
     setAnimatedTab(t === "whatsNew" ? null : t);
@@ -681,6 +694,9 @@ export default function App() {
     setTab("all");
     setOpen(false);
     setWhatsNewOpen(false);
+    setCur(F[0]);
+    setSelectedId(null);
+    setSeed(null);
     setFormulaAddress(undefined, true);
   };
   const closeWhatsNew = () => {
@@ -864,6 +880,7 @@ export default function App() {
 
   return (
     <div className={`shell${open ? " open" : ""}`}>
+      <ChristmasLayer active={isHome && christmasEnabled} />
       <header className={greetingName ? "header-with-greeting" : undefined}>
         <div className="top">
           <div className="logo">
@@ -1412,6 +1429,8 @@ export default function App() {
         onClose={() => setDrawerOpen(false)}
         onSelectTheme={selectTheme}
         onPrivacy={() => setPrivacyChoicesOpen(true)}
+        christmasEnabled={christmasEnabled}
+        onToggleChristmas={toggleChristmas}
       />
       <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <WhatsNewDialog

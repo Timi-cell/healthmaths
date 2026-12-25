@@ -1,44 +1,16 @@
-/* Removable Christmas design layer.
+/*
+ * Christmas snowfall layer.
  *
- * Every rule here is scoped to the seasonal layer (.xmas-*) or gated behind
- * <html data-season="christmas">, so nothing leaks into the normal application
- * when the season is inactive. Delete this file (and its import in
- * app/layout.tsx) to remove the seasonal styling in January.
+ * The layer is rendered by <ChristmasLayer> only while the homepage is active
+ * and the user's preference is enabled. It is a fixed, pointer-events:none
+ * overlay: it never participates in flow, never adds overflow, and never
+ * receives pointer or keyboard input.
  */
 
-/* ---- logo wrapper + Santa hat ------------------------------------------ */
-.xmas-logo {
-  position: relative;
-  display: inline-block;
-  flex: none;
-  line-height: 0;
-}
-.xmas-logo img {
-  display: block;
-}
-
-/* The hat is present but hidden until the season is active. */
-.xmas-hat {
-  position: absolute;
-  top: -20%;
-  left: 50%;
-  width: 82%;
-  height: auto;
-  transform: translateX(-50%) rotate(-6deg);
-  transform-origin: bottom center;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
-  display: none;
-}
-html[data-season="christmas"] .xmas-hat {
-  display: block;
-}
-
-/* ---- snowfall layer ----------------------------------------------------- */
 .xmas-layer {
   position: fixed;
   inset: 0;
-  z-index: 1001; /* above the welcome screen (1000), below top-layer dialogs */
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
   contain: layout paint;
@@ -46,23 +18,17 @@ html[data-season="christmas"] .xmas-hat {
 
 .xmas-flake {
   position: absolute;
-  top: -10px;
+  top: -12px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 35% 35%,
-    #ffffff 0%,
-    #ffffff 55%,
-    rgba(255, 255, 255, 0) 72%
-  );
-  /* A faint cool edge keeps the snow visible on the light theme too. */
-  filter: drop-shadow(0 0 1px rgba(100, 116, 139, 0.55));
+  background: #ffffff;
+  box-shadow: 0 0 2px rgba(15, 23, 42, 0.35);
   animation-name: xmas-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform;
 }
 
-/* Occasional crystalline sparkle instead of a plain dot. */
+/* A few six-pointed crystals for subtle variety. */
 .xmas-flake--crystal {
   border-radius: 0;
   background: #ffffff;
@@ -76,21 +42,38 @@ html[data-season="christmas"] .xmas-hat {
     0% 50%,
     39% 39%
   );
-  filter: drop-shadow(0 0 2px rgba(148, 163, 184, 0.7));
+  box-shadow: 0 0 3px rgba(15, 23, 42, 0.3);
+}
+
+/* A couple of soft, out-of-focus motes for depth. */
+.xmas-flake--mote {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.55) 45%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  box-shadow: none;
 }
 
 @keyframes xmas-fall {
   from {
-    transform: translate3d(0, -10px, 0);
+    transform: translate3d(0, -12px, 0);
   }
   to {
-    transform: translate3d(var(--xmas-drift, 0px), 100vh, 0);
+    transform: translate3d(var(--xmas-drift, 0px), 105vh, 0);
   }
 }
 
-/* ---- reduced motion: disable the falling snow (the only motion) -------- */
-/* The Santa hat is static, so it stays; only the animated snowfall is
- * removed for users who request reduced motion. */
+/* White snow needs a faint edge on light backgrounds; on dark themes the
+   flake itself is already high-contrast. */
+html[data-theme="light"] .xmas-flake {
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.12),
+    0 0 3px rgba(15, 23, 42, 0.18);
+}
+
+/* Respect the OS-level reduced-motion preference: no falling animation. */
 @media (prefers-reduced-motion: reduce) {
   .xmas-layer {
     display: none;
