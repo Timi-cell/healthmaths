@@ -375,9 +375,9 @@ export default function App() {
     }
   }, [ready, introComplete]);
   useEffect(() => {
-    const savedTheme = load<Theme>(KEYS.theme, "light");
+    const savedTheme = load<Theme | null>(KEYS.theme, null);
     const valid: Theme =
-      savedTheme === "dark" || savedTheme === "green" ? savedTheme : "light";
+      savedTheme === "dark" || savedTheme === "green" ? savedTheme : "green";
     setTheme(valid);
     document.documentElement.dataset.theme = valid;
   }, []);
